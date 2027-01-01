@@ -146,6 +146,8 @@ const saves = () => step('Stand übersteht Neuladen, Sichern und Laden', async (
       parts:{owned:['engine_small','tank_small'], mounted:{engine:'engine_small'}}, missionsCompleted:['satellite'], bestTimes:{satellite:19}});
     const s = await state(p);
     await p.reload();
+    assert.match(await p.textContent('.save-help'), /So sicherst du/);
+    await shot(p,'55-sichern');
     await p.click('.player-menu summary');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-action=export]')]);
     await p.setInputFiles('#import-file', await dl.path());
@@ -186,6 +188,41 @@ const sharpS = () => step('ß-Variante', async () => {
     await shot(q,'40-scharfes-s');
 });
 
+const persist = () => step('Dauerhafter Speicher: nach einem Nein nochmals wählbar', async () => {
+    const q = await open();
+    // Browser-Antwort nachstellen: zuerst Nein, dann Ja
+    await q.addInitScript(() => {
+      let yes = false; window.allow = () => { yes = true; };
+      let stored = false;
+      navigator.storage.persist = async () => stored = yes;
+      navigator.storage.persisted = async () => stored;
+    });
+    await q.reload();
+    assert.match(await q.textContent('.home-foot'), /Auf dem Server wird nichts gespeichert/);
+    await q.click('[data-action=persist]');
+    await q.waitForSelector('#persist-help', {state:'visible'});
+    await shot(q,'53-speicher-nein');
+    await q.evaluate(() => window.allow());
+    await q.click('[data-action=persist]');
+    await q.waitForSelector('#persist', {state:'hidden'});
+});
+const rename = () => step('Name, Figur und Schreibweise ändern, Spielstand bleibt', async () => {
+    const q = await withSave({version:2, credits:321, tickets:1, lessonProgress:{1:{stars:3,completed:true}}});
+    const edit = async () => { await q.click('#nav-player'); await q.click('.player-menu summary'); await q.click('[data-action=edit-player]'); };
+    await edit();
+    assert.equal(await q.inputValue('input[name=name]'), 'Spieler 1');
+    await q.fill('input[name=name]','Falsch'); await q.click('[data-action=cancel-new]');
+    assert.equal(await q.textContent('.player-main b'), 'Spieler 1');
+    await q.click('.player-menu summary'); await q.click('[data-action=edit-player]');
+    await q.fill('input[name=name]','Zoë <i>'); await q.click('.avatars label >> nth=3'); await q.click('.choice >> nth=1');
+    await shot(q,'54-name-aendern');
+    await q.keyboard.press('Enter');
+    await q.waitForSelector('.player-main');
+    await q.reload(); await q.click('.player-main');
+    assert.match(await q.textContent('#screen-map h1'), /Hallo Zoë <i>!/);
+    assert.match(await q.textContent('#nav-player'), /Zoë <i>/);
+    assert.deepEqual(await q.evaluate(async () => { const {game} = await import('./js/core/game.js'); return [game.players.list.length, game.player.avatar, game.player.spelling, game.state.credits]; }), [1,'🦊','de',321]);
+});
 const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async () => {
     const p = await withSave({version:2, credits:500, tickets:3, lessonProgress:{1:{stars:3,completed:true}}});
     const q = await p.context().newPage();
@@ -220,7 +257,7 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
     await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
 });
 
-const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), hints(), typer(), sharpS(),
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), sharpS(),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');

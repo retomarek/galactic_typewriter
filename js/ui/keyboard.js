@@ -27,5 +27,5 @@ export function heatmapHtml(lesson, variant, errorMap){
     const n = errs[k]||0, heat = !n ? '' : n/max>.6 ? 'hot' : n/max>.3 ? 'warm' : 'mild';
     return `<div class="key heat ${heat}">${k==='ß'?'<i>ß</i>':k}${n?`<small>${n}</small>`:''}</div>`;
   };
-  return `<h2 class="sub-title">🔥 Hier waren die Fehler</h2><div class="keyboard ${lesson.useNumpad?'numpad':''}">${rows(lesson,variant).map(r => `<div class="key-row">${r.map(cell).join('')}</div>`).join('')}</div>`;
+  return `<h2 class="sub-title">Hier waren die Fehler</h2><div class="keyboard ${lesson.useNumpad?'numpad':''}">${rows(lesson,variant).map(r => `<div class="key-row">${r.map(cell).join('')}</div>`).join('')}</div>`;
 }

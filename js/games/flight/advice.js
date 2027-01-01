@@ -19,9 +19,9 @@ export function advise(s, mission){
 function adviseDock(s, mission){
   const n = s.stops.length, nr = s.stopIndex+1;
   const step = s.stop ? (n===1 ? 'Der Stopp' : `Stopp ${nr} von ${n}`) : 'Letzter Schritt: Andocken';
-  if(s.auto===1) return {step, goal:'Der Autopilot steuert jetzt.', tip:'✋ Hände weg von den Tasten!', key:null, level:'ok', hold:null};
-  if(s.auto===2) return {step, goal:'Kontakt!', tip:'🔒 Die Haken greifen …', key:null, level:'ok', hold:null};
-  if(s.auto===3) return {step, goal:'Fest verriegelt!', tip:'🎉 Geschafft!', key:null, level:'ok', hold:null};
+  if(s.auto===1) return {step, goal:'Der Autopilot steuert jetzt.', tip:'Hände weg von den Tasten!', key:null, level:'ok', hold:null};
+  if(s.auto===2) return {step, goal:'Kontakt!', tip:'Die Haken greifen …', key:null, level:'ok', hold:null};
+  if(s.auto===3) return {step, goal:'Fest verriegelt!', tip:'Geschafft!', key:null, level:'ok', hold:null};
 
   const d = s.dist, near = d<100;
   let goal, wantVx, max;

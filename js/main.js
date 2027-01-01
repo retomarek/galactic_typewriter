@@ -1,5 +1,5 @@
 import { initGame, game, syncFromOtherTab } from './core/game.js';
-import { show, refresh, currentScreen, onAction, starfield } from './ui/dom.js';
+import { show, refresh, currentScreen, onAction } from './ui/dom.js';
 import './screens/home.js';
 import './screens/map.js';
 import './screens/lesson.js';
@@ -19,7 +19,4 @@ addEventListener('storage', e => {
 });
 
 initGame();
-starfield();
 show(game.test ? 'map' : 'home');
-// Der Browser soll den Spielstand nicht von selbst aufräumen
-navigator.storage?.persist?.();

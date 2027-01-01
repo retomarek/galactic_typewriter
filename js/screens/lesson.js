@@ -17,10 +17,10 @@ let checked = null;    // Fingercheck: schon gedrückte Heimtasten
 let clock = null, markTimer = null, endTimer = null;
 
 const MODES = {
-  practice:{label:'🟡 Übung', again:'Übung neu starten'},
-  test:    {label:'🔴 Test', again:'Test neu starten'},
-  blind:   {label:'🙈 Blindflug', again:'Blindflug neu starten'},
-  training:{label:'💪 Tasten-Training', again:'Training neu starten'},
+  practice:{label:'Übung', again:'Übung neu starten'},
+  test:    {label:'Test', again:'Test neu starten'},
+  blind:   {label:'<i class="i i-blind"></i> Blindflug', again:'Blindflug neu starten'},
+  training:{label:'Tasten-Training', again:'Training neu starten'},
 };
 const root = () => $('#screen-lesson');
 const fingerOf = c => c===' ' ? 'thumb' : (lesson.useNumpad ? NUMPAD_FINGER_MAP : FINGER_MAP)[c.toLowerCase()];
@@ -63,13 +63,13 @@ function intro(){
     <div class="panel">
       ${keys.length?`<div class="intro-keys">${keys.map(k => {
         const f = FINGER_MAP[k];
-        return `<div class="intro-key-card" style="color:${FINGER_COLORS_CSS[f]||'var(--accent)'}"><div class="intro-key-letter">${keyLabel(k)}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
+        return `<div class="intro-key-card" style="--f:${FINGER_COLORS_CSS[f]||'#fff'}"><div class="intro-key-letter">${keyLabel(k)}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
       }).join('')}</div>`:''}
       <div class="intro-text">${lesson.intro}</div>
       <div class="btn-line">
         <button class="btn btn-primary" data-action="start" data-mode="practice">Üben (Enter)</button>
         ${p?.completed?'<button class="btn btn-secondary" data-action="start" data-mode="test">Direkt zum Test</button>':''}
-        ${p?.stars>=2?'<button class="btn btn-secondary" data-action="start" data-mode="blind">🙈 Blindflug</button>':''}
+        ${p?.stars>=2?'<button class="btn btn-secondary" data-action="start" data-mode="blind"><i class="i i-blind"></i> Blindflug</button>':''}
       </div>
       <p class="hint">3 Sterne gibt es ab 95 % Genauigkeit, 2 Sterne ab 85 %, bestanden ist ab ${lesson.minAcc} %.</p>
       ${keyboardHtml(lesson,game.player.spelling,marks)}
@@ -93,12 +93,12 @@ function start(m){
       </div>
       <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress" style="width:0"></div></div>
       <div class="typing-display" id="display" aria-label="Zu tippender Text"></div>
-      <p class="caps-warning" id="caps" hidden>⇪ Die Feststelltaste ist an. Drücke sie einmal, dann schreibst du wieder klein.</p>
+      <p class="caps-warning" id="caps" hidden>Die Feststelltaste ist an. Drücke sie einmal, dann schreibst du wieder klein.</p>
       <div id="below"></div>
       ${m==='practice'?'<p class="hint">Vertippt? Mit ⌫ löschst du. Oder tippe einfach weiter.</p>':''}
       <div class="btn-line lesson-tools">
-        <button class="btn btn-secondary btn-sm" data-action="restart">↺ ${MODES[m].again} (Esc)</button>
-        <button class="btn btn-secondary btn-sm" data-action="go" data-to="map">🗺️ Zur Karte</button>
+        <button class="btn btn-secondary btn-sm" data-action="restart"><i class="i i-again"></i> ${MODES[m].again} (Esc)</button>
+        <button class="btn btn-secondary btn-sm" data-action="go" data-to="map"><i class="i i-map"></i> Zur Karte</button>
       </div>
     </div>`;
   drawCheck();
@@ -110,10 +110,10 @@ function drawCheck(){
   $('#display').innerHTML = `<div class="finger-check">
     <p><b>Fingercheck!</b> ${lesson.useNumpad?'Spürst du die Noppe auf der 5? Leg den Mittelfinger darauf.':'Spürst du die kleinen Noppen auf F und J? Leg die Zeigefinger darauf.'}</p>
     <div>${keys.map(k => `<kbd class="${checked.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
-    <p>👀 Augen auf den Bildschirm. Drücke ${keys.map(k => k.toUpperCase()).join(' und ')}, dann geht es los.</p>
+    <p>Augen auf den Bildschirm. Drücke ${keys.map(k => k.toUpperCase()).join(' und ')}, dann geht es los.</p>
     ${lesson.useNumpad?'<p class="small">Passiert nichts? Drücke einmal die Taste <b>Num</b>. Kein Nummernblock? Nimm die Zahlen oben auf der Tastatur.</p>':''}</div>`;
-  $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip">🙈 Im Blindflug ist die Tastatur weg. Leg ein Tuch über deine Hände, wenn du magst!<br>
-    Ab ${BLIND_MIN_ACC} % bekommst du beim ersten Mal ein Abzeichen und ${BLIND_CREDITS} 🪙.</div>` : keyboardHtml(lesson,game.player.spelling,Object.fromEntries(keys.map(k => [k,checked.has(k)?'ok':'new'])));
+  $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip"><i class="i i-blind"></i> Im Blindflug ist die Tastatur weg. Leg ein Tuch über deine Hände, wenn du magst!<br>
+    Ab ${BLIND_MIN_ACC} % bekommst du beim ersten Mal ein Abzeichen und ${BLIND_CREDITS} Credits.</div>` : keyboardHtml(lesson,game.player.spelling,Object.fromEntries(keys.map(k => [k,checked.has(k)?'ok':'new'])));
 }
 
 function drawText(){
@@ -192,7 +192,7 @@ function finish(){
   if(mode==='practice'){
     save();
     const ready = round.accuracy>=lesson.minAcc, btn = (m,cls,label) => `<button class="btn ${cls}" data-action="start" data-mode="${m}">${label}</button>`;
-    $('#below').innerHTML = ready ? `<div class="done-box"><h2>👍 Gut geübt! ${round.accuracy} % genau</h2><p>Du bist bereit für den Test.</p>
+    $('#below').innerHTML = ready ? `<div class="done-box"><h2>Gut geübt! ${round.accuracy} % genau</h2><p>Du bist bereit für den Test.</p>
         <div class="btn-line">${btn('test','btn-green','Test starten (Enter)')}</div></div>`
       : `<div class="done-box"><h2>Das war noch schwierig: ${round.accuracy} % genau</h2><p>Tippe langsam und genau. Für den Test brauchst du ${lesson.minAcc} %.</p>
         <div class="btn-line">${btn('practice','btn-green','Nochmal üben (Enter)')}${btn('test','btn-secondary','Trotzdem zum Test')}</div></div>`;

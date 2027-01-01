@@ -1,7 +1,9 @@
 // Startanimation: Countdown, Abheben, Reise, Ankunft
+import { drawRocket } from './rocket.js';
+
 const EVENTS = [
-  ['🌍','Erdatmosphäre verlassen!'], ['🧑‍🚀','Du bist schwerelos!'], ['☀️','Sonnenpanels ausgerichtet!'],
-  ['📡','Funkverbindung stabil!'], ['🌍','Die Erde wird immer kleiner …'],
+  'Erdatmosphäre verlassen!', 'Du bist schwerelos!', 'Sonnenpanels ausgerichtet!',
+  'Funkverbindung stabil!', 'Die Erde wird immer kleiner …',
 ];
 
 export const LaunchAnimator = {
@@ -38,13 +40,14 @@ export const LaunchAnimator = {
   },
 
   runCountdown(){
+    this.drawLiftoff(0, this.canvas.width, this.canvas.height);
     const ls = document.getElementById('launch-status');
     const steps = [
-      [0,'🔧 Systeme prüfen ...'],
+      [0,'Systeme prüfen ...'],
       [900,'3'],
       [1600,'2'],
       [2300,'1'],
-      [3000,'🔥 ZÜNDUNG!'],
+      [3000,'ZÜNDUNG!'],
     ];
     this.timers = steps.map(([delay,msg])=>setTimeout(()=>{ls.textContent=msg;},delay));
     this.timers.push(setTimeout(()=>{
@@ -96,14 +99,9 @@ export const LaunchAnimator = {
 
   drawLiftoff(p, W, H){
     const c = this.ctx;
-    // Sky gradient: blue at bottom -> dark blue -> black at top based on progress
-    const grad = c.createLinearGradient(0,0,0,H);
-    const darkness = p;
-    grad.addColorStop(0, `rgba(0,0,${Math.round(15*(1-darkness))},1)`);
-    grad.addColorStop(0.5, `rgba(${Math.round(10*(1-darkness))},${Math.round(30*(1-darkness))},${Math.round(80*(1-darkness))},1)`);
-    grad.addColorStop(1, `rgba(${Math.round(40*(1-darkness))},${Math.round(100*(1-darkness))},${Math.round(200*(1-darkness))},1)`);
-    c.fillStyle = grad;
-    c.fillRect(0,0,W,H);
+    // Morgenhimmel in Bändern, der nach oben schwarz wird
+    const mix = (a, b) => `rgb(${a.map((v,i) => Math.round(v+(b[i]-v)*Math.min(1,p*1.3)))})`, space = [23,25,28];
+    [[255,75,18],[255,120,60],[255,160,80],[255,194,26]].forEach((color,i) => { c.fillStyle = mix(color,space); c.fillRect(0,H*i/4,W,H/4+1); });
 
     // Stars appear as sky darkens
     if(p > 0.3){
@@ -118,29 +116,29 @@ export const LaunchAnimator = {
       c.globalAlpha = 1;
     }
 
-    // Ground scrolls down
+    // Boden mit Startturm bleibt zurück
     if(p < 0.6){
-      const groundY = H - 60 + p * H * 0.8;
-      c.fillStyle = '#1a3a1a';
-      c.fillRect(0, groundY, W, H - groundY + 100);
-      c.fillStyle = '#2a5a2a';
-      c.fillRect(0, groundY, W, 4);
+      const y = H*.83+p*H*.9;
+      c.fillStyle = '#17191c';
+      c.beginPath(); c.moveTo(0,y+30); c.quadraticCurveTo(W*.25,y-50,W*.5,y+6); c.quadraticCurveTo(W*.8,y+50,W,y-20); c.lineTo(W,H+60); c.lineTo(0,H+60); c.fill();
+      c.fillRect(W/2+62,y-190,16,210); c.fillRect(W/2+44,y-170,20,6); c.fillRect(W/2+44,y-90,20,6);
+      c.fillRect(W/2-60,y-4,150,16);
     }
 
     // Rocket
     const rocketY = H * 0.7 - p * H * 0.4;
-    this.drawRocket(W/2, rocketY, 1.0 - p*0.2, true);
+    drawRocket(c, W/2, rocketY, 1.7-p*.5, {flame:p>0});
 
     // Flame particles
-    for(let i=0;i<3;i++){
+    for(let i=0;i<3 && p>0;i++){
       this.particles.push({
         x: W/2 + (Math.random()-0.5)*16,
-        y: rocketY + 40,
+        y: rocketY + 80,
         vx: (Math.random()-0.5)*3,
         vy: Math.random()*5+3,
         life: 1,
         size: Math.random()*6+3,
-        color: Math.random()>0.5 ? '#ff6600' : '#ffcc00'
+        color: Math.random()>0.5 ? '#ff4b12' : '#ffc21a'
       });
     }
     this.updateParticles();
@@ -148,7 +146,7 @@ export const LaunchAnimator = {
 
   drawTravel(p, W, H){
     const c = this.ctx;
-    c.fillStyle = '#000';
+    c.fillStyle = '#17191c';
     c.fillRect(0,0,W,H);
 
     // Warp star effect - lines from center outward
@@ -183,11 +181,11 @@ export const LaunchAnimator = {
     const earthAlpha = Math.max(0, 1-p*1.5);
     if(earthAlpha > 0){
       c.globalAlpha = earthAlpha;
-      c.fillStyle = '#4488ff';
+      c.fillStyle = '#2f5bea';
       c.beginPath();
       c.arc(W*0.3, H*0.7, earthSize, 0, Math.PI*2);
       c.fill();
-      c.fillStyle = '#22aa44';
+      c.fillStyle = '#6cc287';
       c.beginPath();
       c.arc(W*0.3-earthSize*0.2, H*0.7-earthSize*0.1, earthSize*0.4, 0, Math.PI*2);
       c.fill();
@@ -195,12 +193,12 @@ export const LaunchAnimator = {
     }
 
     // Small rocket in center
-    this.drawRocket(cx, cy, 0.5, false);
+    drawRocket(c, cx, cy, .9);
   },
 
   drawApproach(p, W, H){
     const c = this.ctx;
-    c.fillStyle = '#000';
+    c.fillStyle = '#17191c';
     c.fillRect(0,0,W,H);
 
     // Stars slow down
@@ -226,12 +224,12 @@ export const LaunchAnimator = {
     // Rocket getting smaller (approaching destination)
     const rocketScale = 0.5 - p * 0.3;
     const rocketY = cy - 100 + p * 150;
-    if(rocketScale > 0.05) this.drawRocket(cx, rocketY, rocketScale, true);
+    if(rocketScale > 0.05) drawRocket(c, cx, rocketY, rocketScale*1.6, {flame:true});
   },
 
   drawArrival(p, W, H){
     const c = this.ctx;
-    c.fillStyle = '#000';
+    c.fillStyle = '#17191c';
     c.fillRect(0,0,W,H);
 
     // Stars fade out
@@ -242,74 +240,8 @@ export const LaunchAnimator = {
     c.globalAlpha = 1;
 
     // Fade to white — transitions into the game
-    c.fillStyle = `rgba(255,255,255,${p * 0.7})`;
+    c.fillStyle = `rgba(23,25,28,${p})`;
     c.fillRect(0,0,W,H);
-  },
-
-  drawRocket(x, y, scale, showFlame){
-    const c = this.ctx;
-    const s = scale * 40;
-    c.save();
-    c.translate(x, y);
-
-    // Body
-    c.fillStyle = '#ddd';
-    c.beginPath();
-    c.moveTo(0, -s*1.2);
-    c.lineTo(s*0.35, -s*0.3);
-    c.lineTo(s*0.35, s*0.6);
-    c.lineTo(-s*0.35, s*0.6);
-    c.lineTo(-s*0.35, -s*0.3);
-    c.closePath();
-    c.fill();
-
-    // Nose cone
-    c.fillStyle = '#ff3333';
-    c.beginPath();
-    c.moveTo(0, -s*1.2);
-    c.lineTo(s*0.25, -s*0.5);
-    c.lineTo(-s*0.25, -s*0.5);
-    c.closePath();
-    c.fill();
-
-    // Window
-    c.fillStyle = '#00ccff';
-    c.beginPath();
-    c.arc(0, -s*0.2, s*0.12, 0, Math.PI*2);
-    c.fill();
-
-    // Fins
-    c.fillStyle = '#ff3333';
-    c.beginPath();
-    c.moveTo(-s*0.35, s*0.3);
-    c.lineTo(-s*0.6, s*0.8);
-    c.lineTo(-s*0.35, s*0.6);
-    c.closePath();
-    c.fill();
-    c.beginPath();
-    c.moveTo(s*0.35, s*0.3);
-    c.lineTo(s*0.6, s*0.8);
-    c.lineTo(s*0.35, s*0.6);
-    c.closePath();
-    c.fill();
-
-    // Flame
-    if(showFlame){
-      const flicker = Math.random()*0.3;
-      const flameH = s*0.6 + flicker*s;
-      const grad = c.createLinearGradient(0,s*0.6,0,s*0.6+flameH);
-      grad.addColorStop(0,'#ffcc00');
-      grad.addColorStop(0.5,'#ff6600');
-      grad.addColorStop(1,'rgba(255,0,0,0)');
-      c.fillStyle = grad;
-      c.beginPath();
-      c.moveTo(-s*0.25, s*0.6);
-      c.quadraticCurveTo(0, s*0.6+flameH, s*0.25, s*0.6);
-      c.closePath();
-      c.fill();
-    }
-
-    c.restore();
   },
 
   updateParticles(){
@@ -336,7 +268,7 @@ export const LaunchAnimator = {
     const idx = Math.floor(progress / interval) - 1;
     if(idx >= 0 && idx < this.events.length && idx >= this.eventShown){
       const ev = this.events[idx];
-      eventEl.textContent = ev.join(' ');
+      eventEl.textContent = ev;
       eventEl.classList.add('visible');
       this.eventShown = idx + 1;
       setTimeout(()=>eventEl.classList.remove('visible'), 2500);

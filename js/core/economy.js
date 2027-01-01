@@ -119,8 +119,8 @@ export function startFlight(s, mission){
 
 // Landebonus: sanft und mit viel Resttreibstoff
 export function landingBonus(speed, fuelPct){
-  const soft = speed<.3 ? {f:1.5, text:'🪶 Butterweiche Landung! +50 %'} : speed<.6 ? {f:1.25, text:'👏 Sanfte Landung! +25 %'} : {f:1, text:'👍 Gute Landung'};
-  const fuel = fuelPct>=40 ? {f:1.2, text:`⛽ Noch ${fuelPct} % Treibstoff! +20 %`} : {f:1, text:`⛽ Noch ${fuelPct} % Treibstoff`};
+  const soft = speed<.3 ? {f:1.5, text:'Butterweiche Landung! +50 %'} : speed<.6 ? {f:1.25, text:'Sanfte Landung! +25 %'} : {f:1, text:'Gute Landung'};
+  const fuel = fuelPct>=40 ? {f:1.2, text:`Noch ${fuelPct} % Treibstoff! +20 %`} : {f:1, text:`Noch ${fuelPct} % Treibstoff`};
   return {factor:soft.f*fuel.f, lines:[soft.text, fuel.text]};
 }
 
