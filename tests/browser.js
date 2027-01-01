@@ -66,7 +66,7 @@ async function journey(){
     assert.match(await p.textContent('#screen-help'), /So geht das Spiel[^]*Ticket[^]*Space Typer/, 'neue Spieler sehen zuerst die Hilfe');
     await shot(p,'02-hilfe');
     await p.click('.nav-btns >> text=Lektionen');
-    assert.match(await p.textContent('#screen-map h1'), /Hallo Mia <b>!/);
+    assert.match(await p.textContent('#screen-map h1'), /Hallo Major Mia <b>!/);
     await shot(p,'02-karte');
   });
   await step('Lektion: Neustart mit Esc, Übung, Test, Ticket', async () => {
@@ -191,6 +191,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       if(id==='home' && [85,100,140,168].includes(i)){ await q.waitForTimeout(900); await shot(q,`26-heimflug-${i}`); }
     }
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
+    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : /Stark geflogen, Major/);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     const s = await state(q);
     assert.ok(s.missionsCompleted.includes(id) && s.bestTimes[id]>0 && s.credits>0 && s.tickets===0);
@@ -285,7 +286,7 @@ const rename = () => step('Name, Figur und Schreibweise ändern, Spielstand blei
     await q.keyboard.press('Enter');
     await q.waitForSelector('.player-main');
     await q.reload(); await q.click('.player-main');
-    assert.match(await q.textContent('#screen-map h1'), /Hallo Zoë <i>!/);
+    assert.match(await q.textContent('#screen-map h1'), /Hallo Major Zoë <i>!/);
     assert.match(await q.textContent('#nav-player'), /Zoë <i>/);
     assert.deepEqual(await q.evaluate(async () => { const {game} = await import('./js/core/game.js'); return [game.players.list.length, game.player.avatar, game.player.spelling, game.state.credits]; }), [1,'🦊','de',321]);
 });

@@ -1,5 +1,6 @@
 // Die Tippspiele der Missionen im Browser: Tasten, Anzeigen, Ablauf. Regeln in sim.js, Zeichnung in render.js.
 import { game } from '../../core/game.js';
+import { major } from '../../core/rank.js';
 import { fitCanvas } from '../../ui/canvas.js';
 import { poster } from '../../ui/art.js';
 import { $, esc, show } from '../../ui/dom.js';
@@ -7,27 +8,27 @@ import { clock } from '../../screens/mission.js';
 import { MISSIONS } from '../../data/missions.js';
 import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
 import { TYPED } from './sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText } from './text.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText } from './text.js';
 import { renderHome } from './render-home.js';
 import { renderAsteroids, renderRadio, renderRace, rockPos, rockSize } from './render.js';
 
 const KINDS = {
   radio: {
-    render:renderRadio, text:radioText, label:'Signal', value:s => `${Math.round(s.signal)} %`, bad:s => s.signal<30,
+    render:renderRadio, text:(chars,lesson,variant,m) => radioText(chars,lesson,variant,Math.random,m.hello?helloText(variant,game.player.name):''), label:'Signal', value:s => `${Math.round(s.signal)} %`, bad:s => s.signal<30,
     tip:s => !s.started ? ['Das Bild kommt verrauscht an','Tippe den Funkspruch, dann wird es klar'] : s.signal<30 ? ['Das Signal wird schwach!','Langsamer, dafür genau'] : ['Jede richtige Taste klärt ein Stück Bild','Genau tippen ist wichtiger als schnell'],
     steps:['Das Teleskop schickt ein Bild zur Erde, doch der Funk rauscht.','Tippe den Funkspruch ab. <b>Jede richtige Taste</b> klärt ein Stück Bild. Am Schluss folgen ein paar Codewörter.','<b>Jeder Fehler</b> schwächt das Signal. Bei 0 % reisst der Funk ab.','Je genauer du tippst, desto mehr Credits gibt es.'],
     brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
   race: {
-    render:renderRace, text:raceText, label:'Vorsprung', value:s => `${Math.max(0,Math.round(s.lead))}`, bad:s => s.started && s.lead<8,
+    render:renderRace, text:(chars,lesson,variant) => raceText(chars,lesson,variant), label:'Vorsprung', value:s => `${Math.max(0,Math.round(s.lead))}`, bad:s => s.started && s.lead<8,
     tip:s => !s.started ? [`Hinter dir zieht ein ${s.cfg.chaser||'Sandsturm'} auf`,'Tippe los, dann startet deine Rakete'] : s.lead<8 ? ['Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
     steps:['Auf dem Mars zieht ein Sandsturm auf. Flieg ihm davon!','Deine Rakete fliegt so schnell, <b>wie du tippst</b>.','Bei einem Fehler bleibst du stehen, bis die richtige Taste kommt.','Beim nächsten Mal fliegt dein eigener Rekord neben dir mit.'],
     brief:'Ein ruhiger Takt ist schneller als Hetzen.'},
   home: {
-    render:renderHome, text:(chars,lesson,variant) => homeText(variant), label:'Schild', value:s => `${Math.round(s.shield)} %`, bad:s => s.shield<30,
-    tip:s => !s.started ? ['Major Tom wartet beim Saturn','Tippe los, dann fliegt ihr zusammen nach Hause'] : s.hot ? ['Etappe 3 von 3: Die Lufthülle ist heiss!','Im Takt weitertippen, das kühlt den Schild']
+    render:renderHome, text:(chars,lesson,variant) => homeText(variant,game.player.name), label:'Schild', value:s => `${Math.round(s.shield)} %`, bad:s => s.shield<30,
+    tip:s => !s.started ? [`Major Tom ruft ${major(game.player.name)}`,'Tippe los, dann fliegt ihr zusammen nach Hause'] : s.hot ? ['Etappe 3 von 3: Die Lufthülle ist heiss!','Im Takt weitertippen, das kühlt den Schild']
       : s.stage===2 ? ['Der Fallschirm ist offen!','Jetzt habt ihr Zeit. Tippe in Ruhe fertig'] : s.stage===1 ? ['Etappe 2 von 3: vorbei an Mars und Mond','Jeder Fehler kostet Schild'] : ['Etappe 1 von 3: weg vom Saturn','Jede richtige Taste bringt euch näher zur Erde'],
     steps:['Major Tom wartet beim Saturn auf dich. Bring ihn in <b>drei Etappen</b> nach Hause.','Tippe den Text ab. Jede richtige Taste bringt euch näher zur Erde.','<b>Jeder Fehler</b> kostet Schild. Nach jeder Etappe lädt er sich auf.','In der Lufthülle wird es heiss. Tippe <b>im Takt</b>, bis der Fallschirm aufgeht.'],
-    brief:'Du kannst alle Tasten. Ihr schafft das!'},
+    brief:() => `${esc(major(game.player.name))}, du kannst alle Tasten. Ihr schafft das!`},
   asteroids: {
     render:renderAsteroids, label:'Schilde', value:s => `${s.shields} von ${s.cfg.shields}`, bad:s => s.shields<2,
     tip:s => !s.started ? ['Brocken treiben auf dich zu','Tippe ein Wort, um den Brocken zu treffen'] : s.target ? ['Ziel erfasst','Tippe das Wort zu Ende'] : [`Noch ${s.left} ${s.left===1?'grosser Brocken':'grosse Brocken'}`,'Nimm zuerst den, der am nächsten ist'],
@@ -41,7 +42,7 @@ export class TypedGame {
     this.mission = mission;
     this.kind = KINDS[f.type];
     this.sim = new TYPED[f.type](f, {pace:typicalPace(game.state), record:game.state.bestTimes[mission.id]||0,
-      text:this.kind.text?.(f.chars,lesson,variant), words:missionWords(lesson,variant)});
+      text:this.kind.text?.(f.chars,lesson,variant,mission), words:missionWords(lesson,variant)});
     this.canvas = $('#play-canvas');
     this.ctx = this.canvas.getContext('2d');
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,7 +55,7 @@ export class TypedGame {
     this.buildUI();
     this.resize();
     this.briefing = !!briefing;
-    if(briefing) showBriefing(mission, mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : this.kind.steps, this.kind.brief, () => { this.briefing = false; });
+    if(briefing) showBriefing(mission, mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : this.kind.steps, typeof this.kind.brief==='function' ? this.kind.brief() : this.kind.brief, () => { this.briefing = false; });
     this.last = performance.now();
     this.frame = requestAnimationFrame(t => this.tick(t));
   }

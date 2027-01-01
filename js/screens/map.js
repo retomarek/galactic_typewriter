@@ -6,6 +6,7 @@ import { FINGER_MAP, SIGN_FINGERS } from '../data/keyboard.js';
 import { storageBroken } from '../core/storage.js';
 import { weakKeys } from '../core/typing.js';
 import * as E from '../core/economy.js';
+import { major } from '../core/rank.js';
 import { MISSIONS } from '../data/missions.js';
 import { planet, miniRocket, starIcon, tripEarth, tripSaturn, bandSky } from '../ui/art.js';
 import { $, esc, addScreen, onAction, show, refresh } from '../ui/dom.js';
@@ -82,7 +83,7 @@ addScreen('map', {render(){
   const note = s.refund ? `<div class="note"><p><b>Der Shop ist neu und einfacher!</b> Treibstoff, Astronauten und doppelte Teile brauchst du nicht mehr. Du hast dafür ${s.refund} Credits zurückbekommen.</p>
     <button class="btn btn-secondary btn-sm" data-action="seen-refund">Super!</button></div>` : '';
   $('#screen-map').innerHTML = `
-    <header class="map-head"><h1 class="screen-title">Hallo ${esc(game.player.name)}!</h1><p class="map-stars"><b>${E.totalStars(s)}</b> von <b>${LESSONS.length*3}</b> Sternen</p></header>
+    <header class="map-head"><h1 class="screen-title">Hallo ${esc(major(game.player.name))}!</h1><p class="map-stars"><b>${E.totalStars(s)}</b> von <b>${LESSONS.length*3}</b> Sternen</p></header>
     ${storageBroken()?'<div class="note warn-note"><p><b>Dein Browser kann gerade nicht speichern.</b> Sichere deinen Spielstand als Datei, bevor du das Fenster schliesst.</p><button class="btn btn-orange btn-sm" data-action="remind-save">Jetzt sichern</button></div>':''}
     ${note}${goalBanner(s)}
     ${Object.keys(s.lessonProgress).length?'':'<div class="note tour-note"><p><b>Neu hier?</b> Die Einführung zeigt dir Schritt für Schritt, wie es geht.</p><button class="btn btn-secondary btn-sm" data-action="tour">Einführung starten</button></div>'}

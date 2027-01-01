@@ -1,5 +1,6 @@
 // Texte und Tempo für die Tippspiele in den Missionen. Ohne DOM.
 import { learnedKeys, canType, wordsFor } from '../../core/typing.js';
+import { majorTyped } from '../../core/rank.js';
 import { spell } from '../../core/spelling.js';
 
 // Funksprüche vom Teleskop und von Major Tom. Gezeigt wird nur, was mit den gelernten Tasten tippbar ist.
@@ -18,14 +19,16 @@ const MESSAGES = [
   'Auf dem Jupiter tobt ein Sturm. Er ist riesig und rot.',
 ];
 
-// Heimflug: je Etappe ein Satz. Immer gleich, damit Rekorde vergleichbar sind. Mit CHUTE geht der Fallschirm auf.
+// Heimflug: je Etappe ein Satz, im ersten ruft Major Tom den Spieler. Für jeden Spieler immer gleich, damit Rekorde vergleichbar sind. Mit CHUTE geht der Fallschirm auf.
 export const CHUTE = 'Fallschirm auf!';
 const HOMEWARD = [
-  'Hallo Major Tom! Wir holen dich ab und fliegen nach Hause.',
+  'Hallo {name}! Hier ist Major Tom. Bring mich bitte heim.',
   'Da ist der Mars! Bald sehen wir den Mond und die blaue Erde.',
   `Achtung, jetzt wird es warm! ${CHUTE} Willkommen daheim, Major Tom!`,
 ];
-export const homeText = variant => HOMEWARD.map(t => spell(t,variant));
+export const homeText = (variant, name) => HOMEWARD.map(t => spell(t,variant).replace('{name}',majorTyped(name,variant)));
+// Major Toms erster Funkspruch, noch ohne Satzzeichen (die kommen erst in Lektion 31)
+export const helloText = (variant, name) => `Hallo ${majorTyped(name,variant)} hier ist Major Tom ich sehe den Saturn`;
 
 const pick = (list, rnd) => list[Math.floor(rnd()*list.length)];
 
@@ -75,8 +78,9 @@ export function speedText(lessonId, variant='ch', rnd=Math.random, length=1200){
   return list.join(' ');
 }
 
-export function radioText(length, lessonId, variant='ch', rnd=Math.random){
+export function radioText(length, lessonId, variant='ch', rnd=Math.random, hello=''){
   const keys = learnedKeys(lessonId,variant), words = missionWords(lessonId,variant);
+  if(hello && canType(hello,keys)) return fillWords(hello, length, words, rnd);
   const known = MESSAGES.map(m => spell(m,variant)).filter(m => canType(m,keys));
   const capitals = known.filter(m => /\p{Lu}/u.test(m));
   const list = capitals.length ? capitals : known;

@@ -5,5 +5,5 @@
 #typed-line .char-cursor.miss{background:var(--red);color:var(--white);}
 #fly-hud.hud-typed{grid-template-columns:repeat(3,6.5rem);}
 @media (max-width:1300px){#typed-line{font-size:1.125rem;}}
-@media (max-width:1000px){#typed-line{font-size:1rem;}}
+@media (max-width:1000px){#typed-line{font-size:.9375rem;padding-left:1rem;padding-right:1rem;}}
 @media (max-height:640px){#typed-line{height:4rem;padding-top:1.1rem;}}

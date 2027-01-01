@@ -1,9 +1,10 @@
 // Anleitung vor dem Flug und Ergebnis danach, für alle Missionsspiele gleich
 import { game, save } from '../core/game.js';
 import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../core/economy.js';
+import { major } from '../core/rank.js';
 import { RECORD_STEP } from '../data/missions.js';
 import { poster } from '../ui/art.js';
-import { $, onAction, show } from '../ui/dom.js';
+import { $, esc, onAction, show } from '../ui/dom.js';
 import { clock } from '../screens/mission.js';
 
 let endBriefing = null, mission = null;
@@ -22,7 +23,7 @@ onAction('end-briefing', closeBriefing);
 
 // result: {success, time, failReason, failTip} und je nach Spiel speed/fuelPct oder accuracy
 export function showOutcome(m, result){
-  const st = game.state;
+  const st = game.state, name = major(game.player.name);
   mission = m;
   let html;
   if(result.success){
@@ -30,7 +31,7 @@ export function showOutcome(m, result){
     save();
     html = `<h2 class="good">Geschafft: ${m.name}!</h2>
       <p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>
-      ${m.outro?`<p>${m.outro}</p>`:''}${r.lines.map(l => `<p>${l}</p>`).join('')}
+      <p>${m.outro ? m.outro.replace('{name}',() => name==='Major' ? 'seine Crew' : esc(name)) : `Stark geflogen, ${esc(name)}!`}</p>${r.lines.map(l => `<p>${l}</p>`).join('')}
       ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
   } else html = `<h2 class="bad">${result.failReason}</h2><p class="fail-tip">${result.failTip}</p>`;
   const free = freeTries(st,m.id), lesson = nextLesson(st);

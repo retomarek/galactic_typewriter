@@ -101,6 +101,8 @@ Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
 **Wettflug (Sonnensturm, Mars):** Ein Sturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
 
+Im Flug bist du selber **Major** mit deinem Namen: Major Tom ruft dich über Funk, und du darfst deinen Namen gleich mittippen.
+
 **Heimflug mit Major Tom:** Das Finale in drei Etappen. Jeder Fehler kostet Schild, nach jeder Etappe lädt er sich wieder auf. In der Lufthülle wird es heiss: Tippe im Takt, bis der Fallschirm aufgeht.
 
 Bei diesen Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % sogar 50 % mehr.

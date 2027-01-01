@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RadioSim, RaceSim, AsteroidSim, HomeSim } from '../js/games/typed/sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText } from '../js/games/typed/text.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText } from '../js/games/typed/text.js';
 import { MISSIONS } from '../js/data/missions.js';
+import { major, majorTyped } from '../js/core/rank.js';
 import { learnedKeys, canType } from '../js/core/typing.js';
 
 const random = seed => () => { seed = (seed*1664525+1013904223)>>>0; return seed/4294967296; };
@@ -78,6 +79,17 @@ test('Heimflug: drei Etappen, Hitze nur bis zum Fallschirm', () => {
   go(s.ends[1]); before = s.shield; s.update(5); assert.ok(s.stage===2 && s.shield<before);
   go(s.chuteAt); before = s.shield; s.update(60); assert.equal(s.shield,before,'am Fallschirm hat man Zeit');
   go(s.text.length); assert.ok(s.success && s.stage===2);
+});
+
+test('der Spieler heisst im Flug Major, sein Name ist immer tippbar', () => {
+  assert.deepEqual(['Andri','Spieler 1','','Major Reto'].map(major), ['Major Andri','Major','Major','Major Reto']);
+  assert.deepEqual(['zoé-lia','Jürg','Mia <b>','Łucja 7','李'].map(n => majorTyped(n)), ['Major Zoe Lia','Major Jürg','Major Mia B','Major Ucja','Major']);
+  assert.deepEqual([majorTyped('Strauß','ch'),majorTyped('Strauß','de')], ['Major Strauss','Major Strauß']);
+  const rnd = random(4);
+  for(const variant of ['ch','de']) for(const name of ['Andri','zoé-lia','Strauß','Wwwwwwwwwwwwwwww','','Ç!?']){
+    assert.ok(canType(homeText(variant,name).join(''),learnedKeys(37,variant)), name);
+    for(const l of [23,37]){ const t = radioText(90,l,variant,rnd,helloText(variant,name)); assert.ok(t.includes(majorTyped(name,variant)) && canType(t,learnedKeys(l,variant)) && t.length===90, t); }
+  }
 });
 
 test('Tempo und Stand kommen aus den Lektionen', () => {
