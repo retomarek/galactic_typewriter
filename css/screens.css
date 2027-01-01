@@ -25,9 +25,6 @@
 @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
 .home-rocket.small{font-size:2.6rem;}
 .home-logo.small{font-size:clamp(1.7rem,5vw,3rem);}
-.need-keyboard{display:none;font-weight:800;color:var(--yellow);}
-@media (hover:none) and (pointer:coarse){.need-keyboard{display:block;}}
-
 /* ── MAP SCREEN ──────────────────────────── */
 #screen-map{max-width:1020px;margin:0 auto;padding-top:var(--nav-space);gap:8px;align-items:center;}
 /* im Raster sollen Überschriften die volle Breite füllen */
@@ -400,50 +397,6 @@
 .mission-list{list-style:none;width:100%;text-align:left;font-weight:800;font-size:.98rem;line-height:1.7;} .mission-list .ok{color:var(--green);}
 .mission-reward{font-weight:900;color:var(--yellow);margin-top:auto;} .mission-card .btn{margin-top:4px;}
 
-/* ── KLEINE BILDSCHIRME ──────────────────── */
-@media (max-width:860px){
-  :root{--nav-space:134px;}
-  .nav-logo span{display:none;}
-  .nav-wallet{margin-left:auto;}
-  #navbar .nav-logo{flex:none;}
-  .nav-player{max-width:min(190px,30vw);}
-  .nav-wallet .chip{padding:4px 10px;}
-  /* Navigation: oben Logo und Credits, darunter Tabs mit Symbol über Text */
-  #navbar{flex-wrap:wrap;padding:8px 12px 6px;gap:6px 12px;}
-  .nav-btns{width:100%;gap:4px;}
-  .nav-btns .btn{
-    flex:1 1 0;min-width:0;padding:5px 2px 7px;
-    font-size:.875rem;line-height:1.3;
-    white-space:normal;word-spacing:100vw;
-  }
-  #screen-lesson,#screen-result{padding-top:126px;}
-  .workshop{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
-  .rocket-preview{grid-column:1/-1;}
-}
-@media (max-width:600px){
-  .screen{padding-left:14px;padding-right:14px;}
-  .lessons-grid{gap:10px;}
-  .workshop,.mission-grid{grid-template-columns:minmax(0,1fr);}
-  .goal-banner,.note{flex-direction:column;text-align:center;}
-  .shop-grid{grid-template-columns:1fr 1fr;gap:10px;}
-  .shop-item{padding:10px;}
-  .intro-keys{gap:10px;}
-  .intro-key-card{flex:1 1 100px;min-width:0;max-width:200px;padding:8px 8px 14px;}
-  .phase-label{font-size:.9rem;}
-  .stats-bar{gap:6px;}
-  .stat-item{padding:4px 8px;min-width:54px;}
-  .typing-display{padding:12px 14px;}
-  .keyboard{padding:8px 6px;gap:5px;}
-  .key-row{gap:3px;}
-  .key{height:40px;border-radius:7px;}
-  .hands-wrap{gap:4px;flex-wrap:nowrap;}
-  .hand-diagram{min-width:0;}
-  .hand-diagram svg{width:100%;max-width:140px;height:auto;}
-  .result-stats{width:100%;gap:8px;}
-  .result-stat{min-width:0;flex:1 1 72px;padding:10px 8px;}
-  .result-stat-val{font-size:1.4rem;}
-}
-
 .planet-credits{font-size:.9rem;font-weight:700;color:var(--muted);}
 .player-menu div button:focus-visible{outline-offset:-3px;}
 .caps-warning{background:var(--yellow);color:#1b1500;font-weight:900;border-radius:12px;padding:10px 16px;text-align:center;}
@@ -454,13 +407,8 @@
 .shop-later{font-size:.9rem;font-weight:700;color:var(--muted);}
 .hand-diagram svg{width:190px;height:auto;}
 .hand-diagram svg text[font-size="10"],.hand-diagram svg text[font-size="11"]{font-size:12px;}
-@media (max-width:600px){
-  .hand-diagram svg{width:100%;max-width:190px;}
-  .key.heat{flex-direction:column;gap:0;line-height:1;}
-  .key.heat small{font-size:.875rem;}
-  .key.heat small::before{content:'×';}
-}
-@media (min-width:861px) and (max-width:1180px){
+/* Kleine Laptops und Browser-Zoom */
+@media (max-width:1180px){
   #navbar{padding:10px 12px;gap:10px;}
   .nav-logo span{display:none;}
   .nav-player{min-width:64px;}
@@ -476,7 +424,7 @@
   #screen-lesson .typing-display{min-height:110px;padding:12px 18px;font-size:clamp(1.2rem,2.6vw,1.4rem);line-height:1.5;}
   #screen-lesson .key{height:38px;}
 }
-@media (min-width:861px) and (max-height:900px){#screen-lesson{padding-top:74px;}}
+@media (max-height:900px){#screen-lesson{padding-top:74px;}}
 @media (max-height:700px){
   #screen-lesson:has(.typing-display) .lesson-subtitle{display:none;}
   #screen-lesson .stat-item{flex-direction:row;gap:6px;align-items:baseline;}

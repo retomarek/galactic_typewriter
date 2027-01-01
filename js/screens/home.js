@@ -40,7 +40,6 @@ addScreen('home', {render(){
     <div class="home-rocket ${open?'small':''}" aria-hidden="true">🚀</div>
     <h1 class="home-logo ${open?'small':''}">GALACTIC${open?' ':'<br>'}TYPER</h1>
     <p class="home-sub">Lerne tippen, baue deine Rakete, erkunde das All!</p>
-    <p class="need-keyboard">⌨️ Zum Üben brauchst du eine richtige Tastatur, am besten an einem Computer.</p>
     ${open ? form() : `<h2 class="sub-title">Wer spielt?</h2>
       <div class="players">${list.map(playerCard).join('')}
         <button class="player-card player-new" data-action="new-player"><span class="player-avatar">➕</span>Neuer Spieler</button></div>`}

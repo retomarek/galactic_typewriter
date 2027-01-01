@@ -38,7 +38,12 @@ async function type(p, wrong=0){
   for(const k of await p.locator('.finger-check kbd').allTextContents()) await p.keyboard.press(k.toLowerCase());
   await p.waitForSelector('.char-cursor');
   const t = await text(p);
-  for(let i=0; i<t.length; i++) await p.keyboard.press(i<wrong ? 'q' : t[i]===' ' ? 'Space' : t[i]);
+  for(let i=0; i<t.length; i++){
+    const k = i<wrong ? 'q' : t[i];
+    // Playwright kennt nur US-Tasten, Umlaute und ß gehen als Ereignis
+    if(/[^ -~]/.test(k)) await p.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);
+    else await p.keyboard.press(k===' ' ? 'Space' : k);
+  }
 }
 const state = p => p.evaluate(async () => (await import('./js/core/game.js')).game.state);
 
@@ -154,9 +159,6 @@ const oldSave = () => step('Spielstand der alten Version laden', async () => {
     const p = await withSave(old);
     assert.equal((await state(p)).credits, 2750);
     await shot(p,'18-alter-stand');
-    await p.setViewportSize({width:390,height:844});
-    await p.evaluate(() => { document.querySelector('#nav-player span').textContent = 'Maximiliane-Sophie'; });
-    assert.ok(await p.locator('#navbar').evaluate(n => n.offsetHeight<=125), 'Kopfzeile bleibt zweizeilig');
 });
 const flight = (i,id) => step(`Flug ${id} läuft, Abbrechen geht`, async () => {
     const q = await open(undefined,'?test=1');
@@ -174,17 +176,14 @@ const typer = () => step('Space Typer läuft', async () => {
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('play',{lessonId:10}));
     await q.waitForTimeout(3500); await shot(q,'30-space-typer');
   });
-const phone = () => step('Handy und ß-Variante', async () => {
-    const q = await open({width:390,height:844},'?test=1');
-    await q.evaluate(async () => { (await import('./js/core/game.js')).game.player.spelling = 'de'; });
-    for(const to of ['map','shop','workshop','mission']){ await q.click(`.nav-btns [data-to=${to}]`); await shot(q,`40-handy-${to}`); }
-    await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:19}));
+const sharpS = () => step('ß-Variante', async () => {
+    const q = await open(undefined,'?test=1');
+    await q.evaluate(async () => { (await import('./js/core/game.js')).game.player.spelling = 'de'; (await import('./js/ui/dom.js')).show('lesson',{id:19}); });
     assert.match(await q.textContent('#screen-lesson'), /ß/);
-    await shot(q,'41-handy-lektion');
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:19,mode:'practice'}));
-    await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor'); await shot(q,'42-handy-uebung');
-    await q.evaluate(async () => { const {show} = await import('./js/ui/dom.js'), {missionById} = await import('./js/data/missions.js'); show('play',{mission:missionById('orbit'),again:true}); });
-    await q.waitForTimeout(900); await shot(q,'43-handy-flug');
+    await type(q);
+    await q.waitForSelector('text=100 % genau');
+    await shot(q,'40-scharfes-s');
 });
 
 const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async () => {
@@ -207,7 +206,7 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
     await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
     await q.keyboard.press('x');
     assert.deepEqual([await q.textContent('.mark-bad'), await q.textContent('.mark-new')], ['x','f']);
-    await q.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown',{key:'F',modifierCapsLock:true})));
+    await q.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'F',modifierCapsLock:true,bubbles:true})));
     assert.ok(await q.isVisible('#caps'));
     await q.keyboard.press('Escape'); await type(q,40);
     await q.waitForSelector('text=Das war noch schwierig');
@@ -221,7 +220,7 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
     await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
 });
 
-const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), hints(), typer(), phone(),
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), hints(), typer(), sharpS(),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');
