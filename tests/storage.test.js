@@ -88,6 +88,11 @@ const SAVES = [
     lessonProgress:{1:{stars:3,accuracy:97,wpm:21,completed:true,gameHighscore:120,gamePlayed:true,blind:true}},
     parts:{owned:['engine_small'],mounted:{engine:'engine_small',tank:null,top:null}},
     missionsCompleted:['orbit'], gamePlays:{1:2}, bestTimes:{moon:40}, oldBestTimes:{orbit:50,mars:31}, freeTries:{moon:1}, keyStats:{f:[9,1]}},
+  {version:4, credits:740, tickets:2, refund:0, lastExport:5, remindedAt:6,
+    lessonProgress:{1:{stars:3,accuracy:97,wpm:21,apm:118,completed:true,gameHighscore:120,gamePlayed:true,blind:true}},
+    parts:{owned:['engine_small'],mounted:{engine:'engine_small',tank:null,top:null}},
+    missionsCompleted:['orbit'], gamePlays:{1:2}, bestTimes:{moon:40}, oldBestTimes:{orbit:50,mars:31}, freeTries:{moon:1}, keyStats:{f:[9,1]},
+    speed:{best:112, runs:[[1798800000000,98,93],[1798900000000,112,95]]}},
 ];
 const shape = s => [Object.keys(s).sort(), Object.keys(s.lessonProgress[1]).sort(), Object.keys(s.parts).sort(), Object.keys(s.parts.mounted).sort()];
 
@@ -114,4 +119,9 @@ test('Version 3: Rekorde der neuen Tippspiele beginnen neu, Erfolge und die übr
   const done = ['telescope','asteroid','mars','moon'];
   const s = S.parseImport(JSON.stringify({version:2, credits:5, tickets:3, lessonProgress:{}, missionsCompleted:done, bestTimes:{telescope:60,asteroid:30,mars:25,moon:20}, oldBestTimes:{orbit:96}}));
   assert.deepEqual([s.bestTimes, s.oldBestTimes, s.missionsCompleted, s.credits, s.tickets], [{moon:20}, {orbit:96,telescope:60,asteroid:30,mars:25}, done, 5, 3]);
+});
+
+test('Version 4: bestes Tempo pro Lektion kommt aus den bisherigen Wörtern pro Minute', () => {
+  const s = S.parseImport(JSON.stringify({version:3, lessonProgress:{7:{stars:2,completed:true,wpm:18},8:{stars:1,completed:true,wpm:null}}}));
+  assert.deepEqual([s.lessonProgress[7].apm, s.lessonProgress[8].apm, s.speed], [90,0,{best:0,runs:[]}]);
 });

@@ -36,6 +36,7 @@ Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. In der Übung
 
 - In den Test-Lektionen am Ende jeder Stufe gibt es die Hälfte mehr.
 - Holst du später mehr Sterne, bekommst du den Unterschied. Wiederholen ohne neue Sterne gibt keine Credits, aber ein Flugticket.
+- Hast du dich verbessert, sagt dir das Spiel, worin: mehr Sterne, genauer oder schneller als beim letzten Mal. Eine Zeitgrenze zum Bestehen gibt es nicht.
 - **Genau ist wichtiger als schnell.** Auch ein korrigierter Fehler zählt als Fehler.
 - Nach dem Test siehst du, was du noch üben solltest.
 
@@ -48,6 +49,8 @@ Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen 
 - **Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung. Du startest sie auf der Seite «Lektionen» oder direkt nach einem Test. Für jede knifflige Taste, die danach sitzt, gibt es 20 Credits.
 
 Ab Lektion 14 erzählen die Texte eine Geschichte in sieben Teilen: **Major Tom** fliegt ins All, verliert den Kontakt zur Erde und muss wieder nach Hause finden.
+
+**Tempo-Test:** Nach Lektion 13 kannst du eine Minute lang auf Zeit tippen. Gezählt werden die richtigen **Anschläge pro Minute**, gültig ab 90 % Genauigkeit. Eine Kurve zeigt, wie du schneller wirst. Für 50, 75, 100, 125, 150, 175, 200, 250 und 300 Anschläge gibt es je einmal 50 Credits. In den Lektionen hat das Tempo keinen Einfluss auf Sterne und Credits.
 
 ### 3. Rakete bauen
 
@@ -94,7 +97,7 @@ Bei diesen drei Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 %
 
 ### 5. Space Typer
 
-Nach jedem Test mit mindestens 90 % darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
+Nach jedem bestandenen Test darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
 
 ## Für Eltern und Lehrpersonen
 

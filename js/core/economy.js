@@ -3,12 +3,14 @@ import { PARTS, partById } from '../data/parts.js';
 import { MISSIONS, RECORD_STEP } from '../data/missions.js';
 import { LESSONS } from '../data/lessons.js';
 import { isWeak, updateKeyStats } from './typing.js';
+import { SPEED_RUNS } from './storage.js';
 
 export const MAX_TICKETS = 5;
 export const FREE_RETRIES = 2;
 export const MASTERED_CREDITS = 20;   // pro kniffliger Taste, die nach dem Training sitzt
 export const BLIND_CREDITS = 50;
 export const BLIND_MIN_ACC = 85;
+export const PRAISE_SPEED_ACC = 85;
 
 // ── Lektionen ─────────────────────────────────
 export function starsFor(lesson, accuracy){
@@ -28,12 +30,17 @@ export function totalStars(s){
 }
 
 // Verbucht einen Test. Bezahlt wird nur die Verbesserung: Leichte Lektionen zu wiederholen bringt ein Ticket, aber keine Credits.
-export function finishLesson(s, lesson, {accuracy, wpm, blind}){
+export function finishLesson(s, lesson, {accuracy, wpm, apm=0, blind}){
   const prev = s.lessonProgress[lesson.id];
   const stars = starsFor(lesson, accuracy), passed = stars>0;
   let credits = passed ? Math.max(0, lessonCredits(lesson,stars)-lessonCredits(lesson,prev?.stars||0)) : 0;
   const entry = {gameHighscore:0, ...prev};
   if(!prev || stars>prev.stars) Object.assign(entry, {stars, accuracy, wpm});
+  // Besser als man selbst: Tempo zählt nur, wenn genau getippt wurde, sonst würde Hetzen gelobt
+  const fast = accuracy>=PRAISE_SPEED_ACC ? apm : 0, more = (now, before) => Math.max(0,now-(before||0));
+  const gain = {stars:more(stars,prev?.stars), accuracy:prev?.accuracy ? more(accuracy,prev.accuracy) : 0, apm:prev?.apm ? more(fast,prev.apm) : 0};
+  const better = passed && prev?.completed && (gain.stars || gain.accuracy || gain.apm) ? gain : null;
+  if(passed) Object.assign(entry, {accuracy:Math.max(accuracy,entry.accuracy||0), apm:Math.max(fast,entry.apm||0)});
   entry.completed = passed || !!prev?.completed;
   const blindBadge = !!blind && accuracy>=BLIND_MIN_ACC && !prev?.blind;
   if(blindBadge){ entry.blind = true; credits += BLIND_CREDITS; }
@@ -41,7 +48,7 @@ export function finishLesson(s, lesson, {accuracy, wpm, blind}){
   s.credits += credits;
   const ticket = passed && s.tickets<MAX_TICKETS;
   if(ticket) s.tickets++;
-  return {stars, passed, credits, ticket, blindBadge};
+  return {stars, passed, credits, ticket, blindBadge, better};
 }
 
 // Verbucht ein Tasten-Training. Lohn gibt es für jede Taste, die vorher knifflig war und jetzt sitzt.
@@ -51,6 +58,23 @@ export function finishTraining(s, keys, round){
   const mastered = weak.filter(k => !isWeak(s.keyStats[k])), credits = mastered.length*MASTERED_CREDITS;
   s.credits += credits;
   return {credits, mastered, still:weak.filter(k => !mastered.includes(k))};
+}
+
+// ── Tempo-Test ────────────────────────────────
+export const SPEED_LESSON = 13;
+export const SPEED_MIN_ACC = 90;
+export const SPEED_STEPS = [50,75,100,125,150,175,200,250,300];   // Anschläge pro Minute
+export const SPEED_CREDITS = 50;
+export const isSpeedOpen = s => !!s.lessonProgress[SPEED_LESSON]?.completed;
+
+// Verbucht einen Tempo-Test. Credits gibt es einmal pro Meilenstein, damit absichtlich langsame Starts nichts bringen.
+export function finishSpeed(s, {apm, accuracy}, now=Date.now()){
+  const old = s.speed.best, valid = accuracy>=SPEED_MIN_ACC && apm>0, record = valid && apm>old;
+  const credits = record ? SPEED_STEPS.filter(v => v>old && v<=apm).length*SPEED_CREDITS : 0;
+  if(valid) s.speed.runs = [...s.speed.runs, [now,apm,accuracy]].slice(-SPEED_RUNS);
+  if(record) s.speed.best = apm;
+  s.credits += credits;
+  return {valid, record, old, credits};
 }
 
 // ── Teile ─────────────────────────────────────

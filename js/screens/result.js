@@ -4,9 +4,9 @@ import { isLessonUnlocked, MAX_TICKETS, BLIND_MIN_ACC, BLIND_CREDITS, nextMissio
 import { LESSONS } from '../data/lessons.js';
 import { $, esc, addScreen, onAction, show } from '../ui/dom.js';
 import { starArt, starIcon, resultSky, wordShip } from '../ui/art.js';
+import { cheer } from '../ui/cheer.js';
 import { heatmapHtml, keyLabel } from '../ui/keyboard.js';
 
-const GAME_MIN_ACC = 90;
 let last = null;
 
 // Die Tasten mit den meisten Fehlern dieser Runde
@@ -14,6 +14,20 @@ function worstKeys(round){
   const counts = {};
   for(const [c,n] of Object.entries(round.errorMap)){ const k = c.toLowerCase(); counts[k] = (counts[k]||0)+n; }
   return Object.entries(counts).sort((a,b) => b[1]-a[1]).map(([c]) => c);
+}
+
+// Womit man sich verbessert hat, in Worten
+function gains({stars, accuracy, apm}, lesson){
+  return [stars && `<b>${stars} ${stars===1?'Stern':'Sterne'} mehr</b>`, accuracy && `<b>${accuracy} % genauer</b>`, apm && lesson.wpmVisible && `<b>${apm} Anschläge pro Minute schneller</b>`].filter(Boolean);
+}
+// Das grosse Lob. Wer nicht bestanden hat, bekommt keines, sondern auf dem Ergebnis den nächsten Schritt.
+function praise({lesson, mode, stars, passed, blindBadge, better, mastered=[]}){
+  if(mode==='training') return mastered.length && {title:`${mastered.map(k => esc(keyLabel(k))).join(' und ')} ${mastered.length===1?'sitzt':'sitzen'}!`, lines:['Das Training hat sich gelohnt.']};
+  if(!passed) return null;
+  if(blindBadge) return {title:'Blind geschafft!', lines:['Deine Finger finden die Tasten schon selbst.'], stars};
+  const list = better ? gains(better,lesson) : [];
+  if(list.length) return {title:'Du hast dich verbessert!', lines:[list.join(' · ')], stars};
+  return {title:['','Geschafft!','Gut gemacht!','Sehr gut!'][stars], lines:[['','Lektion bestanden.','Nur noch wenig bis zu 3 Sternen.','Fast ohne Fehler getippt.'][stars]], stars};
 }
 
 // Höchstens drei kurze Sätze: Lob, was üben, wie üben
@@ -71,27 +85,29 @@ addScreen('result', {render(info){
   const tip = !goal || !ok ? null : cost && s.credits>=cost ? ['shop','Zum Shop',`Du kannst dir jetzt alles für «${goal.name}» kaufen!`]
     : !cost && s.tickets && isMissionUnlocked(s,goal.id) ? ['mission','Zur Mission',`«${goal.name}» ist bereit für dich!`] : null;
   const onward = passed && next && isLessonUnlocked(s,next.id) && !s.lessonProgress[next.id]?.completed;
-  // Die Belohnung steht im Fenster: eine Runde Space Typer nach jedem guten Test
-  const tested = !training && passed, bonus = tested && acc>=GAME_MIN_ACC && !last.typerPlayed;
+  // Nach jedem bestandenen Test eine Runde Space Typer. Solange sie wartet, ist sie der Hauptknopf und füllt das Fenster.
+  const bonus = !training && passed && !last.typerPlayed;
   const trainable = training || lesson.useNumpad ? [] : worstKeys(round).filter(k => k!==' ').slice(0,3);
   $('#screen-result').innerHTML = `
     <div class="result-main">
     <h1 class="result-title">${title}</h1>
     ${training?'':`<div class="result-stars" aria-label="${stars} von 3 Sternen">${[1,2,3].map(n => starArt(n<=stars)).join('')}</div>`}
     <div class="result-counters">${stat(`<span data-count="${acc}">${acc}</span> %`,'genau')}${stat(round.errors,'Fehler')}${stat(`${Math.round(round.seconds())} s`,'Zeit')}
-      ${lesson.wpmVisible?stat(round.wpm(),'Wörter pro Minute'):''}</div>
+      ${lesson.wpmVisible?stat(round.apm(),'Anschläge pro Minute'):''}</div>
     ${training ? scale(acc,[[92,'sicher ab <b>92</b>',true]],`${acc} % genau. Sicher bist du ab 92 %.`) : lessonScale(acc,lesson.minAcc)}
     <div class="rewards">
       ${credits?`<span class="chip chip-credits">+<span data-count="${credits}">${credits}</span> Credits</span>`:''}
       ${passed && !credits?`<span class="chip chip-note">${p.stars===3?'Du hast hier schon alle Sterne. Neue Credits gibt es in anderen Lektionen.':`Neue Credits gibt es hier erst ab ${p.stars+1} Sternen.`}</span>`:''}
       ${ticket?'<span class="chip">+1 Flugticket</span>':''}
       ${passed && !ticket?`<span class="chip chip-note">Du hast schon ${MAX_TICKETS} Tickets. Zeit für einen Flug!</span>`:''}
+      ${last.better && gains(last.better,lesson).length?`<span class="chip chip-better">Besser als vorher: ${gains(last.better,lesson).join(', ')}</span>`:''}
       ${blindBadge?'<span class="chip"><i class="i i-blind"></i> Blindflug-Abzeichen!</span>':''}
     </div>
     <div class="result-feedback">${feedback(last).map(l => `<p>${l}</p>`).join('')}</div>
     ${tip?`<div class="note result-goal"><p><b>${tip[2]}</b></p><button class="btn btn-secondary btn-sm" data-action="go" data-to="${tip[0]}">${tip[1]}</button></div>`:''}
     <div class="btn-line result-actions">
-      ${onward?`<button class="btn btn-green" data-action="lesson" data-id="${next.id}">Weiter zu Lektion ${next.id}</button>`:''}
+      ${bonus?`<button class="btn btn-primary btn-typer" data-action="space-typer" data-id="${lesson.id}">Space Typer spielen</button>`:''}
+      ${onward?`<button class="btn ${bonus?'btn-secondary':'btn-green'}" data-action="lesson" data-id="${next.id}">Weiter zu Lektion ${next.id}</button>`:''}
       <button class="btn ${ok?'btn-secondary':'btn-green'}" data-action="again">Nochmal</button>
       ${trainable.length?`<button class="btn btn-secondary" data-action="train-round">${trainable.map(k => esc(keyLabel(k))).join(', ')} trainieren</button>`:''}
       ${!training && stars>=2?'<button class="btn btn-secondary" data-action="blind"><i class="i i-blind"></i> Blindflug</button>':''}
@@ -99,19 +115,19 @@ addScreen('result', {render(info){
     </div>
     ${round.errors?`<div class="heatmap-wrap">${heatmapHtml(lesson,game.player.spelling,round.errorMap)}</div>`:''}
     </div>
-    <aside class="result-window parallax ${ok?'won':'lost'}"><div class="window-art">${resultSky(training?3:lesson.id, ok)}</div>
+    <aside class="result-window parallax ${ok?'won':'lost'} ${bonus?'with-bonus':''}"><div class="window-art">${resultSky(training?3:lesson.id, ok)}</div>
       <p class="window-caption">${training?'Tasten-Training':`Lektion ${lesson.id} · ${lesson.title}`}</p>
-      ${bonus?`<div class="bonus">${wordShip('bonus')}<div><h2>Deine Belohnung: Space Typer</h2><p>Über ${GAME_MIN_ACC} % genau! Dafür darfst du eine Runde spielen: Tippe die Wörter auf den Schiffen, bevor sie unten sind.</p>
-        <button class="btn btn-bonus" data-action="space-typer" data-id="${lesson.id}">Space Typer spielen</button>
-        ${p?.gameHighscore?`<p class="bonus-record">Dein Rekord: ${p.gameHighscore} Punkte</p>`:''}</div></div>`
-      : tested && acc<GAME_MIN_ACC?`<div class="bonus locked">${wordShip('90 %')}<div><p>Ab ${GAME_MIN_ACC} % Genauigkeit darfst du hier eine Runde Space Typer spielen.</p>
-        ${p?.gameHighscore?`<p class="bonus-record">Dein Rekord: ${p.gameHighscore} Punkte</p>`:''}</div></div>`
-      : p?.gameHighscore?`<div class="bonus"><div><p class="bonus-record">Space-Typer-Rekord: ${p.gameHighscore} Punkte</p></div></div>`:''}
+      ${bonus?`<div class="bonus"><div class="bonus-ships">${['tippe','das','wort'].map(wordShip).join('')}</div><h2>Space Typer</h2><p>Deine Belohnung für den Test! Tippe die Wörter auf den Schiffen, bevor sie unten sind.</p>
+        <button class="btn btn-bonus" data-action="space-typer" data-id="${lesson.id}">Jetzt spielen</button>
+        ${p?.gameHighscore?`<p class="bonus-record">Dein Rekord: ${p.gameHighscore} Punkte</p>`:''}</div>`
+      : p?.gameHighscore?`<p class="bonus-record bonus-done">Space-Typer-Rekord: ${p.gameHighscore} Punkte</p>`:''}
     </aside>`;
+  const lob = info && praise(info);
+  if(lob) cheer(lob);
   if(info && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('#screen-result').querySelectorAll('[data-count]').forEach(countUp);
 }});
 
-// Nach jedem guten Test eine Runde, damit das Üben zuerst kommt
+// Nach jedem bestandenen Test eine Runde, damit das Üben zuerst kommt
 onAction('space-typer', ({id}) => { last.typerPlayed = true; show('play',{lessonId:+id}); });
 onAction('again', () => show('lesson', last.mode==='training' ? {training:last.still?.length ? last.still : last.lesson.training} : {id:last.lesson.id, mode:last.mode}));
 onAction('train-round', () => show('lesson', {training:worstKeys(last.round).filter(k => k!==' ').slice(0,3)}));

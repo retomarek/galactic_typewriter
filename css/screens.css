@@ -290,12 +290,11 @@
 .result-goal,.result-actions{margin-top:1.5rem;}
 .heatmap-wrap{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line);} .heatmap-wrap .keyboard{margin-top:1rem;width:fit-content;}
 /* Die Belohnung steht im Fenster: unten ein Streifen Nacht, der den Planeten anschneidet */
-.bonus{position:absolute;inset:auto 0 0;display:flex;gap:1.5rem;align-items:flex-start;padding:1.5rem;background:var(--night);border-top:1px solid var(--night-line);}
-.word-ship{flex:none;width:6rem;margin-top:.25rem;}
-.bonus h2{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
-.bonus p{max-width:28rem;font-size:.9375rem;line-height:1.45;color:var(--on-night-2);} .bonus h2+p{margin-top:.25rem;}
-.bonus .bonus-record{font:400 .875rem/1.45 var(--mono);} .bonus .btn+.bonus-record,.bonus p+.bonus-record{margin-top:.75rem;}
-.bonus.locked .word-ship{opacity:.5;}
+.with-bonus .window-art{opacity:.3;}
+.bonus{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:.75rem;padding:3.5rem 1.5rem 1.5rem;text-align:center;}
+.bonus-ships{display:flex;justify-content:center;gap:1rem;margin-bottom:1rem;} .word-ship{flex:none;width:7rem;} .bonus-ships .word-ship:nth-child(2){margin-top:2.5rem;}
+.bonus h2{font-size:3rem;line-height:1.1;letter-spacing:-.03em;} .bonus p{max-width:24rem;font-size:1.0625rem;line-height:1.45;color:var(--on-night-2);}
+.bonus .btn-bonus{height:3.25rem;padding:0 2rem;font-size:1.125rem;} .bonus .bonus-record,.bonus-done{font:400 .875rem/1.45 var(--mono);color:var(--on-night-2);} .bonus-done{position:absolute;left:1.5rem;bottom:1.5rem;}
 .btn-bonus{margin-top:1rem;background:var(--paper);border-color:var(--paper);color:var(--ink);}
 .btn-bonus:hover{background:var(--white);border-color:var(--white);}
 /* Sehr breit: Die Fehlerkarte rückt rechts neben die Zahlen */
@@ -305,7 +304,7 @@
   .result-main>.heatmap-wrap .keyboard{font-size:.875rem;}
 }
 @media (max-height:800px){.result-title{font-size:3rem;}.result-main{padding-top:1.5rem;}}
-@media (max-width:1100px){.result-title{font-size:2.5rem;}.result-counters{gap:.75rem 2rem;}.result-stat-val{font-size:2rem;}.word-ship{display:none;}.bonus{padding:1rem;}.window-caption{left:1rem;top:1rem;}.result-window{margin-left:.5rem;}}
+@media (max-width:1100px){.result-title{font-size:2.5rem;}.result-counters{gap:.75rem 2rem;}.result-stat-val{font-size:2rem;}.word-ship{width:4.5rem;}.bonus-ships{gap:.5rem;margin:0;}.bonus{padding:2.5rem 1rem 1rem;gap:.5rem;}.bonus h2{font-size:2rem;}.bonus p{font-size:.9375rem;}.window-caption{left:1rem;top:1rem;}.result-window{margin-left:.5rem;}}
 
 /* ── TEILE: Zeichnung auf Papier, weisse Flächen mit Strich ── */
 .part-art{overflow:visible;}

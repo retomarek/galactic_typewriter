@@ -45,14 +45,18 @@ export const MIGRATIONS = [
     for(const id of ['telescope','asteroid','mars']) if(id in bestTimes){ oldBestTimes[id] = bestTimes[id]; delete bestTimes[id]; }
     return {...s, bestTimes, oldBestTimes};
   },
+  // 3 → 4: Tempo-Test mit Rekord und Verlauf, dazu das beste Tempo pro Lektion in Anschlägen (bisher nur Wörter pro Minute)
+  s => ({...s, speed:{best:0, runs:[]},
+    lessonProgress:Object.fromEntries(Object.entries(obj(s.lessonProgress)).map(([id,p]) => [id, p===obj(p) ? {...p, apm:num(p.wpm,0)*5} : p]))}),
 ];
+export const SPEED_RUNS = 100;   // so viele Tempo-Tests bleiben im Verlauf
 export const SAVE_VERSION = MIGRATIONS.length;
 
 const int = (v, min, max, d) => Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : d;
 const filterMap = (o, ok) => Object.fromEntries(Object.entries(obj(o)).filter(([,v]) => ok(v)));
 const numbers = o => filterMap(o, v => Number.isFinite(v) && v>=0);
 
-const lessonEntry = e => ({...e, stars:int(e.stars,0,3,0), accuracy:int(e.accuracy,0,100,0), wpm:int(e.wpm,0,999,null),
+const lessonEntry = e => ({...e, stars:int(e.stars,0,3,0), accuracy:int(e.accuracy,0,100,0), wpm:int(e.wpm,0,999,null), apm:int(e.apm,0,5000,0),
   completed:!!e.completed, gameHighscore:int(e.gameHighscore,0,1e9,0), gamePlayed:!!e.gamePlayed, blind:!!e.blind});
 
 // Ergänzt fehlende Felder und verwirft Unbrauchbares. Geladene Dateien können alles Mögliche enthalten,
@@ -75,6 +79,8 @@ export function normalize(s){
     bestTimes: numbers(s.bestTimes),
     oldBestTimes: numbers(s.oldBestTimes),   // Rekorde von Missionen, die später anders wurden
     freeTries: numbers(s.freeTries),
+    speed: {best:int(obj(s.speed).best,0,2000,0),   // runs: [[Zeitpunkt, Anschläge pro Minute, Genauigkeit]]
+      runs:arr(obj(s.speed).runs).filter(r => Array.isArray(r) && r.length===3 && r.every(v => Number.isFinite(v) && v>=0)).slice(-SPEED_RUNS)},
     keyStats: filterMap(s.keyStats, v => Array.isArray(v) && v.length===2 && v.every(Number.isFinite)),   // {taste: [richtig, falsch]}
   };
 }

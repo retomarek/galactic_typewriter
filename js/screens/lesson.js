@@ -232,7 +232,7 @@ function finish(){
   }
   const info = {lesson, mode, round};
   if(mode==='training') Object.assign(info, finishTraining(s,lesson.training,round));
-  else Object.assign(info, finishLesson(s,lesson,{accuracy:round.accuracy, wpm:round.wpm(), blind:mode==='blind'}));
+  else Object.assign(info, finishLesson(s,lesson,{accuracy:round.accuracy, wpm:round.wpm(), apm:round.apm(), blind:mode==='blind'}));
   save();
   endTimer = setTimeout(() => show('result',info), 500);
 }

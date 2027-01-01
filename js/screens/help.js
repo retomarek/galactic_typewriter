@@ -2,7 +2,7 @@
 import { game } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { MISSIONS } from '../data/missions.js';
-import { MAX_TICKETS, FREE_RETRIES, BLIND_CREDITS, MASTERED_CREDITS, nextLesson } from '../core/economy.js';
+import { MAX_TICKETS, FREE_RETRIES, BLIND_CREDITS, MASTERED_CREDITS, SPEED_LESSON, nextLesson } from '../core/economy.js';
 import { partArt, poster, starArt } from '../ui/art.js';
 import { $, addScreen } from '../ui/dom.js';
 
@@ -26,9 +26,10 @@ const topics = () => [
   ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
   ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
   ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
-  ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem Test mit mindestens 90 % darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
+  ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem bestandenen Test darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
   ['Blindflug',`Leg ein Tuch über deine Hände und tippe, ohne hinzuschauen. Der Bildschirm zeigt dir nur, welcher Finger dran ist. Er öffnet sich, sobald du in einer Lektion 2 Sterne hast. Beim ersten Mal gibt es ${BLIND_CREDITS} Credits extra.`],
   ['Knifflige Tasten',`Das Spiel merkt sich, wo du dich oft vertippst. Auf der Seite «Lektionen» und nach jedem Test kannst du genau diese Tasten trainieren. Sitzt eine knifflige Taste danach, gibt es ${MASTERED_CREDITS} Credits.`],
+  ['Tempo-Test',`Eine Minute tippen, so viel du schaffst. Gezählt werden richtige Anschläge, also jede Taste, die stimmt. Eine Kurve zeigt dir, wie du schneller wirst. Er öffnet sich nach Lektion ${SPEED_LESSON} auf der Seite «Lektionen». In den Lektionen selbst zählt nur, wie genau du tippst.`],
   ['Spielstand sichern','Alles bleibt nur in diesem Browser. Klicke oben rechts auf deinen Namen, dann auf die drei Punkte und auf «Spielstand sichern». So hast du eine Kopie als Datei.'],
 ];
 

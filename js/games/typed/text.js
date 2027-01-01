@@ -55,6 +55,17 @@ export function fillWords(start, length, words, rnd=Math.random){
   return best;
 }
 
+// Lange Wortfolge für den Tempo-Test, mehr als man in einer Minute schafft
+export function speedText(lessonId, variant='ch', rnd=Math.random, length=1200){
+  const words = missionWords(lessonId,variant), recent = [], list = [];
+  for(let n=0; n<length;){
+    const word = pick(words.filter(w => !recent.includes(w)),rnd);
+    recent.push(word); if(recent.length>Math.min(8,words.length-1)) recent.shift();
+    list.push(word); n += word.length+1;
+  }
+  return list.join(' ');
+}
+
 export function radioText(length, lessonId, variant='ch', rnd=Math.random){
   const keys = learnedKeys(lessonId,variant), words = missionWords(lessonId,variant);
   const known = MESSAGES.map(m => spell(m,variant)).filter(m => canType(m,keys));

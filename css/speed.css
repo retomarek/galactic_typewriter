@@ -1,0 +1,14 @@
+/* ── TEMPO-TEST: Zahl und Start links, Kurve rechts, Meilensteine als Reihe ── */
+.speed-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--ink);}
+.speed-grid>:first-child{grid-column:1/6;display:grid;gap:1rem;justify-items:start;} .speed-grid>:last-child{grid-column:6/-1;}
+.speed-number{font-size:1.125rem;line-height:1.4;} .speed-number b{display:block;font:400 5rem/1 var(--mono);letter-spacing:-.04em;}
+.speed-result{display:grid;gap:.5rem;justify-items:start;} .speed-empty,.speed-growth{max-width:44ch;color:var(--ink-2);} .speed-growth b{color:var(--ink);}
+.speed-chart figcaption{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem;font-size:.9375rem;} .speed-chart figcaption b{font-weight:600;} .speed-chart figcaption span{color:var(--ink-2);}
+.speed-chart svg{display:block;width:100%;height:auto;}
+.c-grid{stroke:var(--line);fill:none;} .c-text{font:400 13px var(--font);fill:var(--ink-2);} .c-best{stroke:var(--line-2);stroke-dasharray:2 4;fill:none;} .c-best-text{fill:var(--ink);font-weight:500;}
+.c-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;} .c-point rect{fill:transparent;} .c-point circle{fill:var(--ink);stroke:var(--paper);stroke-width:2;} .c-point:hover circle{r:7px;}
+.speed-steps{margin-top:2.5rem;} .speed-steps ol{list-style:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin-top:1rem;border-top:1px solid var(--ink);}
+.speed-steps li{display:grid;gap:.125rem;padding:.75rem 0;color:var(--ink-2);font-size:.875rem;} .speed-steps li b{font:400 1.5rem/1.2 var(--mono);} .speed-steps li span{min-height:1.3em;}
+.speed-steps li.got,.speed-steps li.next{color:var(--ink);} .speed-steps li.got span{color:var(--green);} .speed-steps li.next{box-shadow:none;border-top:3px solid var(--ink);margin-top:-1px;padding-top:calc(.75rem - 2px);}
+.speed-text{width:auto;} .speed-text>div:not(.finger-check){white-space:pre;} .speed-text>div+div{opacity:.6;}
+#screen-speed .lesson-stage{min-height:min(26rem,55vh);}

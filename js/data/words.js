@@ -13,7 +13,7 @@ export const WORD_POOL = [
   // + e,i
   'die','sie','fei','lied','feld','eile','dies','ideal','egal','held','geld','igel','siegel','öde','leise','diese','fidel',
   // + r,u
-  'ruf','ufer','raus','dual','fur','ruder','rufe','reis','reise','rudi',
+  'ruf','ufer','raus','dual','für','ruder','rufe','reis','reise','rudi',
   // + t,z
   'tief','zeit','luft','zufall','ziel','stiel','star','start','sturz','sitz','list','ist','saft','still',
   // + w,o

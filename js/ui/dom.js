@@ -1,6 +1,7 @@
 // Kleine Helfer für die Oberfläche: Bildschirme, Klick-Aktionen, Meldungen
 import { game } from '../core/game.js';
 import { avatar } from './art.js';
+import { endCheer } from './cheer.js';
 
 export const $ = sel => document.querySelector(sel);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -41,13 +42,14 @@ addEventListener('popstate', e => {
 
 export function show(name, arg){
   remember(name);
+  endCheer();
   if(current) screens[current].leave?.();
   document.activeElement?.blur();   // sonst schluckt der alte Knopf das nächste Enter
   current = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id===`screen-${name}`));
   const nav = $('#navbar');
   nav.hidden = name==='home' || name==='play';
-  const area = {lesson:'map', result:'map'}[name] || name;
+  const area = {lesson:'map', result:'map', speed:'map'}[name] || name;
   nav.querySelectorAll('.nav-btns [data-to]').forEach(b => b.toggleAttribute('aria-current', b.dataset.to===area));
   if(name==='play') $('#toast').classList.remove('show');
   screens[name].render(arg);

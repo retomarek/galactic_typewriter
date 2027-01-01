@@ -1,0 +1,13 @@
+/* ── LOB: Nachtband nach einem bestandenen Test ── */
+#cheer{position:fixed;inset:0;z-index:60;display:grid;align-items:center;background:rgba(245,246,248,.82);cursor:pointer;animation:cheer-in .2s ease-out;}
+.cheer-band{position:relative;display:grid;justify-items:center;align-content:center;gap:.5rem;min-height:21rem;padding:2.5rem var(--margin);overflow:hidden;background:var(--night);color:var(--on-night);text-align:center;animation:cheer-band .45s cubic-bezier(.2,.8,.2,1);}
+.cheer-band>:not(.goal-sky){position:relative;} .cheer-band .goal-sky{position:absolute;inset:0;width:100%;height:100%;}
+.cheer-title{font-size:clamp(3rem,6.5vw,5.5rem);font-weight:600;letter-spacing:-.035em;line-height:1.05;animation:cheer-up .5s .12s cubic-bezier(.2,.8,.2,1) backwards;}
+.cheer-line{font-size:1.375rem;line-height:1.4;color:var(--on-night-2);animation:cheer-up .5s .5s ease-out backwards;} .cheer-line b{color:var(--on-night);font-weight:600;}
+.cheer-stars{display:flex;gap:.5rem;} .cheer-stars svg{display:block;width:4rem;height:4rem;}
+.cheer-stars span{animation:cheer-star .45s cubic-bezier(.3,1.6,.5,1) backwards;} .cheer-stars span:nth-child(1){animation-delay:.25s;} .cheer-stars span:nth-child(2){animation-delay:.42s;} .cheer-stars span:nth-child(3){animation-delay:.59s;}
+.cheer-band>.cheer-rocket{position:absolute;right:12%;top:2rem;width:4rem;animation:cheer-fly 1.3s cubic-bezier(.3,.6,.3,1);} .cheer-rocket svg{display:block;width:100%;height:auto;}
+@keyframes cheer-in{from{opacity:0;}} @keyframes cheer-band{from{transform:scaleY(.2);opacity:0;}} @keyframes cheer-up{from{transform:translateY(1.5rem);opacity:0;}}
+@keyframes cheer-star{from{transform:scale(0) rotate(-40deg);}} @keyframes cheer-fly{from{transform:translate(-75vw,24rem);}}
+@media (max-height:640px){.cheer-band{min-height:16rem;padding-block:1.5rem;}.cheer-stars svg{width:3rem;height:3rem;}.cheer-line{font-size:1.125rem;}}
+@media (prefers-reduced-motion:reduce){#cheer,#cheer *{animation:none;}}

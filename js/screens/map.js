@@ -83,6 +83,8 @@ addScreen('map', {render(){
     ${weak.length?`<div class="note trainer"><p><b>Tasten-Training:</b> Hier vertippst du dich oft: ${weak.map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' ')} Für jede Taste, die danach sitzt, gibt es ${E.MASTERED_CREDITS} Credits.</p>
       <button class="btn btn-secondary btn-sm" data-action="training">Diese Tasten trainieren</button></div>`
       : Object.keys(s.keyStats).length?'<div class="note trainer"><p><b>Tasten-Training:</b> Im Moment hast du keine kniffligen Tasten. Vertippst du dich bei einer Taste öfter, kannst du sie hier üben.</p></div>':''}
+    ${E.isSpeedOpen(s)?`<div class="note speed-note"><p><b>Tempo-Test:</b> ${s.speed.best?`Dein Rekord sind ${s.speed.best} Anschläge pro Minute.`:'Wie viele Anschläge schaffst du in einer Minute?'}</p>
+      <button class="btn btn-secondary btn-sm" data-action="go" data-to="speed">Zum Tempo-Test</button></div>`:''}
     ${remind?`<div class="note"><p>Sichere deinen Spielstand als Datei, damit er nicht verloren geht.</p>
       <div class="btn-line"><button class="btn btn-secondary btn-sm" data-action="remind-save">Jetzt sichern</button><button class="btn btn-secondary btn-sm" data-action="remind-later">Später</button></div></div>`:''}
     <div class="stages">${stages.map((stage,n) => {

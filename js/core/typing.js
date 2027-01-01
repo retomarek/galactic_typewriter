@@ -21,6 +21,9 @@ export class TypingRound {
   seconds(now=Date.now()){ return this.startTime ? ((this.endTime||now)-this.startTime)/1000 : 0; }
   wpm(now){ const s = this.seconds(now); return s>0 ? Math.round(this.typed.length/5/(s/60)) : 0; }
 
+  // Richtige Anschläge pro Minute
+  apm(now){ const s = this.seconds(now); return s>0 ? Math.round([...this.typed].filter((c,i) => c===this.target[i]).length/(s/60)) : 0; }
+
   press(key, now=Date.now()){
     if(this.done) return null;
     this.startTime ??= now;

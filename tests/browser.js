@@ -247,7 +247,7 @@ const menu = () => step('Menü markiert den sichtbaren Bereich, Space Typer komm
     await q.waitForSelector('#screen-result.active');
     assert.equal(await q.locator('[data-action=space-typer]').count(), 0, 'eine Runde pro Test');
     await result(true);
-    assert.equal(await q.locator('[data-action=space-typer]').count(), 1, 'nach dem nächsten Test wieder');
+    assert.equal(await q.locator('[data-action=space-typer]').count(), 2, 'nach dem nächsten Test wieder');
 });
 const sharpS = () => step('ß-Variante', async () => {
     const q = await open(undefined,'?test=1');
@@ -353,11 +353,33 @@ const trainer = () => step('Tasten-Training, neue Tasten in der Übersicht, kein
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:2,mode:'test'}));
     const before = (await state(q)).credits;
     await type(q,3); await q.waitForSelector('#screen-result.active');
+    assert.match(await q.textContent('#cheer'), /Sehr gut!|Gut gemacht!/); await q.waitForTimeout(1400); await shot(q,'59-lob');
+    await q.keyboard.press('Enter'); assert.equal(await q.locator('#cheer').count(), 0, 'Enter schliesst das Lob'); assert.ok(await q.isVisible('#screen-result'));
     assert.match(await q.textContent('.rewards'), /schon alle Sterne/);
     const s = await state(q); assert.deepEqual([s.credits, s.tickets], [before,1]);
     await shot(q,'57-wiederholt');
+    await q.evaluate(async () => { const {game} = await import('./js/core/game.js'); Object.assign(game.state.lessonProgress[8] = {}, {stars:1,accuracy:80,apm:50,completed:true}); (await import('./js/ui/dom.js')).show('lesson',{id:8,mode:'test'}); });
+    await type(q); await q.waitForSelector('#cheer'); assert.match(await q.textContent('#cheer'), /verbessert[^]*2 Sterne mehr[^]*20 % genauer[^]*schneller/);
+    await q.waitForTimeout(1400); await shot(q,'59-lob-besser'); await q.keyboard.press('Enter');
+    await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:2,mode:'test'})); await type(q,3); await q.waitForSelector('#cheer'); await q.keyboard.press('Enter');
     await q.click('[data-action=train-round]');
     assert.match(await q.textContent('#screen-lesson h1'), /Tasten-Training/);
+});
+const speed = () => step('Tempo-Test: eine Minute tippen, Rekord, Kurve', async () => {
+    const runs = [72,80,78,91,88,97].map((a,i) => [Date.now()-(40-i*6)*864e5,a,94]);
+    const q = await withSave({version:4, credits:100, tickets:0, lessonProgress:Object.fromEntries(Array.from({length:14},(_,i) => [i+1,{stars:2,completed:true,wpm:18}])), speed:{best:97,runs}});
+    await q.click('[data-action=go][data-to=speed]'); await q.waitForSelector('.speed-chart'); await shot(q,'60-tempo');
+    await q.clock.install(); await q.keyboard.press('Enter');
+    await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('#speed-text .char-cursor'); await shot(q,'61-tempo-tippen');
+    const key = k => q.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);
+    for(let i=0; i<130; i++) await key(i===5 ? '#' : await q.evaluate(() => document.querySelector('#speed-text .char-cursor').textContent));
+    await q.clock.runFor(61000); await q.clock.runFor(2000);
+    await q.waitForSelector('.speed-result');
+    assert.match(await q.textContent('.speed-result'), /129[^]*Neuer Rekord[^]*32 mehr[^]*100 Credits/);
+    await shot(q,'62-tempo-ergebnis');
+    const s = await state(q); assert.deepEqual([s.speed.best, s.speed.runs.length, s.credits], [129,7,200]);
+    await q.click('.nav-btns >> text=Lektionen'); assert.match(await q.textContent('.speed-note'), /129/);
+    await q.setViewportSize({width:911,height:512}); await q.click('.speed-note button'); await shot(q,'63-tempo-911');
 });
 const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, schwache Übung', async () => {
     const q = await open({width:1366,height:720},'?test=1');
@@ -398,7 +420,7 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
   }));
 });
 
-const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), sharpS(),
+const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
   ...['telescope','asteroid','mars'].map(typed),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);

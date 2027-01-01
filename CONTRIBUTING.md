@@ -11,7 +11,7 @@ Ideen und Fehler gerne als Issue, Änderungen als Pull Request. Texte im Spiel: 
 | `js/screens/` | Ein Modul pro Bildschirm |
 | `js/games/` | Space Typer, Startanimation, Tippspiele der Missionen (`typed/`), Anleitung und Ergebnis (`mission-ui.js`), Flug (`sim.js` Physik, `advice.js` Hinweise, `render-*.js` Bild) |
 | `js/ui/` | Bildschirmwechsel, Klick-Aktionen, Zeichnungen (`art.js`), Tastatur- und Hand-Bilder |
-| `css/` | `base.css` Variablen, Raster, Knöpfe, Kopfzeile; `screens.css` die Bildschirme; `flight.css` alles im Vollbild; `typed.css` die Tippspiele; `help.css` die Hilfe; `motion.css` die wenigen Bewegungen |
+| `css/` | `base.css` Variablen, Raster, Knöpfe, Kopfzeile; `screens.css` die Bildschirme; `flight.css` alles im Vollbild; `typed.css` die Tippspiele; `help.css` die Hilfe; `speed.css` der Tempo-Test; `motion.css` die wenigen Bewegungen |
 | `tests/` | `npm test` und `npm run test:browser` |
 
 Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet sich mit `onAction(...)` an.

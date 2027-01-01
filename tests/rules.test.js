@@ -4,6 +4,7 @@ import * as E from '../js/core/economy.js';
 import * as S from '../js/core/storage.js';
 import { TypingRound, learnedKeys, canType, updateKeyStats, weakKeys, trainingText, gameWords } from '../js/core/typing.js';
 import { localizeLesson, spell } from '../js/core/spelling.js';
+import { speedText } from '../js/games/typed/text.js';
 import { LESSONS } from '../js/data/lessons.js';
 import { MISSIONS, missionById } from '../js/data/missions.js';
 import { PARTS } from '../js/data/parts.js';
@@ -18,7 +19,7 @@ globalThis.localStorage = {getItem:k => memory.get(k) ?? null, setItem:(k,v) => 
 test('alter Spielstand: Fortschritt bleibt, Teile werden umgerechnet', () => {
   const s = S.migrate(structuredClone(OLD));
   assert.equal(s.version, S.SAVE_VERSION);
-  for(const id of [1,2]) assert.deepEqual(s.lessonProgress[id], {...OLD.lessonProgress[id], blind:false});
+  for(const id of [1,2]) assert.deepEqual(s.lessonProgress[id], {...OLD.lessonProgress[id], blind:false, apm:0});
   assert.deepEqual(s.missionsCompleted, ['orbit','moon']);
   assert.deepEqual(s.parts.owned.sort(), ['engine_medium','lander_module','payload_capsule','tank_large','tank_medium']);
   // 240 Treibstoff, 3 Astronauten, Service-Modul, 2 überzählige Tanks
@@ -81,6 +82,37 @@ test('Tasten-Training: Lohn nur, wenn eine knifflige Taste danach sitzt', () => 
   assert.ok(rounds<=6, `${rounds} Runden`);
   assert.equal(s.credits, start+E.MASTERED_CREDITS);
   assert.equal(E.finishTraining(s,['s'],clean).credits, 0, 'nur einmal');
+});
+
+test('Lob: verbessert heisst mehr Sterne, genauer oder schneller als man selbst', () => {
+  const s = S.newSave(), l = LESSONS[2], run = (accuracy,apm) => E.finishLesson(s,l,{accuracy,apm,wpm:10}).better;
+  assert.equal(run(80,60), null, 'beim ersten Mal kein Vergleich');
+  assert.deepEqual(run(90,70), {stars:1, accuracy:10, apm:0});
+  assert.equal(run(88,70), null);
+  assert.deepEqual(run(90,85), {stars:0, accuracy:0, apm:15});
+  assert.equal(run(78,200), null, 'Hetzen wird nicht gelobt');
+  assert.equal(s.lessonProgress[3].apm, 85);
+  assert.equal(run(50,300), null);
+});
+
+test('Tempo-Test: zählt ab 90 %, jeder Meilenstein zahlt einmal', () => {
+  const s = S.newSave(), c = s.credits;
+  assert.equal(E.isSpeedOpen(s), false);
+  assert.deepEqual([E.finishSpeed(s,{apm:200,accuracy:89}).valid, s.speed.best, s.speed.runs.length, s.credits], [false,0,0,c]);
+  assert.equal(E.finishSpeed(s,{apm:80,accuracy:95}).credits, 2*E.SPEED_CREDITS);
+  assert.equal(E.finishSpeed(s,{apm:80,accuracy:95}).credits, 0);
+  assert.deepEqual(E.finishSpeed(s,{apm:90,accuracy:95}), {valid:true, record:true, old:80, credits:0});
+  assert.equal(E.finishSpeed(s,{apm:100,accuracy:95}).credits, E.SPEED_CREDITS);
+  for(let i=0; i<150; i++) E.finishSpeed(s,{apm:60,accuracy:95});
+  assert.deepEqual([s.speed.best, s.speed.runs.length], [100,S.SPEED_RUNS]);
+});
+
+test('Tempo-Text: nur gelernte Tasten, lang genug', () => {
+  for(const variant of ['ch','de']) for(let l=13; l<=37; l++){
+    const text = speedText(l,variant); assert.ok(text.length>=1100 && canType(text,learnedKeys(l,variant)), `Lektion ${l} ${variant}`);
+  }
+  const r = new TypingRound('abc'); r.press('a',1000); r.press('x',2000); r.press('c',61000);
+  assert.equal(r.apm(), 2, 'nur richtige Anschläge');
 });
 
 test('Tickets: ein Flug kostet eins, danach zwei Gratis-Versuche, nach Erfolg keine', () => {
