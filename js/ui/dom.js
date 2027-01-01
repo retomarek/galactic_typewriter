@@ -1,5 +1,6 @@
 // Kleine Helfer für die Oberfläche: Bildschirme, Klick-Aktionen, Meldungen
 import { game } from '../core/game.js';
+import { avatar } from './art.js';
 
 export const $ = sel => document.querySelector(sel);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -21,6 +22,7 @@ export const currentScreen = () => current;
 export function show(name, arg){
   if(current) screens[current].leave?.();
   document.activeElement?.blur();   // sonst schluckt der alte Knopf das nächste Enter
+  document.querySelectorAll('.confetti-piece').forEach(c => c.remove());
   current = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id===`screen-${name}`));
   const nav = $('#navbar');
@@ -36,7 +38,7 @@ export const refresh = () => { screens[current].render(); updateWallet(); };
 
 export function updateWallet(){
   $('#nav-player').hidden = game.test;
-  if(game.player) $('#nav-player').innerHTML = `${esc(game.player.avatar)} <span>${esc(game.player.name)}</span>`;
+  if(game.player) $('#nav-player').innerHTML = `${avatar(game.player.avatar)}<span>${esc(game.player.name)}</span>`;
   $('#nav-credits').textContent = game.state.credits.toLocaleString('de-CH');
   $('#nav-tickets').textContent = game.state.tickets;
 }
@@ -52,7 +54,7 @@ export function toast(msg){
 
 export function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#27d3ff','#ff9a2e','#2ee88a','#ffd94a','#ff6178','#b39ddb'];
+  const colors = ['#ff4b12','#ffc21a','#2f5bea','#1f9a68','#17191c','#d8577f'];
   for(let i=0; i<40; i++){
     const el = document.createElement('div');
     el.className = 'confetti-piece';
@@ -60,25 +62,4 @@ export function confetti(){
     document.body.append(el);
     setTimeout(() => el.remove(), 3600);
   }
-}
-
-export function starfield(){
-  const canvas = $('#starfield'), c = canvas.getContext('2d');
-  let stars = [];
-  const resize = () => {
-    canvas.width = innerWidth; canvas.height = innerHeight;
-    stars = Array.from({length:180}, () => ({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*1.5+.3, op:Math.random(), spd:Math.random()*.008+.002}));
-  };
-  const draw = () => {
-    requestAnimationFrame(draw);
-    if(current==='play') return;
-    c.clearRect(0,0,canvas.width,canvas.height);
-    c.fillStyle = '#fff';
-    for(const s of stars){
-      s.op = (s.op+s.spd)%1;
-      c.globalAlpha = Math.sin(s.op*Math.PI);
-      c.beginPath(); c.arc(s.x,s.y,s.r,0,Math.PI*2); c.fill();
-    }
-  };
-  resize(); addEventListener('resize',resize); draw();
 }

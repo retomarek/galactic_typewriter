@@ -1,13 +1,10 @@
-import { FINGER_MAP } from '../data/keyboard.js';
+import { FINGER_MAP, FINGER_COLORS_CSS as colors } from '../data/keyboard.js';
 
 export function renderHandSVG(side, highlightFingers, showKeys=true){
   const isLeft = side==='left';
-  const leftColors = {lp:'#ff8a80',lr:'#ffb74d',lm:'#fff176',li:'#69f0ae'};
-  const rightColors = {rp:'#ff8a65',rr:'#f48fb1',rm:'#b39ddb',ri:'#4dd0e1'};
-  const colors = isLeft ? leftColors : rightColors;
-  const dim = '#2a3a4a';
+  const dim = '#fafbf8';
   function fc(code){
-    if(code==='thumb') return highlightFingers && highlightFingers.includes('thumb') ? '#ffffff' : '#e8b896';
+    if(code==='thumb') return highlightFingers && highlightFingers.includes('thumb') ? '#ff4b12' : '#fafbf8';
     if(!highlightFingers) return colors[code];
     return highlightFingers.includes(code) ? colors[code] : dim;
   }
@@ -43,33 +40,33 @@ export function renderHandSVG(side, highlightFingers, showKeys=true){
   // Palm
   if(isLeft){
     // Palm with thumb bump on right side
-    svg+=`<path d="M16,125 C6,125 2,135 2,150 L2,180 C2,200 14,210 32,210 L118,210 C130,210 136,200 136,185 L136,125 Z" fill="#e8b896" stroke="#c89878" stroke-width="1.5"/>`;
+    svg+=`<path d="M16,125 C6,125 2,135 2,150 L2,180 C2,200 14,210 32,210 L118,210 C130,210 136,200 136,185 L136,125 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>`;
     // Thumb: from right-mid of palm, going right and slightly down
-    svg+=`<path d="M126,155 C130,148 140,140 152,138 C160,137 164,142 164,150 C164,158 158,166 148,168 C138,170 130,168 126,165 Z" fill="${fc('thumb')}" stroke="#0003" stroke-width="1"/>`;
+    svg+=`<path d="M126,155 C130,148 140,140 152,138 C160,137 164,142 164,150 C164,158 158,166 148,168 C138,170 130,168 126,165 Z" fill="${fc('thumb')}" stroke="#17191c" stroke-width="2"/>`;
   } else {
     // Palm with thumb bump on left side
-    svg+=`<path d="M24,125 C24,125 ${W-2},125 ${W-2},125 L${W-2},185 C${W-2},200 ${W-12},210 ${W-30},210 L42,210 C28,210 24,200 24,180 L24,150 C24,135 24,125 24,125 Z" fill="#e8b896" stroke="#c89878" stroke-width="1.5"/>`;
+    svg+=`<path d="M24,125 C24,125 ${W-2},125 ${W-2},125 L${W-2},185 C${W-2},200 ${W-12},210 ${W-30},210 L42,210 C28,210 24,200 24,180 L24,150 C24,135 24,125 24,125 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>`;
     // Thumb: from left-mid of palm, going left and slightly down
-    svg+=`<path d="M34,155 C30,148 20,140 8,138 C0,137 -4,142 -4,150 C-4,158 2,166 12,168 C22,170 30,168 34,165 Z" fill="${fc('thumb')}" stroke="#0003" stroke-width="1"/>`;
+    svg+=`<path d="M34,155 C30,148 20,140 8,138 C0,137 -4,142 -4,150 C-4,158 2,166 12,168 C22,170 30,168 34,165 Z" fill="${fc('thumb')}" stroke="#17191c" stroke-width="2"/>`;
   }
 
   // Fingers + labels
   fingers.forEach(([code, x, tipY, baseY])=>{
     const h = baseY - tipY;
-    svg+=`<rect x="${x}" y="${tipY}" width="${fw}" height="${h}" rx="${rx}" fill="${fc(code)}" stroke="#0003" stroke-width="1"/>`;
+    svg+=`<rect x="${x}" y="${tipY}" width="${fw}" height="${h}" rx="${rx}" fill="${fc(code)}" stroke="#17191c" stroke-width="2"/>`;
     // Labels: vertically stacked, centered on finger
     const cx = x + fw/2;
     const lines = showKeys ? labels[code] || [] : [];
     const startY = tipY + 16;
     const lineH = 13;
     lines.forEach((txt,i)=>{
-      svg+=`<text x="${cx}" y="${startY + i*lineH}" text-anchor="middle" fill="${fc(code)===dim?'#cfe0f5':'#04101f'}" font-size="10" font-weight="800" font-family="Nunito,sans-serif">${txt}</text>`;
+      svg+=`<text x="${cx}" y="${startY + i*lineH}" text-anchor="middle" fill="#17191c" font-size="10" font-weight="800" font-family="Archivo,sans-serif">${txt}</text>`;
     });
   });
 
   // L / R label on palm
   const labelX = isLeft ? 72 : 88;
-  svg+=`<text x="${labelX}" y="185" text-anchor="middle" fill="#543" font-weight="900" font-size="32" font-family="Orbitron,sans-serif">${isLeft?'L':'R'}</text>`;
+  svg+=`<text x="${labelX}" y="185" text-anchor="middle" fill="#17191c" font-weight="900" font-size="32" font-family="Archivo,sans-serif">${isLeft?'L':'R'}</text>`;
   svg+=`</svg>`;
   return svg;
 }
@@ -84,31 +81,31 @@ export function renderHandDiagram(lesson){
         <div class="hand-label">Rechte Hand – Nummernblock</div>
         <svg viewBox="0 0 ${W} ${H}" width="150" height="206">
           <!-- Palm -->
-          <path d="M24,125 C24,125 ${W-2},125 ${W-2},125 L${W-2},185 C${W-2},200 ${W-12},210 ${W-30},210 L42,210 C28,210 24,200 24,180 L24,150 C24,135 24,125 24,125 Z" fill="#e8b896" stroke="#c89878" stroke-width="1.5"/>
+          <path d="M24,125 C24,125 ${W-2},125 ${W-2},125 L${W-2},185 C${W-2},200 ${W-12},210 ${W-30},210 L42,210 C28,210 24,200 24,180 L24,150 C24,135 24,125 24,125 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>
           <!-- Thumb (dimmed, from left side of palm) -->
-          <path d="M34,155 C30,148 20,140 8,138 C0,137 -4,142 -4,150 C-4,158 2,166 12,168 C22,170 30,168 34,165 Z" fill="#2a3a4a" stroke="#0003" stroke-width="1"/>
+          <path d="M34,155 C30,148 20,140 8,138 C0,137 -4,142 -4,150 C-4,158 2,166 12,168 C22,170 30,168 34,165 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>
           <!-- Index (ri) - 7,4,1 -->
-          <rect x="43" y="38" width="${fw}" height="87" rx="${rx}" fill="#4dd0e1" stroke="#0003" stroke-width="1"/>
+          <rect x="43" y="38" width="${fw}" height="87" rx="${rx}" fill="${colors.ri}" stroke="#17191c" stroke-width="2"/>
           <!-- Middle (rm) - 8,5●,2,0 -->
-          <rect x="70" y="26" width="${fw}" height="99" rx="${rx}" fill="#b39ddb" stroke="#0003" stroke-width="1"/>
+          <rect x="70" y="26" width="${fw}" height="99" rx="${rx}" fill="${colors.rm}" stroke="#17191c" stroke-width="2"/>
           <!-- Ring (rr) - 9,6,3,. -->
-          <rect x="97" y="42" width="${fw}" height="83" rx="${rx}" fill="#f48fb1" stroke="#0003" stroke-width="1"/>
+          <rect x="97" y="42" width="${fw}" height="83" rx="${rx}" fill="${colors.rr}" stroke="#17191c" stroke-width="2"/>
           <!-- Pinky (dimmed) -->
-          <rect x="124" y="68" width="${fw}" height="57" rx="${rx}" fill="#2a3a4a" stroke="#0003" stroke-width="1"/>
+          <rect x="124" y="68" width="${fw}" height="57" rx="${rx}" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>
           <!-- R label -->
-          <text x="88" y="185" text-anchor="middle" fill="#543" font-weight="900" font-size="32" font-family="Orbitron,sans-serif">R</text>
+          <text x="88" y="185" text-anchor="middle" fill="#17191c" font-weight="900" font-size="32" font-family="Archivo,sans-serif">R</text>
           <!-- Numpad labels on fingers -->
-          <text x="55" y="58" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">7</text>
-          <text x="55" y="72" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">4</text>
-          <text x="55" y="86" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">1</text>
-          <text x="82" y="46" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">8</text>
-          <text x="82" y="60" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">5 ●</text>
-          <text x="82" y="74" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">2</text>
-          <text x="82" y="88" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">0</text>
-          <text x="109" y="62" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">9</text>
-          <text x="109" y="76" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">6</text>
-          <text x="109" y="90" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">3</text>
-          <text x="109" y="104" text-anchor="middle" fill="#000a" font-size="11" font-weight="800" font-family="Nunito,sans-serif">.</text>
+          <text x="55" y="58" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">7</text>
+          <text x="55" y="72" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">4</text>
+          <text x="55" y="86" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">1</text>
+          <text x="82" y="46" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">8</text>
+          <text x="82" y="60" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">5 ●</text>
+          <text x="82" y="74" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">2</text>
+          <text x="82" y="88" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">0</text>
+          <text x="109" y="62" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">9</text>
+          <text x="109" y="76" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">6</text>
+          <text x="109" y="90" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">3</text>
+          <text x="109" y="104" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">.</text>
         </svg>
       </div>
     </div>`;

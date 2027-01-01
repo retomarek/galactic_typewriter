@@ -5,29 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galactic Typer: Tippen lernen im Weltraum</title>
 <meta name="description" content="Lerne mit zehn Fingern tippen, baue deine Rakete und flieg zu Mond, Mars und Saturn. Gratis, ohne Werbung, ohne Anmeldung.">
-<meta name="theme-color" content="#050a18">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
-<link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#eef0eb">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/icons.css">
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/flight.css">
 </head>
 <body>
-<canvas id="starfield" aria-hidden="true"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <header id="navbar" hidden>
-  <button class="nav-logo" data-action="go" data-to="map" aria-label="Galactic Typer, zur Karte">🚀 <span>Galactic Typer</span></button>
+  <button class="nav-logo" data-action="go" data-to="map" aria-label="Galactic Typer, zur Karte">Galactic Typer</button>
   <button class="nav-player" id="nav-player" data-action="go" data-to="home" title="Spieler wechseln"></button>
   <div class="nav-wallet">
-    <span class="chip chip-ticket" title="Flugtickets: eins pro bestandenem Test">🎫 <b id="nav-tickets">0</b></span>
-    <span class="chip chip-credits" title="Credits">🪙 <b id="nav-credits">0</b></span>
+    <span title="Ein Flug kostet ein Ticket. Du bekommst eins pro bestandenem Test."><i class="i i-ticket"></i> <b id="nav-tickets">0</b> Tickets</span>
+    <span title="Damit kaufst du Teile im Shop"><i class="i i-coin"></i> <b id="nav-credits">0</b> Credits</span>
   </div>
   <nav class="nav-btns" aria-label="Bereiche">
-    <button class="btn" data-action="go" data-to="map">🗺️ Lektionen</button>
-    <button class="btn" data-action="go" data-to="shop">🛒 Shop</button>
-    <button class="btn" data-action="go" data-to="workshop">🔧 Werkstatt</button>
-    <button class="btn" data-action="go" data-to="mission">🚀 Missionen</button>
+    <button class="btn" data-action="go" data-to="map">Lektionen</button>
+    <button class="btn" data-action="go" data-to="shop">Shop</button>
+    <button class="btn" data-action="go" data-to="workshop">Werkstatt</button>
+    <button class="btn" data-action="go" data-to="mission">Missionen</button>
   </nav>
 </header>
 

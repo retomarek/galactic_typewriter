@@ -1,22 +1,24 @@
-# 🚀 Galactic Typer
+# Galactic Typer
 
 Lerne mit zehn Fingern tippen, baue deine Rakete und flieg zu Mond, Mars und Saturn!
 
 Für Kinder von 9 bis 14 Jahren. Gratis, ohne Werbung, ohne Anmeldung, ohne Tracking.
 
-**▶️ Spielen: <https://retomarek.github.io/galactic_typewriter/>**
+**Spielen: <https://retomarek.github.io/galactic_typewriter/>**
 
 Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und einen aktuellen Browser.
 
 *English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly nine missions. Plain HTML/CSS/JS, no build step, no tracking.*
 
+![Die Karte mit dem nächsten Ziel und den Lektionen](docs/karte.png)
+
 ## So spielst du
 
 ```mermaid
 flowchart LR
-  A[⌨️ Lektion tippen] --> B[🪙 Credits und 🎫 Ticket]
-  B --> C[🛒 Teil kaufen]
-  C --> D[🚀 Mission fliegen]
+  A[⌨️ Lektion tippen] --> B[Credits und Ticket]
+  B --> C[Teil kaufen]
+  C --> D[Mission fliegen]
   D --> A
 ```
 
@@ -42,8 +44,8 @@ Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test 
 Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen dir drei Dinge:
 
 - **Fingercheck:** Vor jeder Runde legst du die Zeigefinger auf die Noppen von F und J.
-- **🙈 Blindflug:** Ab 2 Sternen kannst du den Test ohne Bildschirm-Tastatur machen. Du siehst nur, welcher Finger dran ist. Leg ein Tuch über deine Hände! Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
-- **💪 Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung.
+- **Blindflug:** Ab 2 Sternen kannst du den Test ohne Bildschirm-Tastatur machen. Du siehst nur, welcher Finger dran ist. Leg ein Tuch über deine Hände! Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
+- **Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung.
 
 ### 3. Rakete bauen
 
@@ -51,19 +53,19 @@ Deine Rakete hat drei Plätze: **Aufsatz, Tank und Triebwerk.** Jedes Teil kaufs
 
 ### 4. Missionen fliegen
 
-Ein Flug kostet ein **🎫 Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis. Neue Missionen öffnen sich der Reihe nach, sobald du genug Lektionen geschafft hast.
+Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis. Neue Missionen öffnen sich der Reihe nach, sobald du genug Lektionen geschafft hast.
 
 | Mission | Öffnet nach Lektion | Das brauchst du mindestens | Credits | Rekord-Bonus |
 |---|---|---|---|---|
-| 📡 Satellit einfangen | 1 | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
-| 🛰️ Fracht zur ISS | 4 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
-| 🔭 Weltraum-Teleskop | 7 | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
-| 🌙 Mondlandung | 10 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
-| 🌑 Mond-Rückseite | 13 | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
-| ☄️ Asteroid | 17 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
-| 🔴 Mars | 20 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
-| 🧊 Eismond Europa | 27 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
-| 🪐 Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
+| Satellit einfangen | 1 | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
+| Fracht zur ISS | 4 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
+| Weltraum-Teleskop | 7 | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
+| Mondlandung | 10 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
+| Mond-Rückseite | 13 | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
+| Asteroid | 17 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
+| Mars | 20 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| Eismond Europa | 27 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
+| Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 
 Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
@@ -88,7 +90,7 @@ Ab 90 % im Test darfst du einmal pro Lektion Space Typer spielen: Tippe die Wör
 
 - **Mehrere Kinder** können am selben Computer spielen, jedes mit eigenem Spielstand.
 - **Schreibweise:** pro Kind «ss» (Schweiz) oder «ß» (Deutschland, Österreich).
-- **Auf dem Server wird nichts gespeichert.** Name und Spielstand liegen nur im Browser auf deinem Computer. Wer die Browserdaten löscht, verliert ihn. Darum ab und zu auf der Startseite unter ⚙️ «Spielstand sichern» wählen. Mit «Spielstand laden» kommt er zurück, auch auf einem anderen Computer.
+- **Auf dem Server wird nichts gespeichert.** Name und Spielstand liegen nur im Browser auf deinem Computer. Wer die Browserdaten löscht, verliert ihn. Darum ab und zu auf der Startseite im Menü ⋯ des Spielers «Spielstand sichern» wählen. Mit «Spielstand laden» kommt er zurück, auch auf einem anderen Computer.
 - **Frage des Browsers:** Manche Browser, zum Beispiel Firefox, fragen beim Start, ob die Seite Daten dauerhaft speichern darf. Mit «Erlauben» löscht der Browser den Spielstand nicht von selbst, wenn der Speicher knapp wird. Auch mit «Nein» kann man normal spielen.
 - **Nein gedrückt?** Auf der Startseite ganz unten «Spielstand dauerhaft behalten» wählen. Fragt der Browser nicht mehr, links neben der Adresse auf das Symbol klicken, den dauerhaften Speicher erlauben und den Knopf nochmals drücken.
 - **Alte Spielstände** (`spielstand.json` aus der früheren Version) lassen sich genauso laden. Sterne, Credits und Erfolge bleiben erhalten, nicht mehr benötigte Teile werden in Credits erstattet.
@@ -110,4 +112,4 @@ npm run test:browser   # spielt das Spiel in Chrome durch
 
 ## Lizenz
 
-[MIT](LICENSE). Schriften: Nunito und Orbitron, [SIL Open Font License](assets/fonts/).
+[MIT](LICENSE). Schriften: Archivo und Martian Mono, [SIL Open Font License](assets/fonts/).

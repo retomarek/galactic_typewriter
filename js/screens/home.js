@@ -2,23 +2,23 @@ import { game, selectPlayer, save } from '../core/game.js';
 import * as storage from '../core/storage.js';
 import { totalStars } from '../core/economy.js';
 import { askPersist, showPersist } from '../ui/persist.js';
+import { AVATARS, avatar, hero } from '../ui/art.js';
 import { $, esc, addScreen, onAction, show, refresh, toast } from '../ui/dom.js';
 
-const AVATARS = ['🧑‍🚀','👽','🤖','🦊','🐙','🦄','🐼','🦖'];
 let creating = false;
 
 function playerCard(p){
   const s = storage.loadSave(p.id);
   return `<div class="player-card">
     <button class="player-main" data-action="play" data-id="${p.id}">
-      <span class="player-avatar">${esc(p.avatar)}</span>
+      <span class="player-avatar">${avatar(p.avatar)}</span>
       <b>${esc(p.name)}</b>
-      <span>⭐ ${totalStars(s)} · 🪙 ${s.credits}</span>
+      <span><i class="i i-star"></i> ${totalStars(s)} · ${s.credits} Credits</span>
     </button>
-    <details class="player-menu"><summary aria-label="Mehr zu ${esc(p.name)}">⚙️</summary><div>
+    <details class="player-menu"><summary aria-label="Mehr zu ${esc(p.name)}"><i class="i i-gear"></i></summary><div>
       <button data-action="spelling" data-id="${p.id}">${p.spelling==='de'?'Schreibweise: ß (ändern)':'Schreibweise: ss (ändern)'}</button>
-      <button data-action="export" data-id="${p.id}">💾 Spielstand sichern</button>
-      <button data-action="remove" data-id="${p.id}">🗑️ Spieler löschen</button>
+      <button data-action="export" data-id="${p.id}"><i class="i i-save"></i> Spielstand sichern</button>
+      <button data-action="remove" data-id="${p.id}"><i class="i i-trash"></i> Spieler löschen</button>
     </div></details>
   </div>`;
 }
@@ -26,7 +26,7 @@ function playerCard(p){
 const form = () => `<form id="new-player" class="card new-player">
   <h2 class="sub-title">Neuer Spieler</h2>
   <label>Wie heisst du? <input name="name" maxlength="16" required autocomplete="off" placeholder="Dein Vorname oder ein Spitzname"></label>
-  <fieldset><legend>Wähle deine Figur</legend><div class="avatars">${AVATARS.map((a,i) => `<label><input type="radio" name="avatar" value="${a}" ${i?'':'checked'}><span>${a}</span></label>`).join('')}</div></fieldset>
+  <fieldset><legend>Wähle deine Figur</legend><div class="avatars">${AVATARS.map((a,i) => `<label><input type="radio" name="avatar" value="${a}" ${i?'':'checked'}><span>${avatar(a)}</span></label>`).join('')}</div></fieldset>
   <fieldset><legend>Wie schreibst du?</legend>
     <label class="choice"><input type="radio" name="spelling" value="ch" checked> «gross» mit ss (Schweiz)</label>
     <label class="choice"><input type="radio" name="spelling" value="de"> «groß» mit ß (Deutschland, Österreich)</label></fieldset>
@@ -38,22 +38,23 @@ addScreen('home', {render(){
   const list = game.players.list;
   const open = creating || !list.length;
   $('#screen-home').innerHTML = `
-    <div class="home-rocket ${open?'small':''}" aria-hidden="true">🚀</div>
-    <h1 class="home-logo ${open?'small':''}">GALACTIC${open?' ':'<br>'}TYPER</h1>
-    <p class="home-sub">Lerne tippen, baue deine Rakete, erkunde das All!</p>
+    <div class="home-main">
+    <h1 class="home-logo">Galactic Typer</h1>
+    <p class="home-sub">Lerne tippen, baue deine Rakete und flieg bis zum Saturn.</p>
     ${open ? form() : `<h2 class="sub-title">Wer spielt?</h2>
       <div class="players">${list.map(playerCard).join('')}
-        <button class="player-card player-new" data-action="new-player"><span class="player-avatar">➕</span>Neuer Spieler</button></div>`}
+        <button class="player-card player-new" data-action="new-player"><span class="player-avatar"><i class="i i-plus"></i></span>Neuer Spieler</button></div>`}
     <div class="home-foot">
-      <button class="btn btn-secondary btn-sm" data-action="import">📂 Spielstand laden</button>
+      <button class="btn btn-secondary btn-sm" data-action="import"><i class="i i-folder"></i> Spielstand laden</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <p>🔒 <b>Auf dem Server wird nichts gespeichert.</b> Name und Spielstand bleiben nur in diesem Browser. Löschst du die Browserdaten, ist alles weg. Sichere deinen Spielstand darum ab und zu!</p>
+      <p><i class="i i-lock"></i> <b>Auf dem Server wird nichts gespeichert.</b> Name und Spielstand bleiben nur in diesem Browser. Löschst du die Browserdaten, ist alles weg. Sichere deinen Spielstand darum ab und zu!</p>
       <div id="persist" hidden>
         <p>Dein Browser darf den Spielstand löschen, wenn der Speicher knapp wird.</p>
         <button class="btn btn-secondary btn-sm" data-action="persist">Spielstand dauerhaft behalten</button>
         <p id="persist-help" hidden>Der Browser hat noch nicht zugestimmt. Hast du vorher Nein gewählt? Klicke links neben der Adresse auf das Symbol, erlaube dort den dauerhaften Speicher und versuche es nochmals. Gibt es dort nichts zu erlauben, entscheidet dein Browser selbst: Spiel weiter und versuche es später wieder.</p>
       </div>
-    </div>`;
+    </div>
+    </div>${hero()}`;
   showPersist();
   $('#new-player')?.addEventListener('submit', e => {
     e.preventDefault();
@@ -94,7 +95,7 @@ export function exportPlayer(p){
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   if(p.id===game.player?.id){ game.state.lastExport = Date.now(); save(); }
-  toast('💾 Spielstand gesichert!');
+  toast('Spielstand gesichert!');
 }
 
 // Ein geladener Stand wird immer ein eigener Spieler, so wird nie etwas überschrieben
@@ -103,7 +104,7 @@ async function importFile(e){
   e.target.value = '';
   if(!file) return;
   const data = storage.parseImport(await file.text());
-  if(!data){ toast('❌ Das ist kein Spielstand von Galactic Typer.'); return; }
+  if(!data){ toast('Das ist kein Spielstand von Galactic Typer.'); return; }
   const {player, ...state} = data;
   const text = (v,d,n) => typeof v==='string' && v.trim() ? v.trim().slice(0,n) : d;
   const p = storage.addPlayer(game.players, {
@@ -112,5 +113,5 @@ async function importFile(e){
     spelling:player?.spelling==='de' ? 'de' : 'ch'}, state);
   selectPlayer(p.id);
   refresh();
-  toast(`✅ Spielstand geladen: ${p.name}`);
+  toast(`Spielstand geladen: ${p.name}`);
 }

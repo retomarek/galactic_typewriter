@@ -1,6 +1,7 @@
 // Flugspiel im Browser: Leinwand, Tasten, Anzeigen und Ergebnis. Physik in sim.js, Tipps in advice.js.
 import { game, save } from '../../core/game.js';
 import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../../core/economy.js';
+import { poster } from '../../ui/art.js';
 import { $, onAction, show, confetti } from '../../ui/dom.js';
 import { clock } from '../../screens/mission.js';
 import { createSim, LAND_MAX_SPEED } from './sim.js';
@@ -10,7 +11,17 @@ import { renderLand } from './render-land.js';
 
 const KEYS = {ArrowUp:'up', w:'up', ArrowDown:'down', s:'down', ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right'};
 const LABELS = [['left','←','links'],['up','↑','hoch'],['down','↓','runter'],['right','→','rechts']];
+// Pfeile im Text als Tasten zeigen
+const keys = html => html.replace(/(<b>)?([←→↑↓])(<\/b>)?/g,'<kbd>$2</kbd>');
 let active = null;
+
+function burst(c, x, y){
+  for(const [r,color] of [[40,'#ff4b12'],[22,'#ffc21a']]){
+    c.fillStyle = color; c.beginPath();
+    for(let i=0; i<18; i++){ const a = i*Math.PI/9, d = i%2 ? r*.55 : r; c.lineTo(x+Math.cos(a)*d, y+Math.sin(a)*d); }
+    c.fill();
+  }
+}
 
 export class FlightGame {
   constructor(mission, briefing){
@@ -67,7 +78,7 @@ export class FlightGame {
       </div>
       <div id="fly-coach" role="status"></div>
       <div id="fly-controls">${LABELS.map(([k,l,n]) => `<button class="fly-btn" data-k="${k}" aria-label="${n}">${l}</button>`).join('')}</div>
-      <button id="fly-exit" class="btn btn-secondary btn-sm" data-action="go" data-to="mission">✕ Abbrechen</button>`;
+      <button id="fly-exit" class="btn btn-secondary btn-sm" data-action="go" data-to="mission">Abbrechen</button>`;
     document.querySelectorAll('.fly-btn').forEach(b => {
       const set = on => { if(!this.briefing) this.sim.keys[b.dataset.k] = on; b.classList.toggle('down',on); };
       b.onpointerdown = e => { e.preventDefault(); set(true); };
@@ -93,8 +104,8 @@ export class FlightGame {
     ];
     const el = document.createElement('div');
     el.id = 'fly-brief';
-    el.innerHTML = `<div class="card"><h2>${this.mission.icon} ${this.mission.name}</h2><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
-      <p class="brief-tip">💡 Die gelb leuchtende Taste zeigt dir, was du drücken sollst.</p>
+    el.innerHTML = `<div class="card">${poster(this.mission.id)}<h2>${this.mission.name}</h2><ol>${steps.map(s => `<li>${keys(s)}</li>`).join('')}</ol>
+      <p class="brief-tip">Die gelb leuchtende Taste zeigt dir, was du drücken sollst.</p>
       <div class="btn-line"><button class="btn btn-green" data-action="end-briefing">Los geht's! (Enter)</button></div></div>`;
     $('#play-ui').append(el);
   }
@@ -103,7 +114,7 @@ export class FlightGame {
   updateCoach(){
     const s = this.sim, a = advise(s,this.mission), el = $('#fly-coach');
     el.className = a.level;
-    el.innerHTML = `<div class="fc-step">${a.step}</div><div class="fc-goal">${a.goal}</div><div class="fc-tip">${a.tip}</div>${a.hold==null?'':`<div class="fc-bar"><i style="width:${a.hold*100}%"></i></div>`}`;
+    el.innerHTML = `<div class="fc-step">${a.step}</div><div class="fc-goal">${a.goal}</div><div class="fc-tip">${keys(a.tip)}</div>${a.hold==null?'':`<div class="fc-bar"><i style="width:${a.hold*100}%"></i></div>`}`;
     document.querySelectorAll('.fly-btn').forEach(b => {
       b.classList.toggle('hint', b.dataset.k===a.key);
       b.disabled = s.type==='land' && s.released && b.dataset.k==='down' && !s.cfg.down;
@@ -159,14 +170,14 @@ export class FlightGame {
     const dx = (k.right?1:0)-(k.left?1:0), dy = (k.down?1:0)-(k.up?1:0);
     if(!dx && !dy) return;
     const r = 10/this.cam.zoom+4;
-    for(let i=0; i<2; i++) this.particles.push({x:s.x-dx*r, y:s.y-dy*r, vx:s.vx-dx*(1+Math.random())/this.cam.zoom+(Math.random()-.5), vy:s.vy-dy*(1+Math.random())/this.cam.zoom+(Math.random()-.5), life:1, color:Math.random()>.5?'#ff7a1a':'#ffd94a'});
+    for(let i=0; i<2; i++) this.particles.push({x:s.x-dx*r, y:s.y-dy*r, vx:s.vx-dx*(1+Math.random())/this.cam.zoom+(Math.random()-.5), vy:s.vy-dy*(1+Math.random())/this.cam.zoom+(Math.random()-.5), life:1, color:Math.random()>.5?'#ff4b12':'#ffc21a'});
   }
 
   draw(){
     const c = this.ctx, s = this.sim;
     c.save();
     if(this.shake>0){ c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake); this.shake--; }
-    c.fillStyle = this.mission.look.sky || '#03080f';
+    c.fillStyle = this.mission.look.sky || '#17191c';
     c.fillRect(-20,-20,this.W+40,this.H+40);
     c.fillStyle = '#fff';
     for(const st of this.stars){ c.globalAlpha = .35+Math.sin(this.time*.002+st.b)*.25; c.beginPath(); c.arc(st.x,st.y,st.r,0,7); c.fill(); }
@@ -174,7 +185,7 @@ export class FlightGame {
     (s.type==='dock' ? renderDock : renderLand)(c, this);
     for(const p of this.particles){ const q = this.toScreen(p.x,p.y); c.globalAlpha = p.life; c.fillStyle = p.color; c.beginPath(); c.arc(q.x,q.y,4*p.life,0,7); c.fill(); }
     c.globalAlpha = 1;
-    if(s.crashed){ const q = this.toScreen(s.x,s.y); c.font = '44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('💥',q.x,q.y); }
+    if(s.crashed){ const q = this.toScreen(s.x,s.y); burst(c,q.x,q.y); }
     c.restore();
   }
 
@@ -186,23 +197,23 @@ export class FlightGame {
       const r = finishFlight(st,m,{time:s.elapsed, speed:s.touchdownSpeed, fuelPct:s.fuelPct});
       save();
       if(r.credits) confetti();
-      html = `<h2 class="good">${m.icon} Geschafft: ${m.name}!</h2>
-        <p>⏱️ ${clock(s.elapsed)}${r.first?'':r.isRecord?` · 🏆 Neuer Rekord! Vorher ${clock(r.best)}`:` · Dein Rekord: ${clock(r.best)}`}</p>
+      html = `<h2 class="good">Geschafft: ${m.name}!</h2>
+        <p>${clock(s.elapsed)}${r.first?'':r.isRecord?` · <i class="i i-trophy"></i> Neuer Rekord! Vorher ${clock(r.best)}`:` · Dein Rekord: ${clock(r.best)}`}</p>
         ${r.lines.map(l => `<p>${l}</p>`).join('')}
-        ${r.credits?`<p class="chip chip-credits">+${r.credits} 🪙</p>`:'<p>Werde 3 Sekunden schneller und hol dir Credits!</p>'}`;
+        ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:'<p>Werde 3 Sekunden schneller und hol dir Credits!</p>'}`;
     } else {
       if(s.crashed){
         this.shake = 18;
-        for(let i=0; i<30; i++) this.particles.push({x:s.x, y:s.y, vx:(Math.random()-.5)*6/this.cam.zoom, vy:(Math.random()-.5)*6/this.cam.zoom, life:1, color:['#ff6178','#ff7a1a','#ffd94a'][i%3]});
+        for(let i=0; i<30; i++) this.particles.push({x:s.x, y:s.y, vx:(Math.random()-.5)*6/this.cam.zoom, vy:(Math.random()-.5)*6/this.cam.zoom, life:1, color:['#d8577f','#ff4b12','#ffc21a'][i%3]});
       }
-      html = `<h2 class="bad">${s.crashed?'💥 ':''}${s.failReason}</h2><p class="fail-tip">💡 ${s.failTip}</p>`;
+      html = `<h2 class="bad">${s.crashed?'':''}${s.failReason}</h2><p class="fail-tip">${s.failTip}</p>`;
     }
     const free = freeTries(st,m.id), lesson = nextLesson(st);
     const again = free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
-      : st.tickets>0 ? `<button class="btn ${s.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${s.success?'Rekord verbessern':'Nochmal'} (1 🎫)</button>` : '';
-    const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein 🎫</button>`;
+      : st.tickets>0 ? `<button class="btn ${s.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${s.success?'Rekord verbessern':'Nochmal'} (1 Ticket)</button>` : '';
+    const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein Ticket</button>`;
     const goal = nextMission(st), open = goal && isMissionUnlocked(st,goal.id);
-    const next = open ? `<button class="btn btn-green" data-action="go" data-to="mission">Weiter: ${goal.name} ${goal.icon}</button>` : learn;
+    const next = open ? `<button class="btn btn-green" data-action="go" data-to="mission">Weiter: ${goal.name}</button>` : learn;
     const buttons = s.success ? next+again : again||learn;
     const all = `<button class="btn btn-secondary" data-action="go" data-to="mission">Zu den Missionen</button>`;
     const el = document.createElement('div');

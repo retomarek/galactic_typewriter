@@ -18,8 +18,8 @@ export const FINGER_LABELS = {
 };
 
 export const FINGER_COLORS_CSS = {
-  'lp':'#ff8a80','lr':'#ffb74d','lm':'#fff176','li':'#69f0ae',
-  'ri':'#4dd0e1','rm':'#b39ddb','rr':'#f48fb1','rp':'#ff8a65'
+  'lp':'#f2786a','lr':'#f7a84a','lm':'#f4d35e','li':'#7fcf97',
+  'ri':'#6cc5d6','rm':'#93aaf2','rr':'#cf9fe6','rp':'#f29bbb'
 };
 
 export const KEYBOARD_ROWS = [
