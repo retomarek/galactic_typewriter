@@ -57,7 +57,7 @@ export const MISSIONS = [
   {id:'europa', name:'Eismond Europa', desc:'Unter dem Eis liegt ein Ozean. Das Feld ist klein, der Tank auch.',
    lesson:26, need:{engine:3, tank:3, top:'land'}, reward:500, record:100,
    flight:{type:'land', gravity:.005, wind:0, pad:84, fuel:80}, look:{ground:['#dff1f7','#b9dde8','#7accd8'], far:'jupiter'}},
-  {id:'titan', name:'Saturnmond Titan', desc:'Dicke Wolken und Wind: Der Hitzeschild schützt dich, landen musst du selber.',
+  {id:'titan', name:'Saturnmond Titan', desc:'Dicke Wolken und Wind: Der Hitzeschutzschild schützt dich, landen musst du selber.',
    lesson:29, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'land', gravity:.006, wind:.0008, pad:120, fuel:95}, look:{ground:['#e8b35c','#c07f33','#7d4a1c'], far:'none'}},
   {id:'saturn', name:'Saturn-Station', desc:'Die Meisterprüfung: vier Stopps und starke Drift bei den Ringen.',

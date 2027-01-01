@@ -73,12 +73,12 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test. Nu
 | Mond-Rückseite | 13 | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
 | Komet | 15 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
 | Asteroid | 17 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
-| Mars | 20 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| Mars | 20 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 600 | 120 |
 | Major Tom meldet sich | 23 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 400 | 90 |
 | Eismond Europa | 26 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
-| Saturnmond Titan | 29 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| Saturnmond Titan | 29 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 600 | 120 |
 | Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
-| Heimflug mit Major Tom | 37 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 1000 | 200 |
+| Heimflug mit Major Tom | 37 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 1000 | 200 |
 
 Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 

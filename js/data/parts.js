@@ -1,4 +1,5 @@
 // Die Rakete hat drei Plätze. Jedes Teil kauft man nur einmal.
+// \u00ad im Namen ist eine Trennstelle, falls der Platz nicht reicht.
 // level: bei Triebwerk und Tank die Stufe, beim Aufsatz die Art (dock, land, heat).
 export const SLOTS = [
   {id:'top', name:'Aufsatz'},
@@ -15,7 +16,7 @@ export const PARTS = [
   {id:'tank_large', slot:'tank', level:3, name:'Grosser Tank', price:320, desc:'Für die ganz weiten Reisen.'},
   {id:'payload_capsule', slot:'top', level:'dock', name:'Raumkapsel', price:100, desc:'Damit dockst du im All an.'},
   {id:'lander_module', slot:'top', level:'land', name:'Landefähre', price:400, desc:'Damit landest du auf Monden und Asteroiden.'},
-  {id:'heat_lander', slot:'top', level:'heat', name:'Hitzeschild-Fähre', price:900, desc:'Hält die Hitze beim Mars aus.'},
+  {id:'heat_lander', slot:'top', level:'heat', name:'Kapsel mit Hitzeschutz\u00adschild', price:900, desc:'Der Schild unten hält die Hitze aus, wenn du durch eine Lufthülle fliegst.'},
 ];
 
 export const partById = id => PARTS.find(p => p.id === id);
