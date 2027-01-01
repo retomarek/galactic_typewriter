@@ -178,6 +178,31 @@ const typer = () => step('Space Typer läuft', async () => {
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('play',{lessonId:10}));
     await q.waitForTimeout(3500); await shot(q,'30-space-typer');
   });
+const menu = () => step('Menü markiert den sichtbaren Bereich, Space Typer kommt nach jedem guten Test', async () => {
+    const q = await open({width:1366,height:768},'?test=1');
+    const marked = () => q.evaluate(() => [...document.querySelectorAll('.nav-link[aria-current]')].map(b => b.dataset.to).join());
+    const visible = () => q.evaluate(() => [...document.querySelectorAll('.screen')].filter(s => s.offsetHeight).map(s => s.id.slice(7)).join());
+    for(const [text,name] of [['Missionen','mission'],['Shop','shop'],['Werkstatt','workshop'],['Missionen','mission'],['Lektionen','map']]){
+      await q.click(`.nav-btns >> text=${text}`);
+      assert.deepEqual([await visible(), await marked()], [name,name]);
+    }
+    await q.evaluate(async () => { const {show} = await import('./js/ui/dom.js'), {missionById} = await import('./js/data/missions.js'); show('play',{mission:missionById('orbit'),again:true}); });
+    await q.click('#fly-exit');
+    assert.deepEqual([await visible(), await marked()], ['mission','mission'], 'nach dem Flug');
+    const result = gamePlayed => q.evaluate(async gamePlayed => {
+      const {show} = await import('./js/ui/dom.js'), {TypingRound} = await import('./js/core/typing.js'), {LESSONS} = await import('./js/data/lessons.js'), {game} = await import('./js/core/game.js');
+      game.state.lessonProgress[1].gamePlayed = gamePlayed;
+      const round = new TypingRound('ab'); round.press?.('a'); round.press?.('b');
+      show('result',{lesson:LESSONS[0], mode:'test', round, credits:20, stars:3, passed:true, ticket:true});
+    }, gamePlayed);
+    await result(true);
+    assert.equal(await marked(), 'map');
+    await q.click('[data-action=space-typer]'); await q.waitForSelector('#typer-hud'); await q.keyboard.press('Escape');
+    await q.waitForSelector('#screen-result.active');
+    assert.equal(await q.locator('[data-action=space-typer]').count(), 0, 'eine Runde pro Test');
+    await result(true);
+    assert.equal(await q.locator('[data-action=space-typer]').count(), 1, 'nach dem nächsten Test wieder');
+});
 const sharpS = () => step('ß-Variante', async () => {
     const q = await open(undefined,'?test=1');
     await q.evaluate(async () => { (await import('./js/core/game.js')).game.player.spelling = 'de'; (await import('./js/ui/dom.js')).show('lesson',{id:19}); });
@@ -274,7 +299,7 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
   }));
 });
 
-const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), sharpS(),
+const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), sharpS(),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');

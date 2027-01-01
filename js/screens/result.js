@@ -80,14 +80,17 @@ addScreen('result', {render(info){
       ${passed && next && isLessonUnlocked(s,next.id) && !s.lessonProgress[next.id]?.completed?`<button class="btn btn-green" data-action="lesson" data-id="${next.id}">Weiter zu Lektion ${next.id}</button>`:''}
       <button class="btn ${ok?'btn-secondary':'btn-green'}" data-action="again"><i class="i i-again"></i> Nochmal</button>
       ${!training && stars>=2?'<button class="btn btn-secondary" data-action="blind"><i class="i i-blind"></i> Blindflug</button>':''}
-      ${!training && round.accuracy>=GAME_MIN_ACC && !p?.gamePlayed?`<button class="btn btn-secondary" data-action="space-typer" data-id="${lesson.id}"><i class="i i-game"></i> Space Typer</button>`:''}
+      ${!training && passed && round.accuracy>=GAME_MIN_ACC && !last.typerPlayed?`<button class="btn btn-secondary" data-action="space-typer" data-id="${lesson.id}"><i class="i i-game"></i> Space Typer</button>`:''}
       <button class="btn btn-secondary" data-action="go" data-to="map"><i class="i i-map"></i> Karte</button>
     </div>
+    ${!training && passed && round.accuracy<GAME_MIN_ACC?`<p class="hint">Ab ${GAME_MIN_ACC} % Genauigkeit darfst du hier eine Runde Space Typer spielen.</p>`:''}
     ${p?.gameHighscore?`<p class="hint"><i class="i i-trophy"></i> Space-Typer-Rekord: ${p.gameHighscore}</p>`:''}</div></div>
     ${round.errors?`<div class="heatmap-wrap">${heatmapHtml(lesson,game.player.spelling,round.errorMap)}</div>`:''}`;
   if(info && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('#screen-result').querySelectorAll('[data-count]').forEach(countUp);
   if(info && ok && !(mode==='blind' && round.accuracy<BLIND_MIN_ACC)) confetti();
 }});
 
+// Nach jedem guten Test eine Runde, damit das Üben zuerst kommt
+onAction('space-typer', ({id}) => { last.typerPlayed = true; show('play',{lessonId:+id}); });
 onAction('again', () => show('lesson', last.mode==='training' ? {training:true} : {id:last.lesson.id, mode:last.mode}));
 onAction('blind', () => show('lesson', {id:last.lesson.id, mode:'blind'}));

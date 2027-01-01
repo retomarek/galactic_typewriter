@@ -84,7 +84,7 @@ Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
 ### 5. Space Typer
 
-Ab 90 % im Test darfst du einmal pro Lektion Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
+Nach jedem Test mit mindestens 90 % darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
 
 ## Für Eltern und Lehrpersonen
 
