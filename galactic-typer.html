@@ -547,6 +547,51 @@ body{
 ::-webkit-scrollbar-track{background:var(--bg);}
 ::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}
 </style>
+<style id="flight-ui">
+.result-feedback{background:var(--surface2);border-left:4px solid var(--green);border-radius:12px;padding:14px 20px;
+  max-width:560px;width:100%;text-align:left;font-size:1.05rem;font-weight:700;line-height:1.7;}
+.goal-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--surface2);border:2px solid var(--accent2);
+  border-radius:16px;padding:14px 18px;line-height:1.5;font-size:1rem;}
+.goal-banner .btn{flex-shrink:0;} .goal-more{color:#9cc3e6;font-size:.9rem;}
+.mission-list{font-size:.9rem;line-height:1.5;text-align:left;font-weight:700;} .mission-list .ok{color:var(--green);}
+.mission-missing{font-size:.85rem;color:var(--text);padding-left:12px;line-height:1.35;}
+.mission-card.mission-locked{opacity:1;cursor:default;} .mission-card.mission-locked .mission-icon{filter:grayscale(1);opacity:.6;}
+@media (max-width:600px){.goal-banner{flex-direction:column;text-align:center;}}
+/* ── FLUG-HILFE (Docking + Landung) ──────── */
+#fly-coach{
+  position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:12;
+  width:min(460px,calc(100vw - 190px));
+  background:rgba(6,16,34,.92);border:2px solid var(--accent);border-radius:16px;
+  padding:10px 16px;text-align:center;pointer-events:none;transition:border-color .2s;
+}
+#fly-coach .fc-step{font-size:.8rem;font-weight:800;color:#9cc3e6;letter-spacing:.04em;}
+#fly-coach .fc-goal{font-size:.95rem;font-weight:800;color:#fff;margin-top:2px;line-height:1.3;}
+#fly-coach .fc-tip{font-size:1.15rem;font-weight:900;color:var(--green);margin-top:4px;line-height:1.3;}
+#fly-coach.act{border-color:var(--yellow);} #fly-coach.act .fc-tip{color:var(--yellow);}
+#fly-coach.danger{border-color:var(--red);} #fly-coach.danger .fc-tip{color:#ff8296;}
+#fly-coach .fc-bar{height:10px;border-radius:5px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden;}
+#fly-coach .fc-bar i{display:block;height:100%;background:var(--green);}
+#fly-controls{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:10px;align-items:center;}
+.fly-btn{
+  width:58px;height:58px;border-radius:50%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  border:2px solid rgba(0,212,255,.5);background:rgba(10,22,40,.88);color:var(--accent);font-size:1.4rem;font-weight:900;
+}
+.fly-btn.down{background:rgba(0,212,255,.45);color:#fff;}
+.fly-btn.hint{border-color:var(--yellow);color:#1b1500;background:var(--yellow);box-shadow:0 0 22px rgba(255,214,0,.75);transform:scale(1.14);}
+.fly-btn:disabled{opacity:.25;cursor:default;}
+#fly-exit{position:fixed;bottom:22px;left:16px;z-index:12;}
+#fly-brief{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,15,.78);overflow:auto;}
+#fly-brief .card{max-width:540px;width:100%;text-align:left;margin:auto;}
+#fly-brief h2{font-family:'Orbitron',sans-serif;font-size:1.25rem;color:var(--accent);margin-bottom:10px;text-align:center;}
+#fly-brief ol{padding-left:24px;line-height:1.45;font-size:1rem;} #fly-brief li{margin-bottom:8px;}
+#fly-brief .fb-go{text-align:center;margin-top:14px;}
+.fly-result{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));z-index:14;
+  background:rgba(6,16,34,.93);border:2px solid var(--surface3);border-radius:18px;padding:16px;text-align:center;}
+@media (max-width:600px){
+  #fly-coach{width:calc(100vw - 150px);padding:8px 10px;} #fly-coach .fc-tip{font-size:1rem;} #fly-coach .fc-goal{font-size:.85rem;}
+  .fly-btn{width:50px;height:50px;} #fly-controls{bottom:70px;}
+}
+</style>
 </head>
 <body>
 
@@ -583,6 +628,9 @@ body{
     Tippe Lektionen, sammle <span style="color:var(--accent2)">🪙 Galaxis-Credits</span>, kaufe Raketenteile und fliege zum Mond!
   </div>
   <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn btn-secondary btn-sm" onclick="exportState()">💾 Spielstand sichern</button>
+    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">📂 Spielstand laden</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importState(event)">
     <button class="btn btn-secondary btn-sm" onclick="toggleTestMode()">⚙️ Testmodus</button>
   </div>
   <div id="testmode-indicator" style="display:none;margin-top:12px;color:var(--red);font-weight:800;font-size:.9rem;">🔧 TESTMODUS AKTIV — Alle Missionen freigeschaltet</div>
@@ -671,6 +719,7 @@ body{
   <div id="result-stars" class="result-stars"></div>
   <div class="result-stats" id="result-stats"></div>
   <div class="credits-earned" id="result-credits">+0 🪙</div>
+  <div id="result-feedback" class="result-feedback"></div>
   <div id="result-heatmap" class="heatmap-wrap"></div>
   <div id="result-game-btn"></div>
   <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;justify-content:center;">
@@ -1199,22 +1248,23 @@ const RI = {
 };
 
 const SHOP_ITEMS = [
-  {id:'engine_small', category:'triebwerke', name:'Mini-Triebwerk', icon:RI.engine_small, price:100, desc:'Kleines Triebwerk. Reicht für einfache Missionen.', thrust:300, weight:30},
-  {id:'engine_medium', category:'triebwerke', name:'Raketen-Triebwerk', icon:RI.engine_medium, price:280, desc:'Mittleres Triebwerk. Gut für den Mond!', thrust:1800, weight:70},
-  {id:'engine_large', category:'triebwerke', name:'Booster-Triebwerk', icon:RI.engine_large, price:650, desc:'Riesiger Booster. Für Mars und weiter!', thrust:2500, weight:150},
+  {id:'engine_small', category:'triebwerke', name:'Mini-Triebwerk', icon:RI.engine_small, price:100, desc:'Kleines Triebwerk. Reicht nur mit viel Treibstoff bis zur ISS.', thrust:300, weight:30},
+  {id:'engine_medium', category:'triebwerke', name:'Raketen-Triebwerk', icon:RI.engine_medium, price:280, desc:'Mittleres Triebwerk. Stark genug für ISS und Mond!', thrust:1800, weight:70},
+  {id:'engine_large', category:'triebwerke', name:'Booster-Triebwerk', icon:RI.engine_large, price:650, desc:'Riesiger Booster. Damit brauchst du weniger Treibstoff für den Mond.', thrust:2500, weight:150},
   {id:'tank_small', category:'tanks', name:'Kleiner Tank', icon:RI.tank_small, price:50, desc:'10 Einheiten Treibstoff-Kapazität.', capacity:10, weight:15},
   {id:'tank_medium', category:'tanks', name:'Mittlerer Tank', icon:RI.tank_medium, price:130, desc:'30 Einheiten Kapazität.', capacity:30, weight:35},
   {id:'tank_large', category:'tanks', name:'Grosser Tank', icon:RI.tank_large, price:320, desc:'80 Einheiten Kapazität.', capacity:80, weight:80},
   {id:'payload_capsule', category:'nutzlast', name:'Raumkapsel', icon:RI.payload, price:300, desc:'Cargo-Kapsel für die ISS und Mondmissionen.', weight:70},
   {id:'service_module', category:'module', name:'Service-Modul', icon:RI.service, price:350, desc:'Versorgungsmodul mit Solarpanels. Nötig für den Mond.', weight:25},
   {id:'lander_module', category:'module', name:'Lande-Modul', icon:RI.lander, price:400, desc:'Mondlandefähre für die Landung auf dem Mond.', weight:30},
-  {id:'fuel', category:'treibstoff', name:'Treibstoff (10 Einheiten)', icon:RI.fuel, price:25, desc:'Füllt deine Tanks auf.', units:10},
+  {id:'fuel', category:'treibstoff', name:'Treibstoff (10 Einheiten)', icon:RI.fuel, price:25, desc:'Kommt in deinen Vorrat. In der Werkstatt füllst du ihn in die Tanks.', units:10},
   {id:'astronaut', category:'besatzung', name:'Astronaut', icon:RI.astronaut, price:140, desc:'Ein Astronaut für deine Mission.', weight:75},
 ];
 
+const RECORD_STEP = 3; // so viele Sekunden schneller, damit ein Rekord Credits gibt
 const MISSIONS = [
-  {id:'orbit', name:'Cargo-Kapsel zur ISS', icon:'🛰️', desc:'Bringe eine Cargo-Kapsel zur Internationalen Raumstation!', req:'Kapsel + keine Crew + mind. 500 Reichweite', minRange:500, needPayload:'payload_capsule', minCrew:0, maxCrew:0, reward:200, color:'#4488ff', arrivalEmojis:['🛰️','🌍'], travelDuration:8000},
-  {id:'moon', name:'Mondlandung', icon:'🌙', desc:'Lande auf dem Mond! Wie bei Apollo: Kapsel + Service-Modul + Landefähre + 3 Astronauten.', req:'Kapsel + Service-Modul + Lande-Modul + 3 Astronauten + 3000 Reichweite', minRange:3000, needPayload:'payload_capsule', needModules:['service_module','lander_module'], minCrew:3, reward:500, color:'#c0c0c0', arrivalEmojis:['🌙','🏳️','👨‍🚀'], travelDuration:10000},
+  {id:'orbit', name:'Cargo-Kapsel zur ISS', icon:'🛰️', desc:'Bringe eine Cargo-Kapsel zur Internationalen Raumstation!', req:'Kapsel + keine Crew + mind. 500 Reichweite', minRange:500, needPayload:'payload_capsule', minCrew:0, maxCrew:0, reward:200, recordReward:50, color:'#4488ff', arrivalEmojis:['🛰️','🌍'], travelDuration:8000},
+  {id:'moon', name:'Mondlandung', icon:'🌙', desc:'Lande auf dem Mond! Wie bei Apollo: Kapsel + Service-Modul + Landefähre + 3 Astronauten.', req:'Kapsel + Service-Modul + Lande-Modul + 3 Astronauten + 3000 Reichweite', minRange:3000, needPayload:'payload_capsule', needModules:['service_module','lander_module'], minCrew:3, reward:500, recordReward:100, color:'#c0c0c0', arrivalEmojis:['🌙','🏳️','👨‍🚀'], travelDuration:10000},
 ];
 
 const TRAVEL_EVENTS_ISS = [
@@ -1371,7 +1421,7 @@ const SpaceTyper = {
     this._onKey = e=>{
       if(!this.active) return;
       if(this.gameOver){
-        this.quit();
+        if(e.key==='Enter') this.quit();
         return;
       }
       const key=e.key;
@@ -1765,7 +1815,7 @@ const SpaceTyper = {
       }
       c.fillStyle='#cce8ff';
       c.font='14px Nunito,sans-serif';
-      c.fillText('Beliebige Taste = Zurück',W/2,H*0.58);
+      c.fillText('Drücke Enter für Zurück',W/2,H*0.58);
     }
   },
 
@@ -1836,6 +1886,7 @@ let testModeActive = false;
 let stateBeforeTestMode = null;
 
 let state = {
+  version: 1,
   credits: 150,
   lessonProgress: {}, // {lessonId: {stars, accuracy, wpm, completed}}
   inventory: {}, // {itemId: count}
@@ -1861,25 +1912,69 @@ let currentLessonId = 1;
 // ═══════════════════════════════════════════════════
 //   STORAGE
 // ═══════════════════════════════════════════════════
+const SAVE_KEY = 'galacticTyper';
+
+// Ändert sich die Struktur des Spielstands: hinten eine Funktion anhängen, bestehende nie ändern.
+// MIGRATIONS[n] macht aus Version n die Version n+1. Neue Felder brauchen nur einen Standardwert in normalizeState.
+const MIGRATIONS = [
+  s => s, // 0 → 1: Versionsnummer eingeführt
+];
+const SAVE_VERSION = MIGRATIONS.length;
+function migrateState(s){
+  for(let v=s.version||0; v<SAVE_VERSION; v++) s = MIGRATIONS[v](s);
+  return {...normalizeState(s), version: Math.max(s.version||0, SAVE_VERSION)};
+}
+
+// Ergänzt fehlende Felder in alten Spielständen, ohne vorhandene Werte zu ändern
+function normalizeState(s){
+  const obj = v => (v && typeof v==='object' && !Array.isArray(v)) ? v : {};
+  const r = obj(s.rocket);
+  return {
+    ...s,
+    credits: Number.isFinite(s.credits) ? s.credits : 150,
+    lessonProgress: obj(s.lessonProgress),
+    inventory: obj(s.inventory),
+    rocket: {...r, engine:r.engine||null, tanks:Array.isArray(r.tanks)?r.tanks:[], payload:r.payload||null,
+      modules:Array.isArray(r.modules)?r.modules:[], crew:r.crew||0, fuel:r.fuel||0},
+    missionsCompleted: Array.isArray(s.missionsCompleted) ? s.missionsCompleted : [],
+    gamePlays: obj(s.gamePlays),
+    bestTimes: obj(s.bestTimes),
+  };
+}
+function isSaveData(s){ return !!s && typeof s==='object' && !!s.lessonProgress && typeof s.lessonProgress==='object'; }
+
+function writeSave(){
+  const json = JSON.stringify(state);
+  try { localStorage.setItem(SAVE_KEY, json); } catch(e){ /* Speicher gesperrt: Server-Datei bleibt */ }
+  // Also persist to server file
+  fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:json}).catch(()=>{});
+}
 function saveState(){
   if(testModeActive) return; // Nie speichern im Testmodus
-  localStorage.setItem('galacticTyper', JSON.stringify(state));
-  // Also persist to server file
-  fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{});
+  state.savedAt = Date.now();
+  writeSave();
 }
 function loadState(){
-  const s = localStorage.getItem('galacticTyper');
-  if(s) state = JSON.parse(s);
-  if(state.rocket && !state.rocket.modules) state.rocket.modules=[];
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(isSaveData(s)) state = migrateState(s);
+  } catch(e){
+    // Kaputter Browser-Speicher: Text aufheben, Server-Datei wird gleich geladen
+    try { localStorage.setItem(SAVE_KEY+'_defekt', localStorage.getItem(SAVE_KEY)); } catch(e2){}
+  }
 }
 async function loadStateFromServer(){
   try {
     const r = await fetch('/api/load');
     const data = await r.json();
-    if(data && data.lessonProgress){
-      state = data;
-      if(state.rocket && !state.rocket.modules) state.rocket.modules=[];
-      localStorage.setItem('galacticTyper', JSON.stringify(state));
+    if(testModeActive) return;
+    // Der neuere Stand gewinnt (alte Stände haben kein savedAt, dann gilt die Server-Datei)
+    if(isSaveData(data) && (data.savedAt||0) >= (state.savedAt||0)){
+      state = migrateState(data);
+      if(data.version!==state.version) writeSave(); // aktualisierte Struktur gleich sichern
+      else localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } else {
+      writeSave(); // Datei fehlt oder ist älter: aus dem Browser-Stand (oder neu) erstellen
     }
   } catch(e){ /* offline / file mode — use localStorage */ }
 }
@@ -1932,6 +2027,9 @@ function showScreen(name){
   if(typeof LaunchAnimator !== 'undefined') LaunchAnimator.stop();
   if(typeof DockingGame !== 'undefined' && DockingGame.active) DockingGame.stop();
   if(typeof SpaceTyper !== 'undefined' && SpaceTyper.active) SpaceTyper.stop();
+  // Laufende Lektion abbrechen, sonst landet ihr Ergebnis bei der falschen Lektion
+  clearTimeout(typing.finishTimer);
+  clearInterval(typing.timerInterval);
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
   document.getElementById('navbar').style.display = name==='home' ? 'none' : 'flex';
@@ -2031,7 +2129,7 @@ function renderHeatmapKeyboard(containerId, errorMap){
 // ═══════════════════════════════════════════════════
 function renderMap(){
   const stages = [...new Set(LESSONS.map(l=>l.stage))];
-  let html='';
+  let html=goalBanner();
   stages.forEach(stage=>{
     const stageLessons = LESSONS.filter(l=>l.stage===stage);
     const sIcon = stageLessons[0].stageIcon;
@@ -2043,7 +2141,7 @@ function renderMap(){
       const locked = !isLessonUnlocked(lesson.id);
       let starStr='';
       for(let i=0;i<3;i++) starStr += (i<stars)?'⭐':'☆';
-      const maxCredits = lesson.isTest ? 300 : 200;
+      const openCredits = lessonCredits(lesson,3) - lessonCredits(lesson,stars);
       const hs = prog && prog.gameHighscore ? prog.gameHighscore : 0;
       html+=`<div class="lesson-planet ${locked?'locked':''} ${completed?'completed':''}"
         onclick="${locked?'':'openLesson('+lesson.id+')'}">
@@ -2051,7 +2149,7 @@ function renderMap(){
         <div class="planet-num">L${lesson.id}</div>
         <div class="planet-name">${lesson.title}</div>
         <div class="planet-stars">${completed?starStr:'・・・'}</div>
-        ${!completed?'<div class="planet-credits">🪙 '+maxCredits+'</div>':''}
+        ${openCredits>0?'<div class="planet-credits">🪙 bis '+openCredits+'</div>':''}
         ${hs>0?'<div class="planet-credits">🏆 '+hs+'</div>':''}
         ${testModeActive?'<div style="margin-top:4px;"><button class="btn btn-sm" style="font-size:.65rem;padding:2px 8px;background:var(--red);" onclick="event.stopPropagation();startSpaceTyper('+lesson.id+')">🎮 Game</button></div>':''}
       </div>`;
@@ -2412,15 +2510,20 @@ function finishTyping(){
   typing.finished = true;
   clearInterval(typing.timerInterval);
   if(typing.mode==='practice'){
-    setTimeout(()=>startTest(), 800);
+    typing.finishTimer = setTimeout(()=>startTest(), 800);
   } else {
-    setTimeout(()=>showResult(), 500);
+    typing.finishTimer = setTimeout(()=>showResult(), 500);
   }
 }
 
 // ═══════════════════════════════════════════════════
 //   RESULT
 // ═══════════════════════════════════════════════════
+const REPEAT_CREDITS = 20;
+function lessonCredits(lesson, stars){
+  return Math.round([0,80,130,200][stars] * (lesson.isTest ? 1.5 : 1));
+}
+
 function showResult(){
   const lesson = LESSONS.find(l=>l.id===currentLessonId);
   const total = typing.typed.length;
@@ -2435,20 +2538,20 @@ function showResult(){
   else if(accuracy>=85) stars=2;
   else if(accuracy>=lesson.minAcc) stars=1;
 
-  // Credits
-  const creditMap={0:0,1:50,2:100,3:200};
-  let credits = creditMap[stars];
-  if(lesson.isTest) credits = Math.round(credits*1.5);
+  // Credits: bezahlt wird die Verbesserung, Wiederholen gibt einen kleinen Trainingslohn
+  const bestBefore = state.lessonProgress[currentLessonId]?.stars || 0;
+  const credits = stars===0 ? 0 : Math.max(REPEAT_CREDITS, lessonCredits(lesson,stars)-lessonCredits(lesson,bestBefore));
 
   // Save progress (preserve gameHighscore)
   const prev = state.lessonProgress[currentLessonId];
-  const prevGameHS = prev ? prev.gameHighscore||0 : 0;
+  const passed = stars>=1;
   if(!prev || stars>prev.stars){
+    // Highscore und Spiel-Status aus früheren Runden bleiben erhalten
     state.lessonProgress[currentLessonId]={
-      stars, accuracy, wpm, completed: stars>=1, gameHighscore: prevGameHS
+      gameHighscore:0, ...prev, stars, accuracy, wpm, completed: passed || !!(prev && prev.completed)
     };
-  } else {
-    state.lessonProgress[currentLessonId].completed = true;
+  } else if(passed){
+    prev.completed = true;
   }
   if(stars>=1) state.credits += credits;
   saveState();
@@ -2468,6 +2571,8 @@ function showResult(){
   if(wpm!==null) statsHtml+=`<div class="result-stat"><div class="result-stat-val">${wpm}</div><div class="result-stat-lbl">WPM</div></div>`;
   document.getElementById('result-stats').innerHTML=statsHtml;
   document.getElementById('result-credits').innerHTML = pass ? `+${credits} 🪙 Galaxis-Credits` : 'Noch keine Credits – versuch es nochmal!';
+
+  document.getElementById('result-feedback').innerHTML = lessonFeedback(lesson, accuracy, stars);
 
   // Heatmap
   if(Object.keys(typing.errorMap).length>0){
@@ -2489,6 +2594,31 @@ function showResult(){
   if(pass && stars>0) spawnConfetti();
   showScreen('result');
   updateNavCredits();
+}
+
+// Höchstens drei kurze Sätze: Lob, was üben, wie üben
+function lessonFeedback(lesson, accuracy, stars){
+  const lines = [];
+  lines.push('👍 ' + (stars===3 ? 'Stark! Fast alles richtig getippt.' : stars===2 ? 'Gut gemacht! Du bist nah an 3 Sternen.'
+    : stars===1 ? 'Geschafft! Mit etwas Übung holst du mehr Sterne.' : 'Nicht aufgeben! Jede Runde trainiert deine Finger.'));
+  const counts = {};
+  Object.entries(typing.errorMap).forEach(([c,n])=>{ const k=c.toLowerCase(); counts[k]=(counts[k]||0)+n; });
+  const worst = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  if(worst.length){
+    const fingers = lesson.useNumpad ? NUMPAD_FINGER_MAP : FINGER_MAP;
+    const name = ([c])=>{
+      if(c===' ') return '<b>Leertaste</b> (Daumen)';
+      const f = FINGER_LABELS[fingers[c]];
+      return `<b>${c.toUpperCase()}</b>${f?` (${f})`:''}`;
+    };
+    lines.push('🎯 Übe noch: ' + worst.map(name).join(' und '));
+  }
+  const next = accuracy<lesson.minAcc ? lesson.minAcc : accuracy<85 ? 85 : accuracy<95 ? 95 : 0;
+  if(next){
+    const goal = next===lesson.minAcc && accuracy<lesson.minAcc ? 'zum Bestehen' : next===85 ? 'für 2 Sterne' : 'für 3 Sterne';
+    lines.push(`🐢 Tippe langsamer und genauer. Du brauchst ${next}% ${goal}, du hast ${accuracy}%.`);
+  } else if(worst.length===0) lines.push('👀 Nächste Stufe: Schau nur auf den Bildschirm, nicht auf die Tastatur!');
+  return lines.map(l=>`<div>${l}</div>`).join('');
 }
 
 function retryLesson(){ openLesson(currentLessonId); }
@@ -2698,7 +2828,8 @@ function renderBuilder(){
     <div class="mission-checks">
       ${MISSIONS.map(m=>{
         const ok=canDoMission(m,range);
-        return `<div class="mission-check ${ok?'can':'cant'}">${ok?'✅':'❌'} ${m.icon} ${m.name}</div>`;
+        const miss=missionChecklist(m).filter(x=>!x.ok);
+        return `<div class="mission-check ${ok?'can':'cant'}">${ok?'✅':'❌'} ${m.icon} ${m.name}</div>${miss.map(x=>`<div class="mission-missing">⬜ ${x.text}</div>`).join('')}`;
       }).join('')}
     </div>
   </div>`;
@@ -2745,6 +2876,49 @@ function canDoMission(mission, range){
   if(r.crew<mission.minCrew) return false;
   if(mission.maxCrew!=null && r.crew>mission.maxCrew) return false;
   return true;
+}
+
+// Was fehlt noch für diese Mission? Liste von {ok, text, go} (go = Bildschirm, der weiterhilft)
+function missionChecklist(m){
+  const r=state.rocket, inv=state.inventory, {range}=calcRange();
+  const part=(id,mounted)=>{
+    const item=SHOP_ITEMS.find(i=>i.id===id);
+    if(mounted) return {ok:true, text:item.name};
+    return inv[id]>0 ? {ok:false, text:`${item.name} einbauen`, go:'builder'}
+                     : {ok:false, text:`${item.name} kaufen (🪙 ${item.price})`, go:'shop'};
+  };
+  const list=[part(m.needPayload, r.payload===m.needPayload)];
+  (m.needModules||[]).forEach(id=>list.push(part(id, r.modules.includes(id))));
+  if(m.maxCrew===0) list.push({ok:r.crew===0, text:r.crew===0?'Keine Astronauten an Bord':'Astronauten aussteigen lassen', go:'builder'});
+  else if(m.minCrew>0){
+    const owned=inv.astronaut||0;
+    list.push(r.crew>=m.minCrew ? {ok:true, text:`${m.minCrew} Astronauten`}
+      : owned>=m.minCrew ? {ok:false, text:`${m.minCrew} Astronauten einsteigen lassen`, go:'builder'}
+      : {ok:false, text:`Noch ${m.minCrew-owned} Astronauten kaufen`, go:'shop'});
+  }
+  if(!r.engine) list.push({ok:false, text:'Triebwerk kaufen oder einbauen', go:SHOP_ITEMS.some(i=>i.category==='triebwerke'&&inv[i.id]>0)?'builder':'shop'});
+  else if(!r.tanks.length) list.push({ok:false, text:'Tank kaufen oder einbauen', go:SHOP_ITEMS.some(i=>i.category==='tanks'&&inv[i.id]>0)?'builder':'shop'});
+  else if(range<m.minRange){
+    const canFill=Math.min(calcFuelCapacity(), inv.fuel||0)>r.fuel;
+    list.push({ok:false, go:canFill?'builder':'shop',
+      text:`Reichweite ${range} von ${m.minRange} km: `+(canFill?'mehr tanken':'mehr Treibstoff, Tanks oder ein stärkeres Triebwerk')});
+  } else list.push({ok:true, text:`Reichweite ${range} km`});
+  return list;
+}
+
+function goalBanner(){
+  const m=MISSIONS.find(x=>!state.missionsCompleted.includes(x.id));
+  if(!m){
+    const stars=Object.values(state.lessonProgress).reduce((n,p)=>n+(p.stars||0),0);
+    return `<div class="goal-banner"><div><b>🎯 Dein Ziel: Alle Sterne!</b><br>Du hast ⭐ ${stars} von ${LESSONS.length*3}. Schaffst du auch neue Rekorde bei den Missionen?</div></div>`;
+  }
+  const missing=missionChecklist(m).filter(x=>!x.ok);
+  if(!missing.length) return `<div class="goal-banner"><div><b>🎯 Dein Ziel: ${m.name}</b><br>Deine Rakete ist startklar!</div>
+    <button class="btn btn-green btn-sm" onclick="showScreen('mission')">Zur Mission</button></div>`;
+  const next=missing[0];
+  return `<div class="goal-banner"><div><b>🎯 Dein Ziel: ${m.name}</b><br>Als Nächstes: ${next.text}${missing.length>1?` <span class="goal-more">(danach noch ${missing.length-1})</span>`:''}<br>
+    <span class="goal-more">Credits verdienst du mit Lektionen. Mehr Sterne geben mehr Credits!</span></div>
+    <button class="btn btn-orange btn-sm" onclick="showScreen('${next.go}')">${next.go==='shop'?'Zum Shop':'Zur Werkstatt'}</button></div>`;
 }
 
 function selectEngine(id){
@@ -2830,14 +3004,10 @@ function renderMission(){
     if(!ok && !testModeActive) cls='mission-locked';
     else cls='mission-ready';
 
-    // Play cost: first play free, replays cost 50 credits
-    const playCost = done ? 50 : 0;
-    const canAfford = state.credits >= playCost;
-    const costText = done ? `<div style="color:${canAfford?'var(--muted)':'var(--red)'};font-size:.8rem;font-weight:700;">🪙 ${playCost} Credits pro Spiel</div>` : '';
 
     // Reward info
     const rewardText = done
-      ? `🪙 +${m.reward.toLocaleString()} Credits bei neuem Rekord`
+      ? `🪙 +${m.recordReward} Credits, wenn du ${RECORD_STEP} s schneller bist`
       : `🪙 +${m.reward.toLocaleString()} Credits`;
 
     // Best time
@@ -2848,18 +3018,14 @@ function renderMission(){
       bestText = `<div style="color:#ffd600;font-size:.75rem;">🏆 Rekord: ${String(bm).padStart(2,'0')}:${String(bs).padStart(2,'0')}</div>`;
     }
 
-    const launchDisabled = done && !canAfford && !testModeActive;
-    const launchBtn = canLaunch && !launchDisabled
-      ? `<button class="btn btn-orange btn-sm">Starten 🚀</button>`
-      : (launchDisabled ? `<div style="color:var(--red);font-size:.75rem;font-weight:700;">Nicht genug Credits!</div>` : '');
+    const launchBtn = canLaunch ? `<button class="btn btn-orange btn-sm">Starten 🚀</button>` : '';
 
-    html+=`<div class="mission-card ${cls}" onclick="${canLaunch && !launchDisabled?'launchMission(\''+m.id+'\')':''}">
+    html+=`<div class="mission-card ${cls}" onclick="${canLaunch?'launchMission(\''+m.id+'\')':''}">
       <div class="mission-icon">${m.icon}</div>
       <div class="mission-name">${m.name}</div>
       <div class="mission-desc">${m.desc}</div>
-      <div class="mission-req">🎯 ${m.req}</div>
+      <div class="mission-list">${missionChecklist(m).map(x=>`<div class="${x.ok?'ok':''}">${x.ok?'✅':'⬜'} ${x.text}</div>`).join('')}</div>
       <div style="font-weight:800;color:var(--accent2);font-size:.85rem;">${rewardText}</div>
-      ${costText}
       ${done?`<div style="color:var(--green);font-size:.75rem;">✅ ${plays}x geflogen</div>`:''}
       ${bestText}
       ${launchBtn}
@@ -2871,14 +3037,6 @@ function renderMission(){
 
 function launchMission(id){
   const mission=MISSIONS.find(m=>m.id===id);
-  const done = state.missionsCompleted.includes(id);
-  const playCost = done ? 50 : 0;
-  if(playCost > 0 && state.credits < playCost && !testModeActive) return;
-  if(playCost > 0 && !testModeActive){
-    state.credits -= playCost;
-    saveState();
-    updateNavCredits();
-  }
   showScreen('launch');
   runLaunchSequence(mission);
 }
@@ -2934,18 +3092,18 @@ const LaunchAnimator = {
       [5000,'1️⃣'],
       [6000,'🔥 ZÜNDUNG!'],
     ];
-    steps.forEach(([delay,msg])=>{
-      setTimeout(()=>{if(this.phase===-1) ls.textContent=msg;},delay);
-    });
-    setTimeout(()=>{
+    this.timers = steps.map(([delay,msg])=>setTimeout(()=>{ls.textContent=msg;},delay));
+    this.timers.push(setTimeout(()=>{
       this.phase = 0;
       this.phaseStart = performance.now();
       ls.textContent = '';
       this.tick(performance.now());
-    }, 6800);
+    }, 6800));
   },
 
   stop(){
+    (this.timers||[]).forEach(clearTimeout);
+    this.timers = [];
     if(this.animId) cancelAnimationFrame(this.animId);
     this.animId = null;
     this.phase = -2;
@@ -3256,6 +3414,7 @@ function runLaunchSequence(mission){
 // ═══════════════════════════════════════════════════
 //   DOCKING ARCADE GAME
 // ═══════════════════════════════════════════════════
+const DOCK_FUEL = 80, LAND_FUEL = 70; // Tankinhalt zu Beginn
 const DockingGame = {
   canvas:null, ctx:null, active:false, animId:null,
   missionId:null, mode:null, // 'dock' or 'land'
@@ -3275,7 +3434,7 @@ const DockingGame = {
   // Dock phases: 0=approach(500m→200m), 1=hold1, 2=mid(200m→30m), 3=hold2, 4=final(30m→0)
   dockPhase:0, dockPhaseTimer:0, dockHoldOk:false,
   // Land phases: 0=undock, 1=deorbit, 2=descent(1000m→200m), 3=hold(200m), 4=final(200m→0)
-  landPhase:0, landMsg:'', landMsgTimer:0,
+  landPhase:0,
   // Command module for undocking scene
   cmdModule:{x:0,y:0},
   moonAngle:0,
@@ -3286,7 +3445,7 @@ const DockingGame = {
   // ISS image
   issImg:null,
 
-  start(missionId){
+  start(missionId, skipBriefing=false){
     this.missionId = missionId;
     this.mode = missionId === 'orbit' ? 'dock' : 'land';
     this.canvas = document.getElementById('launch-canvas');
@@ -3298,17 +3457,7 @@ const DockingGame = {
     document.getElementById('launch-status').textContent='';
     document.getElementById('launch-msg').textContent='';
     document.getElementById('launch-event').classList.remove('visible');
-    document.getElementById('launch-action').innerHTML=`
-      <div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;">
-          <button style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(0,212,255,0.4);background:rgba(10,22,40,0.85);color:#00d4ff;font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 2px 12px rgba(0,212,255,0.15);transition:all .15s;" onpointerdown="this.style.background='rgba(0,212,255,0.3)';DockingGame.keys.left=true" onpointerup="this.style.background='rgba(10,22,40,0.85)';DockingGame.keys.left=false" onpointerleave="this.style.background='rgba(10,22,40,0.85)';DockingGame.keys.left=false">◀</button>
-          <button style="width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,123,0,0.5);background:linear-gradient(145deg,rgba(255,123,0,0.25),rgba(255,60,0,0.15));color:#ff7b00;font-size:.85rem;font-weight:900;font-family:Orbitron,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 2px 16px rgba(255,123,0,0.25);transition:all .15s;" onpointerdown="this.style.background='rgba(255,123,0,0.45)';DockingGame.keys.up=true" onpointerup="this.style.background='linear-gradient(145deg,rgba(255,123,0,0.25),rgba(255,60,0,0.15))';DockingGame.keys.up=false" onpointerleave="this.style.background='linear-gradient(145deg,rgba(255,123,0,0.25),rgba(255,60,0,0.15))';DockingGame.keys.up=false">🔥</button>
-          <button style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(0,212,255,0.4);background:rgba(10,22,40,0.85);color:#00d4ff;font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 2px 12px rgba(0,212,255,0.15);transition:all .15s;" onpointerdown="this.style.background='rgba(0,212,255,0.3)';DockingGame.keys.right=true" onpointerup="this.style.background='rgba(10,22,40,0.85)';DockingGame.keys.right=false" onpointerleave="this.style.background='rgba(10,22,40,0.85)';DockingGame.keys.right=false">▶</button>
-          <button style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(0,212,255,0.4);background:rgba(10,22,40,0.85);color:#00d4ff;font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 2px 12px rgba(0,212,255,0.15);transition:all .15s;" onpointerdown="this.style.background='rgba(0,212,255,0.3)';DockingGame.keys.down=true" onpointerup="this.style.background='rgba(10,22,40,0.85)';DockingGame.keys.down=false" onpointerleave="this.style.background='rgba(10,22,40,0.85)';DockingGame.keys.down=false">▼</button>
-        </div>
-        <div style="font-size:.65rem;color:rgba(204,232,255,0.4);letter-spacing:1px;">← → ↑ ↓ STEUERN</div>
-      </div>
-    `;
+    this.buildFlightUI();
 
     // Hide navbar during game (it covers the canvas HUD)
     document.getElementById('navbar').style.display='none';
@@ -3334,6 +3483,10 @@ const DockingGame = {
 
     // Key listeners
     this._onKeyDown = e => {
+      if(this.briefing){
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); this.endBriefing(); }
+        return;
+      }
       if(e.key==='ArrowUp'||e.key==='w') this.keys.up=true;
       if(e.key==='ArrowDown'||e.key==='s') this.keys.down=true;
       if(e.key==='ArrowLeft'||e.key==='a') this.keys.left=true;
@@ -3352,10 +3505,147 @@ const DockingGame = {
     };
     window.addEventListener('keydown',this._onKeyDown);
     window.addEventListener('keyup',this._onKeyUp);
+    this._onBlur = () => { this.keys = {}; };
+    window.addEventListener('blur',this._onBlur);
 
+    this.emptyTimer = 0;
+    this.coachTimer = 0;
+    this.briefing = false;
+    if(!skipBriefing) this.showBriefing();
     this.active = true;
     this.lastTime = performance.now();
     this.tick();
+  },
+
+  // ── FLUG-HILFE ────────────────────────────────
+  buildFlightUI(){
+    const la = document.getElementById('launch-action');
+    const btn = (k,label,name) => `<button class="fly-btn" data-k="${k}" aria-label="${name}">${label}</button>`;
+    la.innerHTML = `
+      <div id="fly-coach"></div>
+      <div id="fly-controls">${btn('left','←','links')}${btn('up','↑','hoch')}${btn('down','↓','runter')}${btn('right','→','rechts')}</div>
+      <button id="fly-exit" class="btn btn-secondary btn-sm" onclick="DockingGame.backToMission()">Abbrechen</button>`;
+    la.querySelectorAll('.fly-btn').forEach(b=>{
+      const set = on => { this.keys[b.dataset.k] = on; b.classList.toggle('down', on); };
+      b.onpointerdown = e => { e.preventDefault(); if(!b.disabled) set(true); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = () => set(false);
+    });
+  },
+
+  showBriefing(){
+    this.briefing = true;
+    const dock = this.mode === 'dock';
+    const steps = dock ? [
+      'Die ISS ist rechts. Mit <b>→</b> fliegst du hin, mit <b>←</b> bremst du.',
+      'Mit <b>↑</b> und <b>↓</b> bleibst du zwischen den gestrichelten Linien.',
+      'Im All bremst nichts von allein. <b>Tippe kurz</b> und gleite dann.',
+      'An <b>4 Stopps</b> wartest du 5 Sekunden. Der Computer hilft dir beim Bremsen.',
+      'Ganz am Schluss dockt der Autopilot für dich an.'
+    ] : [
+      'Löse dich mit <b>↓</b> vom Mutterschiff.',
+      'Der Mond zieht dich nach unten. Mit <b>↑</b> bremst du.',
+      'Mit <b>←</b> und <b>→</b> steuerst du zum <b>grünen Landefeld</b>.',
+      'Setze langsamer als <b>1.5 m/s</b> auf. Je sanfter, desto mehr Credits!',
+      'Spare Treibstoff: Für einen vollen Tank gibt es einen Bonus.'
+    ];
+    const el = document.createElement('div');
+    el.id = 'fly-brief';
+    el.innerHTML = `<div class="card">
+      <h2>${dock?'🛰️ So dockst du an der ISS an':'🌙 So landest du auf dem Mond'}</h2>
+      <ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <div style="font-weight:800;color:var(--yellow);text-align:center;">💡 Die gelb leuchtende Taste zeigt dir, was du drücken sollst.</div>
+      <div class="fb-go"><button class="btn btn-green" onclick="DockingGame.endBriefing()">Los geht's! (Enter)</button></div>
+    </div>`;
+    document.getElementById('launch-action').appendChild(el);
+  },
+
+  endBriefing(){
+    this.briefing = false;
+    this.keys = {};
+    const el = document.getElementById('fly-brief');
+    if(el) el.remove();
+  },
+
+  // Liefert {step, goal, tip, key, level, hold}: was der Spieler jetzt tun soll
+  dockAdvice(){
+    const p = this.dockPhase;
+    const noseX = this.x + this.noseOffset, offY = this.y - this.dockPortY;
+    const dist = Math.hypot(noseX, this.y);
+    const speed = Math.hypot(this.vx, this.vy);
+    const isHold = p===1||p===3||p===5||p===7;
+    const stop = Math.min(4, Math.floor(p/2)+1);
+    const step = p>=8 ? 'Letzter Schritt: Andocken' : `Stopp ${stop} von 4`;
+    if(p===9) return {step, goal:'Der Autopilot steuert jetzt.', tip:'✋ Hände weg von den Tasten!', key:null, level:'ok'};
+
+    const limit = [2,.3,1.5,.2,.5,.15,.5,.1,.15][p];
+    let goal, wantVx;
+    const zone = {1:[300,500],3:[170,280],5:[80,120],7:[15,35]}[p];
+    if(isHold){
+      goal = `Anhalten und 5 Sekunden warten (langsamer als ${limit} m/s)`;
+      const mid = (zone[0]+zone[1])/2;
+      wantVx = dist<zone[0] ? -limit*1.5 : dist>zone[1] ? limit*1.5 : Math.max(-limit*.4, Math.min(limit*.4, (dist-mid)*limit*.02));
+      if(dist>=zone[0]+3 && dist<=zone[1]-3 && Math.abs(this.vx)<limit*.6) wantVx = this.vx; // ruhig genug
+    } else {
+      goal = p===8 ? 'Gleite ganz langsam zum grünen Andock-Punkt' : `Fliege zu Stopp ${stop} und bleib zwischen den Linien`;
+      const gate = {0:400,2:220,4:100,6:25,8:15}[p];
+      const [lo,hi] = {0:[.5,1.6],2:[.35,1.1],4:[.25,.42],6:[.12,.4],8:[.08,.1]}[p];
+      wantVx = Math.min(hi, lo + Math.max(0,dist-gate)*.01);
+    }
+    // Seitliche Abweichung: sanft zur Mittellinie zurück
+    const near = dist<100;
+    const maxVy = isHold ? limit*.5 : near ? .1 : .3;
+    const wantVy = Math.abs(offY)<(near?3:5) ? 0 : Math.max(-maxVy, Math.min(maxVy, -offY*.02));
+    const tol = Math.min(limit*.5, near ? .05 : .12);
+    const ex = wantVx - this.vx, ey = wantVy - this.vy;
+    let key = null, tip = '', level = 'act';
+    const offTrack = p>=2 && Math.abs(offY)>12;
+    if(offTrack && Math.abs(ey)>tol*.5) key = ey>0?'down':'up';
+    else if(Math.max(Math.abs(ex),Math.abs(ey))>tol) key = Math.abs(ex)>=Math.abs(ey) ? (ex>0?'right':'left') : (ey>0?'down':'up');
+    if(key==='left')  tip = this.vx>0 ? 'Bremsen! Tippe ←' : 'Zu nah! Tippe ← und flieg etwas zurück';
+    if(key==='right') tip = this.vx<-.02 ? 'Du fliegst rückwärts! Tippe →' : 'Tippe → und gleite zur ISS';
+    if(key==='up')    tip = offY>1.5 ? 'Du bist zu tief. Tippe ↑' : 'Du sinkst. Tippe kurz ↑';
+    if(key==='down')  tip = offY<-1.5 ? 'Du bist zu hoch. Tippe ↓' : 'Du steigst. Tippe kurz ↓';
+    if((key==='left' && speed>limit*1.5) || offTrack) level = 'danger';
+    const holding = isHold && speed<limit && dist>=zone[0] && dist<=zone[1];
+    if(holding && !offTrack){ key = null; tip = `Super, stillhalten! Noch ${Math.max(1,Math.ceil(5-(this.holdTimer||0)))} s`; }
+    if(!key){ level = offTrack ? level : 'ok'; if(!tip) tip = isHold ? 'Gut so, gleich stehst du' : 'Gut so! Tasten loslassen und gleiten'; }
+    if(this.fuel<=0){ key=null; tip='Der Tank ist leer!'; level='danger'; }
+    return {step, goal, tip, key, level, hold:isHold ? Math.min(1,(this.holdTimer||0)/5) : null};
+  },
+
+  landAdvice(){
+    const p = this.landPhase, alt = Math.max(0,-this.y), dx = this.landingPad.x - this.x;
+    if(p===0) return {step:'Schritt 1 von 3: Ablösen', goal:'Flieg vom Mutterschiff weg', tip:'Halte ↓ gedrückt', key:'down', level:'act'};
+    const final = alt<200;
+    const step = final ? 'Schritt 3 von 3: Landen' : 'Schritt 2 von 3: Abstieg';
+    const goal = final ? 'Setze sanft auf dem grünen Landefeld auf' : 'Sinke langsam und steuere zum grünen Landefeld';
+    if(this.fuel<=0) return {step, goal, tip:'Der Tank ist leer!', key:null, level:'danger'};
+    const wantVy = Math.max(.25, Math.min(1.7, .2+alt*.006));
+    const t = alt/Math.max(this.vy,.5)+20;
+    const wantVx = Math.abs(dx)<30 ? 0 : Math.max(-1.2, Math.min(1.2, dx*.002/(1-Math.pow(.998,t))));
+    const ex = wantVx - this.vx;
+    let key=null, tip='Gut so! Lass dich sinken', level='ok';
+    if(this.vy > wantVy+(alt<60?.08:.2)){ key='up'; tip='Zu schnell! Bremse mit ↑'; level = this.vy>wantVy*1.6 ? 'danger':'act'; }
+    else if(Math.abs(ex) > (Math.abs(dx)<40?.3:.12)){ key = ex>0?'right':'left'; level='act';
+      tip = Math.abs(dx)<=30 ? (ex>0?'Du treibst nach links. Tippe →':'Du treibst nach rechts. Tippe ←') : (ex>0?'Steuere nach rechts: →':'Steuere nach links: ←'); }
+    return {step, goal, tip, key, level};
+  },
+
+  updateCoach(dt){
+    if(this.success || this.failed) return;
+    this.coachTimer -= dt;
+    if(this.coachTimer > 0) return;
+    this.coachTimer = 9; // ca. 6x pro Sekunde, damit der Text nicht flackert
+    const el = document.getElementById('fly-coach');
+    if(!el) return;
+    const a = this.mode==='dock' ? this.dockAdvice() : this.landAdvice();
+    el.className = a.level==='ok' ? '' : a.level;
+    el.innerHTML = `<div class="fc-step">${a.step}</div><div class="fc-goal">${a.goal}</div><div class="fc-tip">${a.tip}</div>`
+      + (a.hold!=null ? `<div class="fc-bar"><i style="width:${a.hold*100}%"></i></div>` : '');
+    document.querySelectorAll('.fly-btn').forEach(b=>{
+      b.classList.toggle('hint', b.dataset.k===a.key);
+      b.disabled = this.mode==='land' && this.landPhase>0 && b.dataset.k==='down';
+    });
   },
 
   initDockMode(){
@@ -3369,7 +3659,7 @@ const DockingGame = {
     this.y = 15 + Math.random()*30 * (Math.random()>0.5?1:-1);
     this.vx = 0.4 + Math.random()*0.6; // drifting toward ISS
     this.vy = (Math.random()-0.5)*0.3; // slight vertical drift
-    this.fuel = 50;
+    this.fuel = DOCK_FUEL;
 
     // Real ISS docking phases (based on Dragon procedure)
     // 0=approach→WP0, 1=hold@WP0(400m), 2=approach→WP1, 3=hold@WP1(220m),
@@ -3382,10 +3672,7 @@ const DockingGame = {
     this.capturePhase = 0; // 0=none, 1=soft, 2=hard
     this.captureTimer = 0;
     this.noseOffset = 6; // capsule nose is 6m ahead of center (toward ISS)
-    this.gameStartTime = performance.now();
     this.gameElapsed = 0;
-    this.dockMsg = '🚀 Abbremsen! V-Bar Korridor finden und zu WP-0 (400m) fliegen!';
-    this.dockMsgTimer = 600;
 
     // Camera starts zoomed out
     this.cam = {x:this.x, y:this.y, zoom:0.6};
@@ -3410,14 +3697,11 @@ const DockingGame = {
     this.y = -1200 + (Math.random()-0.5)*40;
     this.vx = this.orbitalVx;
     this.vy = (Math.random()-0.5)*0.15; // slight vertical drift
-    this.fuel = 70;
-    this.gameStartTime = performance.now();
+    this.fuel = LAND_FUEL;
     this.gameElapsed = 0;
 
     // Land phases
     this.landPhase = 0; // 0=undock, 1=deorbit, 2=descent, 3=hold, 4=final
-    this.landMsg = '🔓 Abdocken — bewege dich vom Kommandomodul weg!';
-    this.landMsgTimer = 600;
     this.undockTimer = 0;
 
     // Camera starts zoomed out (orbital view)
@@ -3428,7 +3712,7 @@ const DockingGame = {
 
     // Generate moon terrain (world coords: x=-600..600, surface at y=0)
     this.terrain = [];
-    const padW = 80;
+    const padW = 120;
     const padX = -50 + Math.random()*100; // near center
     this.landingPad = {x:padX, w:padW};
     this.groundY = 0; // world y=0 is surface
@@ -3455,6 +3739,7 @@ const DockingGame = {
     if(this._onKeyDown){
       window.removeEventListener('keydown',this._onKeyDown);
       window.removeEventListener('keyup',this._onKeyUp);
+      window.removeEventListener('blur',this._onBlur);
     }
   },
 
@@ -3474,8 +3759,11 @@ const DockingGame = {
     const now = performance.now();
     const dt = Math.min((now - this.lastTime)/16.67, 3); // normalize to ~60fps, cap at 3
     this.lastTime = now;
-    if(!this.success && !this.failed) this.gameElapsed = (now - this.gameStartTime) / 1000;
-    this.update(dt);
+    if(!this.briefing){
+      if(!this.success && !this.failed) this.gameElapsed += dt/60;
+      this.update(dt);
+      this.updateCoach(dt);
+    }
     this.render();
     this.animId = requestAnimationFrame(()=>this.tick());
   },
@@ -3530,7 +3818,11 @@ const DockingGame = {
 
     this.fuel = Math.max(0, this.fuel);
 
-    // No damping — true Newtonian: velocity stays until counter-thrust
+    // Vorwärts gleitet die Kapsel ungebremst (wie im All). Zwei Assistenten helfen:
+    // seitliches Abdriften wird gedämpft, und an den Stopps bremst der Computer mit.
+    const k = this.keys;
+    if(!k.up && !k.down) this.vy *= Math.pow(0.96, dt);
+    if([1,3,5,7].includes(this.dockPhase) && !k.left && !k.right) this.vx *= Math.pow(0.965, dt);
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
@@ -3546,8 +3838,6 @@ const DockingGame = {
     this.cam.x += (camTargetX - this.cam.x) * 0.04 * dt;
     this.cam.y += (camTargetY - this.cam.y) * 0.04 * dt;
 
-    // Phase message timer
-    if(this.dockMsgTimer > 0) this.dockMsgTimer -= dt;
 
     // Spawn thrust particles in world coords
     const anyThrust = this.keys.up||this.keys.down||this.keys.left||this.keys.right;
@@ -3570,8 +3860,6 @@ const DockingGame = {
   },
 
   updateLand(dt){
-    // Phase message timer
-    if(this.landMsgTimer > 0) this.landMsgTimer -= dt;
 
     if(this.landPhase === 0){
       // UNDOCK phase: both ship and command module orbit horizontally
@@ -3602,8 +3890,6 @@ const DockingGame = {
         // Deorbit: keep horizontal velocity + add downward component (diagonal trajectory)
         this.vy = 0.6;
         this.vx = this.orbitalVx * 0.5; // slower horizontal, gravity pulls down
-        this.landMsg = '✅ Deorbit eingeleitet! Schräge Bahn zum Mond — bremse mit ↑ Schub!';
-        this.landMsgTimer = 200;
         this.fuelAtStart = this.fuel;
       }
       return;
@@ -3633,6 +3919,8 @@ const DockingGame = {
     this.vy += gravity;
 
     this.vx *= Math.pow(0.998, dt);
+    // Über dem Landefeld hält der Computer die Fähre seitlich ruhig
+    if(!this.keys.left && !this.keys.right && Math.abs(this.x-this.landingPad.x) < this.landingPad.w*0.35) this.vx *= Math.pow(0.95, dt);
     this.vy *= Math.pow(0.998, dt);
     this.x += this.vx * dt;
     this.y += this.vy * dt;
@@ -3692,12 +3980,13 @@ const DockingGame = {
     // Phase transitions — real ISS docking hold points with wait timer
     const holdDuration = 5; // seconds to hold at each point
 
-    // === V-BAR CORRIDOR CHECK (±10m from V-bar, enforced from 400m onward) ===
-    const corridorHalf = 10; // ±10m
+    // === V-BAR CORRIDOR CHECK (±20m from V-bar, enforced from 400m onward) ===
+    const corridorHalf = 20; // ±20m, gleich wie gezeichnet
     const offCorridor = Math.abs(noseY - this.dockPortY);
     if(this.dockPhase >= 3 && dist < 230 && offCorridor > corridorHalf){
       this.failed = true;
-      this.failReason = 'V-Bar Korridor verlassen! Halte den Anflugkorridor ein.';
+      this.failReason = 'Du bist von der Flugbahn abgekommen.';
+      this.failTip = 'Bleib zwischen den gestrichelten Linien. Steuere früh mit ↑ und ↓ dagegen.';
       this.showResult(false);
       return;
     }
@@ -3706,23 +3995,20 @@ const DockingGame = {
     if(this.dockPhase === 0 && dist < 400){
       this.dockPhase = 1;
       this.holdTimer = 0;
-      this.dockMsg = '🛑 WP-0 (400m) — Stoppen und 5s halten!';
-      this.dockMsgTimer = 9999;
     }
     if(this.dockPhase === 1){
       if(speed < 0.3 && dist >= 300 && dist <= 500){
         this.holdTimer = (this.holdTimer||0) + dt/60;
         if(this.holdTimer >= holdDuration){
           this.dockPhase = 2;
-          this.dockMsg = '🟢 MISSION CONTROL: GO — Anflug WP-1 (220m).';
-          this.dockMsgTimer = 600;
         }
       } else {
         this.holdTimer = Math.max(0, (this.holdTimer||0) - dt/180);
       }
       if(dist < 100 && (this.holdTimer||0) < holdDuration * 0.3){
         this.failed = true;
-        this.failReason = 'WP-0 überflogen! Keep-Out-Sphere ohne Freigabe betreten!';
+        this.failReason = 'Du bist an Stopp 1 vorbeigeflogen.';
+        this.failTip = 'Bremse mit ←, sobald die Hilfe es sagt, und warte 5 Sekunden.';
         this.showResult(false);
         return;
       }
@@ -3732,23 +4018,20 @@ const DockingGame = {
     if(this.dockPhase === 2 && dist < 220){
       this.dockPhase = 3;
       this.holdTimer = 0;
-      this.dockMsg = '🛑 WP-1 (220m) — Stoppen und 5s halten! Docking-Port ausrichten.';
-      this.dockMsgTimer = 9999;
     }
     if(this.dockPhase === 3){
       if(speed < 0.2 && dist >= 170 && dist <= 280){
         this.holdTimer = (this.holdTimer||0) + dt/60;
         if(this.holdTimer >= holdDuration){
           this.dockPhase = 4;
-          this.dockMsg = '🟢 MISSION CONTROL: GO — Anflug KOS-Grenze (100m). Langsam!';
-          this.dockMsgTimer = 600;
         }
       } else {
         this.holdTimer = Math.max(0, (this.holdTimer||0) - dt/180);
       }
       if(dist < 140 && (this.holdTimer||0) < holdDuration * 0.3){
         this.failed = true;
-        this.failReason = 'WP-1 überflogen! Du musst erst 5s halten.';
+        this.failReason = 'Du bist an Stopp 2 vorbeigeflogen.';
+        this.failTip = 'Bremse früher mit ← und warte 5 Sekunden.';
         this.showResult(false);
         return;
       }
@@ -3757,7 +4040,8 @@ const DockingGame = {
     // === Keep-Out-Sphere entry check (100m) — must have cleared WP-1 ===
     if(this.dockPhase < 4 && dist < 100){
       this.failed = true;
-      this.failReason = 'Keep-Out-Sphere ohne Freigabe betreten! Halte zuerst bei WP-1.';
+      this.failReason = 'Du warst ohne Erlaubnis in der roten Schutzzone.';
+      this.failTip = 'Warte zuerst bei Stopp 2 fünf Sekunden.';
       this.showResult(false);
       return;
     }
@@ -3766,23 +4050,20 @@ const DockingGame = {
     if(this.dockPhase === 4 && dist < 100){
       this.dockPhase = 5;
       this.holdTimer = 0;
-      this.dockMsg = '🛑 KOS-Grenze (100m) — Stoppen und 5s halten! Letzte Freigabe.';
-      this.dockMsgTimer = 9999;
     }
     if(this.dockPhase === 5){
       if(speed < 0.15 && dist >= 80 && dist <= 120){
         this.holdTimer = (this.holdTimer||0) + dt/60;
         if(this.holdTimer >= holdDuration){
           this.dockPhase = 6;
-          this.dockMsg = '🟢 MISSION CONTROL: GO — KOS betreten! Anflug WP-2 (20m). Präzise!';
-          this.dockMsgTimer = 600;
         }
       } else {
         this.holdTimer = Math.max(0, (this.holdTimer||0) - dt/180);
       }
       if(dist < 40 && (this.holdTimer||0) < holdDuration * 0.3){
         this.failed = true;
-        this.failReason = 'KOS-Grenze überflogen! Du musst 5s halten.';
+        this.failReason = 'Du bist an Stopp 3 vorbeigeflogen.';
+        this.failTip = 'Bremse am Rand der roten Schutzzone mit ← und warte 5 Sekunden.';
         this.showResult(false);
         return;
       }
@@ -3792,16 +4073,12 @@ const DockingGame = {
     if(this.dockPhase === 6 && dist < 25){
       this.dockPhase = 7;
       this.holdTimer = 0;
-      this.dockMsg = '🛑 WP-2 (20m) — Stoppen und 5s halten! Letzte Checks.';
-      this.dockMsgTimer = 9999;
     }
     if(this.dockPhase === 7){
       if(speed < 0.1 && dist >= 15 && dist <= 35){
         this.holdTimer = (this.holdTimer||0) + dt/60;
         if(this.holdTimer >= holdDuration){
           this.dockPhase = 8;
-          this.dockMsg = '🟢 MISSION CONTROL: GO — Final Approach. Docking-Port anvisieren!';
-          this.dockMsgTimer = 600;
         }
       } else {
         this.holdTimer = Math.max(0, (this.holdTimer||0) - dt/180);
@@ -3818,8 +4095,6 @@ const DockingGame = {
     if(this.dockPhase === 8 && nosePortDist < 10 && speed < 0.15 && Math.abs(noseY - dockPortY) < 8){
       this.dockPhase = 9;
       this.chopTimer = 0;
-      this.dockMsg = '✋ CHOP — Crew Hands Off! Automatik übernimmt...';
-      this.dockMsgTimer = 9999;
     }
 
     // === CHOP Auto-Approach + Capture sequence ===
@@ -3832,8 +4107,6 @@ const DockingGame = {
         this.captureTimer = 0;
         this.vx = 0; this.vy = 0;
         this.x = dockPortX - this.noseOffset; this.y = dockPortY;
-        this.dockMsg = '🔒 SOFT CAPTURE — Kontakt! Hooks fahren aus...';
-        this.dockMsgTimer = 9999;
       }
 
       if(this.capturePhase === 1){
@@ -3844,8 +4117,6 @@ const DockingGame = {
           // Hard Capture
           this.capturePhase = 2;
           this.captureTimer = 0;
-          this.dockMsg = '🔩 HARD CAPTURE — 12 Hooks verriegelt!';
-          this.dockMsgTimer = 9999;
         }
       }
 
@@ -3868,7 +4139,8 @@ const DockingGame = {
       if(noseDist < 25 && speed > 0.5){
         // Too fast near station - crash
         this.failed = true;
-        this.failReason = 'Zu schnell! Kollision mit der ISS!';
+        this.failReason = 'Zu schnell! Du bist in die ISS gekracht.';
+        this.failTip = 'Ganz nah an der ISS nur kurz antippen, nie lange drücken.';
         this.spawnExplosion();
         this.showResult(false);
         return;
@@ -3877,7 +4149,8 @@ const DockingGame = {
       const noseAtPort = Math.abs(noseX - dockPortX) < 10 && Math.abs(noseY - dockPortY) < 10;
       if(noseDist < 12 && !noseAtPort){
         this.failed = true;
-        this.failReason = 'Gegen die Station gecrasht!';
+        this.failReason = 'Du hast die ISS neben dem Andock-Punkt getroffen.';
+        this.failTip = 'Bleib genau auf der Mittellinie.';
         this.spawnExplosion();
         this.showResult(false);
         return;
@@ -3887,15 +4160,30 @@ const DockingGame = {
     // Out of fuel and drifting away
     if(this.fuel <= 0 && dist > 1000){
       this.failed = true;
-      this.failReason = 'Kein Treibstoff mehr — abgedriftet!';
+      this.failReason = 'Kein Treibstoff mehr, du treibst davon.';
+      this.failTip = 'Tippe die Tasten nur kurz an. Im All gleitest du von allein weiter.';
       this.showResult(false);
+      return;
     }
 
     // Drifted way too far
     if(dist > 1500){
       this.failed = true;
-      this.failReason = 'Zu weit abgedriftet!';
+      this.failReason = 'Du bist zu weit weg von der ISS.';
+      this.failTip = 'Fliege mit → zur ISS hin.';
       this.showResult(false);
+      return;
+    }
+
+    // Tank leer: nicht endlos hängen bleiben
+    if(this.fuel <= 0 && this.dockPhase < 9){
+      this.emptyTimer += dt/60;
+      if(this.emptyTimer > 10){
+        this.failed = true;
+        this.failReason = 'Der Tank ist leer.';
+        this.failTip = 'Tippe die Tasten nur kurz an. Im All gleitest du von allein weiter.';
+        this.showResult(false);
+      }
     }
   },
 
@@ -3906,18 +4194,12 @@ const DockingGame = {
     // Simple phase transitions (no hold points)
     if(this.landPhase === 1 && alt < 800){
       this.landPhase = 2;
-      this.landMsg = '📍 Höhe 800m — Geschwindigkeit kontrollieren!';
-      this.landMsgTimer = 150;
     }
     if(this.landPhase === 2 && alt < 200){
       this.landPhase = 3;
-      this.landMsg = '📍 Höhe 200m — Landefeld anvisieren!';
-      this.landMsgTimer = 150;
     }
     if(this.landPhase === 3 && alt < 50){
       this.landPhase = 4;
-      this.landMsg = '⚠️ 50m — Ganz sanft aufsetzen!';
-      this.landMsgTimer = 120;
     }
 
     // Ground collision
@@ -3934,17 +4216,19 @@ const DockingGame = {
         this.showResult(true);
       } else {
         this.failed = true;
-        this.failReason = !onPad ? 'Nicht auf dem Landefeld!' :
-                          'Zu schnell gelandet!';
+        this.failReason = !onPad ? 'Du hast das grüne Landefeld verfehlt.' : 'Du bist zu schnell aufgekommen.';
+        this.failTip = !onPad ? 'Steuere früh mit ← und → zum grünen Landefeld.' : 'Bremse mit ↑, bis du langsamer als 1.5 m/s bist.';
         this.spawnExplosion();
         this.showResult(false);
       }
+      return;
     }
 
     // Drifted too far horizontally
     if(Math.abs(this.x) > 800 && this.landPhase >= 1){
       this.failed = true;
-      this.failReason = 'Zu weit abgedriftet!';
+      this.failReason = 'Du bist zu weit vom Landefeld weggeflogen.';
+      this.failTip = 'Steuere mit ← und → zum grünen Landefeld.';
       this.showResult(false);
     }
   },
@@ -3956,7 +4240,7 @@ const DockingGame = {
         return this.terrain[i].y*(1-t)+this.terrain[i+1].y*t;
       }
     }
-    return this.groundY||this.H*0.82;
+    return this.groundY;
   },
 
   spawnExplosion(){
@@ -4006,7 +4290,7 @@ const DockingGame = {
           else if(spd < 1.0){ smoothLabel = '👍 Gute Landung'; }
           else { landMultiplier *= 0.7; smoothLabel = '⚠️ Harte Landung! (70%)'; }
         }
-        const fuelPct = Math.round(this.fuel);
+        const fuelPct = Math.round(this.fuel/LAND_FUEL*100);
         if(fuelPct >= 60){ landMultiplier *= 1.3; fuelLabel = `⛽ ${fuelPct}% Treibstoff — Bonus! (+30%)`; }
         else if(fuelPct >= 40){ landMultiplier *= 1.1; fuelLabel = `⛽ ${fuelPct}% Treibstoff — Gut! (+10%)`; }
         else if(fuelPct >= 15){ fuelLabel = `⛽ ${fuelPct}% Treibstoff übrig`; }
@@ -4020,11 +4304,11 @@ const DockingGame = {
         reward = Math.round(mission.reward * landMultiplier);
         recordLabel = '🏆 Erster Erfolg!';
       } else if(isNewRecord){
-        reward = Math.round(mission.reward * landMultiplier);
+        if(prevBest===0 || elapsed <= prevBest-RECORD_STEP) reward = Math.round(mission.recordReward * landMultiplier);
         const bm = Math.floor(prevBest/60), bs = Math.floor(prevBest%60);
         recordLabel = `🏆 Neuer Rekord! (zuvor ${String(bm).padStart(2,'0')}:${String(bs).padStart(2,'0')})`;
       } else {
-        recordLabel = '⏱️ Kein neuer Rekord — keine Credits';
+        recordLabel = `⏱️ Kein neuer Rekord. Werde ${RECORD_STEP} s schneller und hol dir Credits!`;
       }
 
       // Save best time
@@ -4038,10 +4322,10 @@ const DockingGame = {
       updateNavCredits();
       if(reward > 0) spawnConfetti();
 
-      const successMsg = this.mode==='dock' ? 'Hard Capture komplett! Dragon angedockt an die ISS!' : 'Perfekte Mondlandung!';
+      const successMsg = this.mode==='dock' ? 'Geschafft! Du hast an der ISS angedockt!' : 'Perfekte Mondlandung!';
 
       la.innerHTML = `
-        <div style="position:fixed;bottom:40px;left:0;right:0;text-align:center;z-index:10;">
+        <div class="fly-result">
           <div style="font-size:1.4rem;font-weight:900;color:var(--green);text-shadow:0 2px 8px rgba(0,0,0,0.8);">${mission.icon} ${successMsg}</div>
           <div style="color:#cce8ff;font-weight:700;font-size:1rem;margin-top:6px;text-shadow:0 2px 8px rgba(0,0,0,0.8);">⏱️ Zeit: ${timeStr}</div>
           <div style="color:${isNewRecord?'#ffd600':'var(--muted)'};font-weight:700;font-size:.95rem;margin-top:2px;text-shadow:0 2px 8px rgba(0,0,0,0.8);">${recordLabel}</div>
@@ -4056,8 +4340,9 @@ const DockingGame = {
       `;
     } else {
       la.innerHTML = `
-        <div style="position:fixed;bottom:40px;left:0;right:0;text-align:center;z-index:10;">
+        <div class="fly-result">
           <div style="font-size:1.3rem;font-weight:900;color:var(--red);text-shadow:0 2px 8px rgba(0,0,0,0.8);">💥 ${this.failReason}</div>
+          <div style="color:#fff;font-size:1.05rem;font-weight:800;margin-top:6px;">💡 ${this.failTip||''}</div>
           <div style="color:var(--muted);font-size:.9rem;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,0.8);">⏱️ Zeit: ${timeStr}</div>
           <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
             <button class="btn btn-orange" onclick="DockingGame.restart()">🔄 Nochmal</button>
@@ -4236,7 +4521,7 @@ const DockingGame = {
           c.font='bold 10px Nunito,sans-serif';
           c.fillStyle='rgba(255,80,80,0.7)';
           c.textAlign='left';
-          c.fillText('⛔ KEEP-OUT-SPHERE (100m Radius)', kosLabelX, kosLabelY);
+          c.fillText('⛔ SCHUTZZONE', kosLabelX, kosLabelY);
         }
       }
     }
@@ -4245,10 +4530,10 @@ const DockingGame = {
     const shipSPcorr = this.worldToScreen(this.x, this.y);
     // Draw corridor line from far left to docking port (V-bar = horizontal approach)
     const corrStartX = Math.min(shipSPcorr.x - 100, dockSP.x - 600*z);
-    const corrWidth = 20 * z; // ±10m corridor
+    const corrWidth = 20 * z; // ±20m, gleich wie in checkDocking
     // Color based on how close to corridor edge (red when near edge)
     const offCorr = Math.abs(this.y - this.dockPortY);
-    const corrDanger = Math.min(1, Math.max(0, (offCorr - 5) / 5)); // 0 at center, 1 at edge
+    const corrDanger = Math.min(1, Math.max(0, (offCorr - 10) / 10)); // 0 at center, 1 at edge
     const corrR = Math.round(255 * corrDanger);
     const corrG = Math.round(200 * (1-corrDanger));
     const corrB = Math.round(255 * (1-corrDanger));
@@ -4273,9 +4558,9 @@ const DockingGame = {
     const tickDists = [
       {d:400, label:'400m'},
       {d:220, label:'220m'},
-      {d:100, label:'KOS 100m'},
+      {d:100, label:'100m'},
       {d:20,  label:'20m'},
-      {d:10,  label:'CHOP'}
+      {d:10,  label:'Autopilot'}
     ];
     tickDists.forEach(td=>{
       const tickX = this.worldToScreen(this.station.x - td.d, this.station.y).x;
@@ -4292,10 +4577,10 @@ const DockingGame = {
 
     // ── WAYPOINT RINGS + MARKERS ──
     const holdPoints = [
-      {r:400, label:'WP-0 — 400m', phase:1, clearedPhase:2, task:'⏸ Stoppen! Geschwindigkeit < 0.3 m/s'},
-      {r:220, label:'WP-1 — 220m', phase:3, clearedPhase:4, task:'⏸ Stoppen! Geschwindigkeit < 0.2 m/s'},
-      {r:100, label:'KOS — 100m',  phase:5, clearedPhase:6, task:'⏸ Stoppen! Geschwindigkeit < 0.15 m/s'},
-      {r:20,  label:'WP-2 — 20m',  phase:7, clearedPhase:8, task:'⏸ Stoppen! Geschwindigkeit < 0.1 m/s'}
+      {r:400, label:'Stopp 1', phase:1, clearedPhase:2, task:'⏸ Langsamer als 0.3 m/s'},
+      {r:220, label:'Stopp 2', phase:3, clearedPhase:4, task:'⏸ Langsamer als 0.2 m/s'},
+      {r:100, label:'Stopp 3',  phase:5, clearedPhase:6, task:'⏸ Langsamer als 0.15 m/s'},
+      {r:20,  label:'Stopp 4',  phase:7, clearedPhase:8, task:'⏸ Langsamer als 0.1 m/s'}
     ];
     holdPoints.forEach(hp=>{
       const ringR = hp.r * z;
@@ -4391,22 +4676,6 @@ const DockingGame = {
         }
       }
     });
-
-    // ── PHASE MESSAGE ──
-    if(this.dockMsgTimer > 0 && this.dockMsg){
-      const msgW = Math.min(600, W-30);
-      const msgY = 56;
-      this.roundRect(c,W/2-msgW/2, msgY, msgW, 32, 10);
-      c.fillStyle='rgba(3,8,15,0.8)';
-      c.fill();
-      c.strokeStyle='rgba(0,212,255,0.2)';
-      c.lineWidth=1;
-      c.stroke();
-      c.fillStyle='#00e676';
-      c.font='bold 12px Nunito,sans-serif';
-      c.textAlign='center';
-      c.fillText(this.dockMsg, W/2, msgY+21);
-    }
   },
 
   drawISSCanvas(c, sx, sy, z){
@@ -4599,27 +4868,11 @@ const DockingGame = {
         c.fillStyle='#00e676';
         c.font=`bold ${Math.max(8,10*z)}px Orbitron,sans-serif`;
         c.textAlign='center';
-        c.fillText('▼ LANDING ▼', padSP.x, padSP.y+14*z);
+        c.fillText('▼ LANDEFELD ▼', padSP.x, padSP.y+14*z);
       }
 
       // Altitude indicator (no hold point, just info)
 
-    }
-
-    // ── PHASE MESSAGE ──
-    if(this.landMsgTimer > 0 && this.landMsg){
-      const msgW = Math.min(500, W-40);
-      const lmsgY = 56;
-      this.roundRect(c,W/2-msgW/2, lmsgY, msgW, 32, 10);
-      c.fillStyle='rgba(3,8,15,0.8)';
-      c.fill();
-      c.strokeStyle='rgba(0,212,255,0.15)';
-      c.lineWidth=1;
-      c.stroke();
-      c.fillStyle='#00e676';
-      c.font='bold 12px Nunito,sans-serif';
-      c.textAlign='center';
-      c.fillText(this.landMsg, W/2, lmsgY+21);
     }
   },
 
@@ -4742,9 +4995,9 @@ const DockingGame = {
 
     const speed = Math.sqrt(this.vx*this.vx+this.vy*this.vy);
     const dockMaxSpds = [2.0, 0.3, 1.5, 0.2, 0.5, 0.15, 0.5, 0.1, 0.1, 0.05];
-    const landMaxSpdsHud = [0.5, 1.5, 1.5, 0.5, 1.5];
+    const landMaxSpdsHud = [2.0, 2.5, 2.0, 1.2, 0.8];
     const maxSpd = this.mode==='dock'? (dockMaxSpds[this.dockPhase]||1.0) : (landMaxSpdsHud[this.landPhase]||1.5);
-    const fuelMax = this.mode==='dock' ? 50 : 70;
+    const fuelMax = this.mode==='dock' ? DOCK_FUEL : LAND_FUEL;
 
     // === Left: FUEL bar + timer ===
     const fuelColor = this.fuel>25?'#00e676':this.fuel>10?'#ffd600':'#ff3d5a';
@@ -4758,9 +5011,9 @@ const DockingGame = {
     c.fillStyle='#fff';
     c.font='bold 9px Orbitron,sans-serif';
     c.textAlign='left';
-    c.fillText(`${Math.round(this.fuel)}`, 14, 17);
+    c.fillText(`${Math.round(this.fuel/fuelMax*100)}%`, 14, 17);
     c.fillStyle='rgba(255,255,255,0.4)';
-    c.fillText('FUEL', 112, 17);
+    c.fillText('TANK', 112, 17);
     if(this.fuel <= 0){
       const blink = Math.sin(performance.now()*0.008) > 0;
       if(blink){ c.fillStyle='#ff3d5a'; c.font='bold 10px Orbitron,sans-serif'; c.fillText('LEER!', 50, 17); }
@@ -4803,7 +5056,7 @@ const DockingGame = {
       c.fillText(`${distLabel} ${showDist.toFixed(1)}m`, W/2, 40);
 
       // === Right: PHASE (compact) ===
-      const phases = ['→ WP-0','HOLD WP-0','→ WP-1','HOLD WP-1','→ KOS','HOLD KOS','→ WP-2','HOLD WP-2','FINAL','CHOP ✋'];
+      const phases = ['Zu Stopp 1','Warten','Zu Stopp 2','Warten','Zu Stopp 3','Warten','Zu Stopp 4','Warten','Andocken','Autopilot'];
       const maxSpds = [2.0, 0.3, 1.5, 0.2, 0.5, 0.15, 0.5, 0.1, 0.1, 0.05];
       c.fillStyle='#ffd600';
       c.font='bold 11px Nunito,sans-serif';
@@ -4860,7 +5113,7 @@ const DockingGame = {
       c.fillStyle='#cce8ff';
       c.font='bold 9px Orbitron,sans-serif';
       c.fillText('m/s', gaugeX+gaugeW/2, gaugeY+gaugeH+36);
-      c.fillText('SPEED', gaugeX+gaugeW/2, gaugeY-10);
+      c.fillText('TEMPO', gaugeX+gaugeW/2, gaugeY-10);
       // Warning flash when too fast
       if(tooFast && Math.sin(performance.now()*0.008) > 0){
         this.roundRect(c,gaugeX-4, gaugeY-4, gaugeW+8, gaugeH+8, sGaugeR+2);
@@ -4879,7 +5132,7 @@ const DockingGame = {
         c.fillStyle=`rgba(255,200,0,${0.7+chopPulse*0.3})`;
         c.font='bold 18px Orbitron,sans-serif';
         c.textAlign='center';
-        c.fillText('✋ CREW HANDS OFF — AUTOMATIK', W/2, H-30);
+        c.fillText('✋ HÄNDE WEG: AUTOPILOT', W/2, H-30);
       }
       if(this.capturePhase === 1){
         // Soft Capture: Yellow overlay
@@ -4891,9 +5144,9 @@ const DockingGame = {
         c.fillStyle='#ffd600';
         c.font='bold 22px Orbitron,sans-serif';
         c.textAlign='center';
-        c.fillText('🔒 SOFT CAPTURE', W/2, H/2-40);
+        c.fillText('🔒 KONTAKT!', W/2, H/2-40);
         c.font='14px Nunito,sans-serif';
-        c.fillText('Hooks fahren aus...', W/2, H/2-15);
+        c.fillText('Die Haken fahren aus...', W/2, H/2-15);
       }
       if(this.capturePhase === 2){
         // Hard Capture: Green overlay
@@ -4905,13 +5158,13 @@ const DockingGame = {
         c.fillStyle='#00e676';
         c.font='bold 22px Orbitron,sans-serif';
         c.textAlign='center';
-        c.fillText('🔩 HARD CAPTURE — 12 HOOKS', W/2, H/2-40);
+        c.fillText('🔩 FEST VERRIEGELT!', W/2, H/2-40);
         c.font='14px Nunito,sans-serif';
-        c.fillText('Dragon angedockt an die ISS!', W/2, H/2-15);
+        c.fillText('12 Haken halten deine Kapsel fest.', W/2, H/2-15);
       }
     } else {
       // Vertical speed
-      const landMaxSpds = [0.5, 1.5, 1.5, 0.5, 1.5];
+      const landMaxSpds = [2.0, 2.5, 2.0, 1.2, 0.8];
       // Vertical speed (center line 2)
       c.fillStyle = this.vy<(landMaxSpds[this.landPhase]||1.5)?'#00e676':'#ff3d5a';
       c.font='bold 10px Orbitron,sans-serif';
@@ -4919,7 +5172,7 @@ const DockingGame = {
       c.fillText(`↓ ${this.vy.toFixed(1)} m/s`, W/2, 40);
 
       // Phase (right)
-      const landPhases = ['Abdocken','Deorbit','Abstieg','Haltepunkt','Endanflug'];
+      const landPhases = ['Ablösen','Sinkflug','Abstieg','Anflug','Aufsetzen'];
       c.fillStyle='#ffd600';
       c.font='bold 11px Nunito,sans-serif';
       c.textAlign='right';
@@ -4935,12 +5188,12 @@ const DockingGame = {
       c.fillStyle='#00d4ff';
       c.textAlign='center';
       c.font='bold 10px Orbitron,sans-serif';
-      c.fillText(`ALT ${alt}m`,W/2+80,40);
+      c.fillText(`HÖHE ${alt}m`,W/2+90,40);
 
       // Large fuel gauge on left side (rounded)
       const gaugeX = 20, gaugeY = 56, gaugeW = 30, gaugeH = H*0.4;
       const gaugeR = 12;
-      const fuelPct = this.fuel/70;
+      const fuelPct = this.fuel/LAND_FUEL;
       const fc = fuelPct>0.4?'#00e676':fuelPct>0.15?'#ffd600':'#ff3d5a';
       // Background
       this.roundRect(c,gaugeX-2, gaugeY-2, gaugeW+4, gaugeH+4, gaugeR);
@@ -4967,10 +5220,10 @@ const DockingGame = {
       c.fillStyle=fc;
       c.font='bold 14px Orbitron,sans-serif';
       c.textAlign='center';
-      c.fillText(`${Math.round(this.fuel)}%`, gaugeX+gaugeW/2, gaugeY+gaugeH+22);
+      c.fillText(`${Math.round(fuelPct*100)}%`, gaugeX+gaugeW/2, gaugeY+gaugeH+22);
       c.fillStyle='#cce8ff';
       c.font='bold 10px Orbitron,sans-serif';
-      c.fillText('FUEL', gaugeX+gaugeW/2, gaugeY-10);
+      c.fillText('TANK', gaugeX+gaugeW/2, gaugeY-10);
       // Warning flash when low
       if(fuelPct < 0.15 && Math.sin(performance.now()*0.008) > 0){
         this.roundRect(c,gaugeX-4, gaugeY-4, gaugeW+8, gaugeH+8, gaugeR+2);
@@ -4979,24 +5232,6 @@ const DockingGame = {
         c.stroke();
       }
     }
-
-    // Mission name
-    const mission = MISSIONS.find(m=>m.id===this.missionId);
-    c.fillStyle='#cce8ff';
-    c.font='13px Nunito,sans-serif';
-    c.textAlign='right';
-    c.fillText(mission ? mission.icon+' '+mission.name : '',W-12,22);
-
-    // Requirements hint
-    c.fillStyle='rgba(255,255,255,0.5)';
-    c.font='10px Nunito,sans-serif';
-    if(this.mode==='dock'){
-      const dist = Math.sqrt((this.x-this.station.x)**2 + (this.y-this.station.y)**2);
-      c.fillText(`Distanz: ${dist.toFixed(0)}m · Andocken bei < 0.2 m/s`,W-12,38);
-    } else {
-      const alt = Math.max(0, Math.round(-this.y));
-      c.fillText(`Höhe: ${alt}m · Sanft auf dem Landefeld aufsetzen`,W-12,38);
-    }
   }
 };
 
@@ -5004,6 +5239,7 @@ const DockingGame = {
 //   EXPORT / IMPORT
 // ═══════════════════════════════════════════════════
 function exportState(){
+  if(testModeActive){ showToast('❌ Zuerst den Testmodus beenden!'); return; }
   const data = JSON.stringify(state, null, 2);
   const blob = new Blob([data], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -5022,11 +5258,13 @@ function importState(event){
   reader.onload = function(e){
     try {
       const imported = JSON.parse(e.target.result);
-      if(!imported.lessonProgress || imported.credits === undefined){
+      if(!isSaveData(imported) || !Number.isFinite(imported.credits)){
         showToast('❌ Ungültige Datei!');
         return;
       }
-      state = imported;
+      if(testModeActive){ showToast('❌ Zuerst den Testmodus beenden!'); return; }
+      if(!confirm('Dein jetziger Spielstand wird ersetzt. Weiter?')) return;
+      state = migrateState(imported);
       saveState();
       showToast('✅ Spielstand importiert!');
       setTimeout(()=>location.reload(), 800);
@@ -5051,6 +5289,7 @@ function toggleTestMode(){
       saveState();
       updateNavCredits();
     }
+    typing.mode = null; // im Testmodus begonnene Lektion nicht mehr werten
     document.getElementById('testmode-indicator').style.display = 'none';
     showToast('🔧 Testmodus deaktiviert – Originalstand wiederhergestellt');
     return;
@@ -5091,8 +5330,9 @@ function startGame(){
 loadState();
 // Try loading from server file (overrides localStorage if available)
 loadStateFromServer().then(()=>{
-  updateCreditsDisplay();
-  renderMap();
+  updateNavCredits();
+  const active = document.querySelector('.screen.active').id.slice(7);
+  if(['map','shop','builder','mission'].includes(active)) showScreen(active);
 });
 initStars();
 showScreen('home');
