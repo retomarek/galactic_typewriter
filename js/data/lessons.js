@@ -176,27 +176,27 @@ export const LESSONS = [
   },
   {
     id:18, stage:'Untere Reihe',
-    title:'B',
-    subtitle:'Dazu viele Wörter mit Ä',
-    newKeys:['b'],
-    intro:'<b>B</b> tippt dein linker Zeigefinger (rechts neben V). Streck ihn weit nach rechts! Dazu kommen viele Wörter mit <b>Ä</b>: <b>bald</b>, <b>bär</b>, <b>spät</b>!',
-    practiceText:'fvf fbf fbf bald bitte aber bei halb bär ärger spät wäre käme',
-    testText:'bald bitte aber bei halb bär ärger spät wäre käme nähe bäume wärme sätze',
+    title:'B und Ü',
+    subtitle:'Ein weiter Griff für jede Hand',
+    newKeys:['b','ü'],
+    intro:'<b>B</b> tippt dein linker Zeigefinger (rechts neben V). Streck ihn weit nach rechts! <b>Ü</b> tippt dein rechter Kleinfinger (über Ö und Ä). Kehre danach zu <b>F</b> und <b>Ö</b> zurück.',
+    practiceText:'fbf öüö bald bitte aber bär üben über kühl früh müde blüte',
+    testText:'bald bitte aber halb bär üben über kühl früh müde blüte bäume glück',
     wpmVisible:true, minAcc:78
   },
   {
     id:19, stage:'Untere Reihe',
-    title:'Ü, Y und X',
+    title:'Y und X',
     subtitle:'Die letzten Buchstaben',
-    newKeys:['ü','y','x'],
+    newKeys:['y','x'],
     de:{
-      title:'Ü, Y, X und ß',
-      newKeys:['ü','y','x','ß'],
-      intro:'<b>Ü</b> tippt dein rechter Kleinfinger (über Ö und Ä). <b>Y</b> tippt dein linker Kleinfinger. <b>X</b> tippt dein linker Ringfinger. Fast alle Tasten! Dazu kommt das <b>ß</b>: Es liegt ganz oben rechts neben der 0, für den rechten kleinen Finger.'
+      title:'Y, X und ß',
+      newKeys:['y','x','ß'],
+      intro:'<b>Y</b> tippt dein linker Kleinfinger (unter A). <b>X</b> tippt dein linker Ringfinger (unter S). Dazu kommt das <b>ß</b>: Es liegt ganz oben rechts neben der 0, für den rechten kleinen Finger.'
     },
-    intro:'<b>Ü</b> tippt dein rechter Kleinfinger (über Ö und Ä). <b>Y</b> tippt dein linker Kleinfinger. <b>X</b> tippt dein linker Ringfinger. Fast alle Tasten!',
-    practiceText:'üben kühl über typ yoga baby hymne text extra hexe taxi gross süss heiss strasse fuss',
-    testText:'typ yoga früh müde baby handy text extra hexe über kühl süss heiss weiss strasse fuss',
+    intro:'<b>Y</b> tippt dein linker Kleinfinger (unter A). <b>X</b> tippt dein linker Ringfinger (unter S). Damit kennst du alle Buchstaben!',
+    practiceText:'aya sxs typ yoga baby hymne text extra hexe taxi gross süss heiss strasse fuss',
+    testText:'typ yoga pony baby handy text extra hexe boxer luxus süss heiss weiss strasse fuss',
     wpmVisible:true, minAcc:75
   },
   {

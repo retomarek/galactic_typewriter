@@ -10,6 +10,7 @@ Du prüfst den Lernweg von Galactic Typer (`js/data/lessons.js`, `js/data/words.
 |---|---|---|---|
 | Anfang | `asdf jklö`, zuerst nur F und J; anderer deutscher Kurs: D F J K, dann A S L Ö | `asdf jklö` auf einmal | mindestens 6 häufige Buchstaben |
 | Danach | 2 Tasten pro Lektion: E I, R U … | 2 Tasten nach Häufigkeit: E N, R I, T H, C U | nächster Buchstabe, sobald alle bisherigen das Zieltempo erreicht haben |
+| Ü, Y, X | je einzeln; anderer Kurs: X, dann Y, dann Ü Ä | Ü Ä zusammen, Y X zusammen | nach Häufigkeit |
 | Leertaste | ab der ersten Lektion | ab der ersten Lektion | ab der ersten Lektion |
 | Grossschreibung | Lektion 7 | Lektion 6 von 20 | zuschaltbar |
 | Text pro Lektion | etwa 650 bis 1800 Zeichen | wird laufend nachgeliefert | wird laufend nachgeliefert |
