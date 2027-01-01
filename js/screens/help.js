@@ -22,7 +22,7 @@ const KINDS = [
 ];
 
 const topics = () => [
-  ['Sterne','Je genauer du tippst, desto mehr Sterne bekommst du, höchstens drei pro Lektion. Genau ist wichtiger als schnell. Du kannst jede Lektion wiederholen. Credits gibt es dabei nur, wenn du mehr Sterne holst als vorher.'],
+  ['Sterne','Sterne zeigen dir, wie gut du eine Lektion abgeschlossen hast: 1 Stern heisst bestanden, 2 Sterne gibt es ab 85 % Genauigkeit, 3 Sterne ab 95 %. In der Übersicht siehst du so, was du schon gut kannst und was du noch üben solltest. Du kannst jede Lektion wiederholen. Neue Credits gibt es, wenn du mehr Sterne holst als vorher. Kaufen kannst du mit Sternen nichts.'],
   ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
   ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
   ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
