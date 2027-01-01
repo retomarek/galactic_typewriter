@@ -18,14 +18,14 @@ globalThis.localStorage = {getItem:k => memory.get(k) ?? null, setItem:(k,v) => 
 test('alter Spielstand: Fortschritt bleibt, Teile werden umgerechnet', () => {
   const s = S.migrate(structuredClone(OLD));
   assert.equal(s.version, S.SAVE_VERSION);
-  assert.deepEqual(s.lessonProgress, OLD.lessonProgress);
+  for(const id of [1,2]) assert.deepEqual(s.lessonProgress[id], {...OLD.lessonProgress[id], blind:false});
   assert.deepEqual(s.missionsCompleted, ['orbit','moon']);
   assert.deepEqual(s.parts.owned.sort(), ['engine_medium','lander_module','payload_capsule','tank_large','tank_medium']);
   // 240 Treibstoff, 3 Astronauten, Service-Modul, 2 überzählige Tanks
   assert.equal(s.credits, 740+600+420+350+640);
   assert.equal(s.tickets, 2);
   assert.deepEqual([s.bestTimes, s.oldBestTimes], [{moon:20.4}, {orbit:96.5}]);
-  assert.ok(E.isReady(s, missionById('orbit')) && E.isMissionUnlocked(s,'farside') && E.isMissionUnlocked(s,'satellite'));
+  assert.ok(E.isReady(s, missionById('orbit')) && E.isMissionUnlocked(s,'telescope') && E.isMissionUnlocked(s,'satellite') && !E.isMissionUnlocked(s,'farside'));
   assert.ok(!('inventory' in s) && !('rocket' in s));
   assert.deepEqual(S.migrate(structuredClone(s)), s, 'zweites Öffnen ändert nichts');
 });
@@ -72,6 +72,7 @@ test('Lektion: Credits für Verbesserung, Ticket, Blindflug, Durchfallen', () =>
 
 test('Tickets: ein Flug kostet eins, danach zwei Gratis-Versuche, nach Erfolg keine', () => {
   const s = S.newSave(), m = MISSIONS[0];
+  s.lessonProgress[1] = {stars:1, completed:true};
   s.parts.owned = PARTS.map(p => p.id); E.mountFor(s,m);
   assert.equal(E.startFlight(s,m), false);
   s.tickets = 1;
@@ -93,17 +94,20 @@ test('stärkere Teile sind immer erlaubt', () => {
   for(const m of MISSIONS) assert.ok(E.mountFor(s,m), m.id);
 });
 
-test('alle Missionen sind auch mit nur 1 Stern bezahlbar', () => {
+test('jede Mission ist beim Öffnen auch mit nur 1 Stern pro Lektion bezahlbar', () => {
   const s = S.newSave(); let lessons = 0;
   for(const m of MISSIONS){
-    while(s.credits<E.missingCost(s,m)){ E.finishLesson(s,LESSONS[lessons],{accuracy:LESSONS[lessons].minAcc}); lessons++; }
+    while(lessons<m.lesson || m===MISSIONS[0] && s.credits<E.missingCost(s,m)){   // für die erste Rakete darf man kurz sparen
+      assert.ok(lessons>=m.lesson || !E.isMissionUnlocked(s,m.id), `${m.id} zu früh offen`);
+      E.finishLesson(s,LESSONS[lessons],{accuracy:LESSONS[lessons].minAcc}); lessons++;
+    }
+    assert.ok(lessons<=Math.max(3,m.lesson));
+    assert.ok(E.isMissionUnlocked(s,m.id), `${m.id} nach Lektion ${m.lesson} noch zu`);
     E.missionNeeds(s,m).filter(n => n.state==='buy').forEach(n => assert.ok(E.buyPart(s,n.part.id)));
     assert.ok(E.mountFor(s,m), m.id);
     s.tickets = 1; E.startFlight(s,m);
     E.finishFlight(s,m,{time:30, speed:1, fuelPct:10});
   }
-  assert.ok(lessons<=25, `${lessons} Lektionen`);
-  console.log(`1 Stern: alle Missionen nach ${lessons} Lektionen, Rest ${s.credits} Credits`);
 });
 
 test('Lektionen verlangen nur gelernte Tasten', () => {

@@ -4,9 +4,9 @@ import { LESSONS } from '../data/lessons.js';
 import { FINGER_MAP, FINGER_LABELS, FINGER_COLORS_CSS, NUMPAD_FINGER_MAP } from '../data/keyboard.js';
 import { localizeLesson } from '../core/spelling.js';
 import { TypingRound, updateKeyStats, weakKeys, trainingText } from '../core/typing.js';
-import { finishLesson, REPEAT_CREDITS, BLIND_CREDITS, BLIND_MIN_ACC } from '../core/economy.js';
+import { finishLesson, finishTraining, isLessonUnlocked, BLIND_CREDITS, BLIND_MIN_ACC } from '../core/economy.js';
 import { $, esc, addScreen, onAction, show } from '../ui/dom.js';
-import { keyboardHtml } from '../ui/keyboard.js';
+import { keyboardHtml, keyLabel } from '../ui/keyboard.js';
 import { renderHandDiagram, renderHandSVG } from '../ui/hands.js';
 
 let lesson = null;     // in der Schreibweise des Spielers
@@ -31,10 +31,10 @@ function stopTimers(){ clearInterval(clock); clock = null; clearTimeout(markTime
 addScreen('lesson', {
   render(arg){
     if(arg?.training){
-      const done = Math.max(1,...Object.keys(game.state.lessonProgress).map(Number));
+      const open = LESSONS.filter(l => isLessonUnlocked(game.state,l.id)).length;
       const keys = weakKeys(game.state.keyStats);
-      lesson = {...localizeLesson(LESSONS[done-1],game.player.spelling), useNumpad:false, title:'Tasten-Training', training:keys,
-        subtitle:`Heute üben wir: ${keys.map(k => k.toUpperCase()).join(', ')}`};
+      lesson = {...localizeLesson(LESSONS[open-1],game.player.spelling), useNumpad:false, title:'Tasten-Training', training:keys,
+        subtitle:`Heute üben wir: ${keys.map(keyLabel).join(', ')}`};
       start('training');
     } else {
       if(arg?.id) lesson = localizeLesson(LESSONS.find(l => l.id===arg.id),game.player.spelling);
@@ -63,7 +63,7 @@ function intro(){
     <div class="panel">
       ${keys.length?`<div class="intro-keys">${keys.map(k => {
         const f = FINGER_MAP[k];
-        return `<div class="intro-key-card" style="color:${FINGER_COLORS_CSS[f]||'var(--accent)'}"><div class="intro-key-letter">${k==='ß'?'ß':k.toUpperCase()}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
+        return `<div class="intro-key-card" style="color:${FINGER_COLORS_CSS[f]||'var(--accent)'}"><div class="intro-key-letter">${keyLabel(k)}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
       }).join('')}</div>`:''}
       <div class="intro-text">${lesson.intro}</div>
       <div class="btn-line">
@@ -93,7 +93,9 @@ function start(m){
       </div>
       <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress" style="width:0"></div></div>
       <div class="typing-display" id="display" aria-label="Zu tippender Text"></div>
+      <p class="caps-warning" id="caps" hidden>⇪ Die Feststelltaste ist an. Drücke sie einmal, dann schreibst du wieder klein.</p>
       <div id="below"></div>
+      ${m==='practice'?'<p class="hint">Vertippt? Mit ⌫ löschst du. Oder tippe einfach weiter.</p>':''}
       <div class="btn-line lesson-tools">
         <button class="btn btn-secondary btn-sm" data-action="restart">↺ ${MODES[m].again} (Esc)</button>
         <button class="btn btn-secondary btn-sm" data-action="go" data-to="map">🗺️ Zur Karte</button>
@@ -108,7 +110,8 @@ function drawCheck(){
   $('#display').innerHTML = `<div class="finger-check">
     <p><b>Fingercheck!</b> ${lesson.useNumpad?'Spürst du die Noppe auf der 5? Leg den Mittelfinger darauf.':'Spürst du die kleinen Noppen auf F und J? Leg die Zeigefinger darauf.'}</p>
     <div>${keys.map(k => `<kbd class="${checked.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
-    <p>👀 Augen auf den Bildschirm. Drücke ${keys.map(k => k.toUpperCase()).join(' und ')}, dann geht es los.</p></div>`;
+    <p>👀 Augen auf den Bildschirm. Drücke ${keys.map(k => k.toUpperCase()).join(' und ')}, dann geht es los.</p>
+    ${lesson.useNumpad?'<p class="small">Passiert nichts? Drücke einmal die Taste <b>Num</b>. Kein Nummernblock? Nimm die Zahlen oben auf der Tastatur.</p>':''}</div>`;
   $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip">🙈 Im Blindflug ist die Tastatur weg. Leg ein Tuch über deine Hände, wenn du magst!<br>
     Ab ${BLIND_MIN_ACC} % bekommst du beim ersten Mal ein Abzeichen und ${BLIND_CREDITS} 🪙.</div>` : keyboardHtml(lesson,game.player.spelling,Object.fromEntries(keys.map(k => [k,checked.has(k)?'ok':'new'])));
 }
@@ -123,6 +126,9 @@ function drawText(){
 }
 function drawKeyboard(marks){ if(mode!=='blind') $('#below').innerHTML = keyboardHtml(lesson,game.player.spelling,marks); }
 
+// Am Anfang muss man die Leertaste erst kennenlernen
+const hint = () => lesson.id<5 && round.next===' ' ? {' ':'new'} : {};
+
 // Blindflug: nur der Finger, nicht die Taste
 function drawFinger(){
   if(round.done) return;
@@ -136,12 +142,14 @@ function drawFinger(){
 document.addEventListener('keydown', e => {
   if(!mode || e.ctrlKey || e.metaKey || e.altKey && !e.getModifierState('AltGraph')) return;
   if(mode==='intro'){
-    if(e.key==='Enter' && !e.target.closest('button')) start('practice');
+    if(e.key==='Enter' && !e.repeat && !e.target.closest('button')) start('practice');
     return;
   }
-  if(e.key==='Escape'){ e.preventDefault(); start(mode); return; }
+  const caps = $('#caps');
+  if(caps) caps.hidden = !e.getModifierState('CapsLock');
+  if(e.key==='Escape'){ e.preventDefault(); restart(); return; }
   if(phase==='done'){
-    if(e.key==='Enter' && mode==='practice' && !e.target.closest('button')) start('test');
+    if(e.key==='Enter' && !e.repeat && mode==='practice' && !e.target.closest('button')) start(round.accuracy>=lesson.minAcc ? 'test' : 'practice');
     return;
   }
   if(e.key==='Backspace' && phase==='type'){ e.preventDefault(); round.backspace(); drawText(); return; }
@@ -153,7 +161,7 @@ document.addEventListener('keydown', e => {
     if(!homeKeys().includes(k)) return;
     checked.add(k);
     drawCheck();
-    if(checked.size===homeKeys().length){ phase = 'type'; endTimer = setTimeout(() => { drawText(); drawKeyboard({}); }, 250); }
+    if(checked.size===homeKeys().length){ phase = 'type'; endTimer = setTimeout(() => { drawText(); drawKeyboard(hint()); }, 250); }
     return;
   }
   press(e.key);
@@ -161,15 +169,20 @@ document.addEventListener('keydown', e => {
 
 function press(key){
   clearTimeout(endTimer);
-  const ok = round.press(key), k = key.toLowerCase();
+  const want = round.next, ok = round.press(key), k = key.toLowerCase();
   if(mode!=='practice') clock ||= setInterval(() => { const t = $('#time'); if(t) t.textContent = `${Math.round(round.seconds())} s`; }, 500);
   drawText();
   // Gezeigt wird die gedrückte Taste, nicht die nächste: sonst schaut man nur noch auf das Bild
-  drawKeyboard({[k]:ok?'ok':'bad', ...(key!==k?{Shift:ok?'ok':'bad'}:{})});
+  // Nach einem Fehler in der Übung leuchtet auch die richtige.
+  drawKeyboard({...(ok ? hint() : mode==='practice' ? {[want.toLowerCase()]:'new', ...(want!==want.toLowerCase()?{Shift:'new'}:{})} : {}),
+    [k]:ok?'ok':'bad', ...(key!==k?{Shift:ok?'ok':'bad'}:{})});
   clearTimeout(markTimer);
-  markTimer = setTimeout(() => { if(phase==='type') drawKeyboard({}); }, 300);
+  markTimer = setTimeout(() => { if(phase==='type') drawKeyboard(hint()); }, ok ? 300 : 900);
   if(round.done) finish();
 }
+
+// Nach dem Test ist das Ergebnis schon verbucht, da wird nicht mehr neu gestartet
+function restart(){ if(phase!=='done' || mode==='practice') start(mode); }
 
 function finish(){
   phase = 'done';
@@ -178,17 +191,19 @@ function finish(){
   updateKeyStats(s.keyStats, round);
   if(mode==='practice'){
     save();
-    $('#below').innerHTML = `<div class="done-box"><h2>👍 Gut geübt! ${round.accuracy} % genau</h2>
-      <p>${round.accuracy>=lesson.minAcc?'Du bist bereit für den Test.':'Übe ruhig nochmal. Langsam und genau ist besser als schnell.'}</p>
-      <div class="btn-line"><button class="btn btn-green" data-action="start" data-mode="test">Test starten (Enter)</button></div></div>`;
+    const ready = round.accuracy>=lesson.minAcc, btn = (m,cls,label) => `<button class="btn ${cls}" data-action="start" data-mode="${m}">${label}</button>`;
+    $('#below').innerHTML = ready ? `<div class="done-box"><h2>👍 Gut geübt! ${round.accuracy} % genau</h2><p>Du bist bereit für den Test.</p>
+        <div class="btn-line">${btn('test','btn-green','Test starten (Enter)')}</div></div>`
+      : `<div class="done-box"><h2>Das war noch schwierig: ${round.accuracy} % genau</h2><p>Tippe langsam und genau. Für den Test brauchst du ${lesson.minAcc} %.</p>
+        <div class="btn-line">${btn('practice','btn-green','Nochmal üben (Enter)')}${btn('test','btn-secondary','Trotzdem zum Test')}</div></div>`;
     return;
   }
   const info = {lesson, mode, round};
-  if(mode==='training'){ s.credits += REPEAT_CREDITS; info.credits = REPEAT_CREDITS; }
+  if(mode==='training')info.credits = finishTraining(s,round.accuracy);
   else Object.assign(info, finishLesson(s,lesson,{accuracy:round.accuracy, wpm:round.wpm(), blind:mode==='blind'}));
   save();
   endTimer = setTimeout(() => show('result',info), 500);
 }
 
 onAction('start', ({mode:m}) => start(m));
-onAction('restart', () => start(mode));
+onAction('restart', restart);

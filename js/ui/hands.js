@@ -63,7 +63,7 @@ export function renderHandSVG(side, highlightFingers, showKeys=true){
     const startY = tipY + 16;
     const lineH = 13;
     lines.forEach((txt,i)=>{
-      svg+=`<text x="${cx}" y="${startY + i*lineH}" text-anchor="middle" fill="#000a" font-size="10" font-weight="800" font-family="Nunito,sans-serif">${txt}</text>`;
+      svg+=`<text x="${cx}" y="${startY + i*lineH}" text-anchor="middle" fill="${fc(code)===dim?'#cfe0f5':'#04101f'}" font-size="10" font-weight="800" font-family="Nunito,sans-serif">${txt}</text>`;
     });
   });
 

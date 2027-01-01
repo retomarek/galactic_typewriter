@@ -1,9 +1,9 @@
 import { game } from '../core/game.js';
 import { FINGER_MAP, NUMPAD_FINGER_MAP, FINGER_LABELS } from '../data/keyboard.js';
-import { isLessonUnlocked, MAX_TICKETS } from '../core/economy.js';
+import { isLessonUnlocked, MAX_TICKETS, BLIND_MIN_ACC, BLIND_CREDITS, TRAINING_MIN_ACC, nextMission, missingCost, isMissionUnlocked } from '../core/economy.js';
 import { LESSONS } from '../data/lessons.js';
 import { $, esc, addScreen, onAction, show, confetti } from '../ui/dom.js';
-import { heatmapHtml } from '../ui/keyboard.js';
+import { heatmapHtml, keyLabel } from '../ui/keyboard.js';
 
 const GAME_MIN_ACC = 90;
 let last = null;
@@ -19,9 +19,11 @@ export function feedback({lesson, mode, round, stars}){
   const worst = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,2).map(([c]) => c);
   const fingers = lesson.useNumpad ? NUMPAD_FINGER_MAP : FINGER_MAP;
   if(worst.length) lines.push('🎯 Übe noch: '+worst.map(c => c===' ' ? '<b>Leertaste</b> (Daumen)'
-    : `<b>${esc(c==='ß'?c:c.toUpperCase())}</b>${FINGER_LABELS[fingers[c]]?` (${FINGER_LABELS[fingers[c]]})`:''}`).join(' und '));
+    : `<b>${esc(keyLabel(c))}</b>${FINGER_LABELS[fingers[c]]?` (${FINGER_LABELS[fingers[c]]})`:''}`).join(' und '));
 
-  if(mode!=='training' && stars<3){
+  if(mode==='training' && acc<TRAINING_MIN_ACC) lines.push(`🐢 Langsamer! Credits gibt es ab ${TRAINING_MIN_ACC} %, du hast ${acc} %.`);
+  if(mode==='blind' && acc<BLIND_MIN_ACC && !game.state.lessonProgress[lesson.id]?.blind) lines.push(`🙈 Für das Abzeichen und ${BLIND_CREDITS} 🪙 brauchst du ${BLIND_MIN_ACC} %. Du hast ${acc} %. Auch korrigierte Fehler zählen.`);
+  else if(mode!=='training' && stars<3){
     const [need,what] = stars===0 ? [lesson.minAcc,'zum Bestehen'] : stars===1 ? [85,'für 2 Sterne'] : [95,'für 3 Sterne'];
     lines.push(`🐢 Tippe langsamer und genauer. Du brauchst ${need} % ${what}, du hast ${acc} %. Auch korrigierte Fehler zählen.`);
   } else if(mode==='test') lines.push('🙈 Nächste Stufe: Probier den Blindflug, ganz ohne auf die Tasten zu schauen!');
@@ -35,7 +37,11 @@ addScreen('result', {render(info){
   const ok = training || passed;
   const stat = (v,l) => `<div class="result-stat"><div class="result-stat-val">${v}</div><div class="result-stat-lbl">${l}</div></div>`;
   const next = LESSONS.find(l => l.id===lesson.id+1);
-  const title = training ? 'Training fertig!' : !passed ? 'Noch nicht geschafft' : mode==='blind' ? 'Blindflug geschafft!' : `Lektion ${lesson.id} geschafft!`;
+  const title = training ? 'Training fertig!' : !passed ? 'Noch nicht geschafft' : mode==='blind' ? (round.accuracy>=BLIND_MIN_ACC ? 'Blindflug geschafft!' : 'Fast geschafft!') : `Lektion ${lesson.id} geschafft!`;
+  // Reicht es jetzt für die nächste Mission?
+  const goal = nextMission(s), cost = goal && missingCost(s,goal);
+  const tip = !goal || !ok ? null : cost && s.credits>=cost ? ['shop','🛒 Zum Shop',`Du kannst dir jetzt alles für «${goal.name}» kaufen!`]
+    : !cost && s.tickets && isMissionUnlocked(s,goal.id) ? ['mission','🚀 Zur Mission',`«${goal.name}» ist bereit für dich!`] : null;
   $('#screen-result').innerHTML = `
     <div id="result-emoji" aria-hidden="true">${ok?'🎉':'💪'}</div>
     <h1 class="result-title">${title}</h1>
@@ -47,6 +53,7 @@ addScreen('result', {render(info){
       ${blindBadge?'<span class="chip">🙈 Blindflug-Abzeichen!</span>':''}
     </div>
     <div class="result-feedback">${feedback(last).map(l => `<p>${l}</p>`).join('')}</div>
+    ${tip?`<div class="goal-banner result-goal"><b>${tip[2]}</b><button class="btn btn-orange btn-sm" data-action="go" data-to="${tip[0]}">${tip[1]}</button></div>`:''}
     <div class="result-stats">${stat(`${round.accuracy} %`,'genau')}${stat(round.errors,'Fehler')}${stat(`${Math.round(round.seconds())} s`,'Zeit')}
       ${lesson.wpmVisible?stat(round.wpm(),'Wörter pro Minute'):''}</div>
     <div class="btn-line">
@@ -58,7 +65,7 @@ addScreen('result', {render(info){
     </div>
     ${p?.gameHighscore?`<p class="hint">🏆 Space-Typer-Rekord: ${p.gameHighscore}</p>`:''}
     ${round.errors?`<div class="heatmap-wrap">${heatmapHtml(lesson,game.player.spelling,round.errorMap)}</div>`:''}`;
-  if(info && ok) confetti();
+  if(info && ok && !(mode==='blind' && round.accuracy<BLIND_MIN_ACC)) confetti();
 }});
 
 onAction('again', () => show('lesson', last.mode==='training' ? {training:true} : {id:last.lesson.id, mode:last.mode}));

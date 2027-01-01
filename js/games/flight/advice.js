@@ -71,7 +71,10 @@ function adviseLand(s){
   const wantVx = over ? 0 : clamp(dx*.002/(1-Math.pow(.998,t)),-1.2,1.2);
   const ex = wantVx-s.vx;
   let key = null, tip = 'Gut so! Lass dich sinken', level = 'ok';
-  if(s.vy>wantVy+(alt<60?.08:.2)){ key = 'up'; tip = 'Zu schnell! Bremse mit ↑'; level = s.vy>wantVy*1.6 ? 'danger' : 'act'; }
+  if(s.vy>wantVy+(alt<60?.08:.2)){
+    key = 'up'; level = s.vy>wantVy*1.6 ? 'danger' : 'act';
+    tip = level==='danger' ? 'Zu schnell! Bremse mit ↑' : 'Etwas langsamer: Tippe ↑';
+  }
   else if(Math.abs(ex)>(Math.abs(dx)<s.pad.w*.33 ? .3 : .12)){
     key = ex>0 ? 'right' : 'left'; level = 'act';
     tip = over ? (ex>0 ? 'Du treibst nach links. Tippe →' : 'Du treibst nach rechts. Tippe ←') : (ex>0 ? 'Steuere nach rechts: →' : 'Steuere nach links: ←');

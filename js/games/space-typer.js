@@ -43,7 +43,7 @@ export const SpaceTyper = {
       if(e.key==='Escape' || (this.gameOver && e.key==='Enter')){ this.quit(); return; }
       if(this.gameOver || e.ctrlKey || e.metaKey) return;
       const key=e.key;
-      if(!/^[a-zA-ZäöüÄÖÜ0-9,.\-!?:; ]$/.test(key)) return;
+      if(!/^[a-zA-ZäöüßÄÖÜ0-9,.\-!?:; ]$/.test(key)) return;
       e.preventDefault();
       this.handleTyping(key);
     };
@@ -333,8 +333,8 @@ export const SpaceTyper = {
     // Enemy ships
     this.ships.forEach(ship=>{
       // Color by length
-      let col='#B71C1C';
-      if(ship.word.length>=4) col='#F57F17';
+      let col='#8E1616';
+      if(ship.word.length>=4) col='#843C00';
       if(ship.word.length>=6) col='#311B92';
       // Targeted highlight
       if(ship===this.currentTarget){

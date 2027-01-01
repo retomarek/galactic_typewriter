@@ -51,19 +51,19 @@ Deine Rakete hat drei Plätze: **Aufsatz, Tank und Triebwerk.** Jedes Teil kaufs
 
 ### 4. Missionen fliegen
 
-Ein Flug kostet ein **🎫 Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis.
+Ein Flug kostet ein **🎫 Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis. Neue Missionen öffnen sich der Reihe nach, sobald du genug Lektionen geschafft hast.
 
-| Mission | Das brauchst du mindestens | Credits | Rekord-Bonus |
-|---|---|---|---|
-| 📡 Satellit einfangen | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
-| 🛰️ Fracht zur ISS | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
-| 🔭 Weltraum-Teleskop | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
-| 🌙 Mondlandung | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
-| 🌑 Mond-Rückseite | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
-| ☄️ Asteroid | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
-| 🔴 Mars | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
-| 🧊 Eismond Europa | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
-| 🪐 Saturn-Station | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
+| Mission | Öffnet nach Lektion | Das brauchst du mindestens | Credits | Rekord-Bonus |
+|---|---|---|---|---|
+| 📡 Satellit einfangen | 1 | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
+| 🛰️ Fracht zur ISS | 4 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
+| 🔭 Weltraum-Teleskop | 7 | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
+| 🌙 Mondlandung | 10 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
+| 🌑 Mond-Rückseite | 13 | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
+| ☄️ Asteroid | 17 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
+| 🔴 Mars | 20 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| 🧊 Eismond Europa | 27 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
+| 🪐 Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 
 Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 

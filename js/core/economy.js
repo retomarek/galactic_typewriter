@@ -8,6 +8,7 @@ export const FREE_RETRIES = 2;
 export const REPEAT_CREDITS = 20;
 export const BLIND_CREDITS = 50;
 export const BLIND_MIN_ACC = 85;
+export const TRAINING_MIN_ACC = 70;
 
 // ── Lektionen ─────────────────────────────────
 export function starsFor(lesson, accuracy){
@@ -41,6 +42,13 @@ export function finishLesson(s, lesson, {accuracy, wpm, blind}){
   const ticket = passed && s.tickets<MAX_TICKETS;
   if(ticket) s.tickets++;
   return {stars, passed, credits, ticket, blindBadge};
+}
+
+// Tasten-Training: kleiner Lohn, aber nicht fürs Danebentippen
+export function finishTraining(s, accuracy){
+  const credits = accuracy>=TRAINING_MIN_ACC ? REPEAT_CREDITS : 0;
+  s.credits += credits;
+  return credits;
 }
 
 // ── Teile ─────────────────────────────────────
@@ -89,7 +97,13 @@ export function mountFor(s, mission){
 // ── Missionen und Tickets ─────────────────────
 export function isMissionUnlocked(s, id){
   const i = MISSIONS.findIndex(m => m.id===id);
-  return i===0 || s.missionsCompleted.includes(MISSIONS[i-1].id) || MISSIONS.slice(i).some(m => s.missionsCompleted.includes(m.id));
+  // Wer diese oder eine spätere schon geschafft hat, behält sie
+  if(MISSIONS.slice(i).some(m => s.missionsCompleted.includes(m.id))) return true;
+  return (i===0 || s.missionsCompleted.includes(MISSIONS[i-1].id)) && !lessonsMissing(s,MISSIONS[i]);
+}
+// Wie viele Lektionen fehlen noch, bis sich die Mission öffnet?
+export function lessonsMissing(s, mission){
+  return LESSONS.filter(l => l.id<=mission.lesson && !s.lessonProgress[l.id]?.completed).length;
 }
 export const nextMission = s => MISSIONS.find(m => !s.missionsCompleted.includes(m.id));
 export const freeTries = (s, id) => s.freeTries[id] || 0;

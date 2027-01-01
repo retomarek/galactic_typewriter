@@ -35,6 +35,7 @@ export function show(name, arg){
 export const refresh = () => { screens[current].render(); updateWallet(); };
 
 export function updateWallet(){
+  $('#nav-player').hidden = game.test;
   if(game.player) $('#nav-player').innerHTML = `${esc(game.player.avatar)} <span>${esc(game.player.name)}</span>`;
   $('#nav-credits').textContent = game.state.credits.toLocaleString('de-CH');
   $('#nav-tickets').textContent = game.state.tickets;

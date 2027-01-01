@@ -36,5 +36,5 @@ onAction('skip-launch', () => skip?.());
 onAction('space-typer', ({id}) => show('play',{lessonId:+id}));
 onAction('quit-typer', () => SpaceTyper.quit());
 document.addEventListener('keydown', e => {
-  if(skip && e.key==='Enter'){ e.preventDefault(); e.stopImmediatePropagation(); skip(); }
+  if(skip && e.key==='Enter'){ e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) skip(); }
 });

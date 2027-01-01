@@ -62,10 +62,12 @@ addScreen('home', {render(){
 }, leave(){ creating = false; }});
 
 const find = id => game.players.list.find(p => p.id===id);
-onAction('play', ({id}) => { selectPlayer(id); show('map'); });
+onAction('play', ({id}) => { selectPlayer(id); game.player ? show('map') : refresh(); });
 onAction('new-player', () => { creating = true; refresh(); $('#new-player input').focus(); });
 onAction('cancel-new', () => { creating = false; refresh(); });
-onAction('spelling', ({id}) => { const p = find(id); p.spelling = p.spelling==='de'?'ch':'de'; storage.savePlayers(game.players); refresh(); });
+onAction('spelling', ({id}) => { storage.updatePlayer(game.players, id, {spelling:find(id).spelling==='de'?'ch':'de'});
+  if(game.player) game.player = find(game.player.id);
+  refresh(); });
 onAction('remove', ({id}) => {
   const p = find(id);
   if(!confirm(`«${p.name}» mit allen Sternen und Credits löschen? Das lässt sich nicht rückgängig machen.`)) return;

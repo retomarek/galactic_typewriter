@@ -43,7 +43,7 @@ class Sim {
 
   update(dt){
     if(this.over) return;
-    this.elapsed += dt/60;
+    if(this.released!==false) this.elapsed += dt/60;   // Landung: Die Uhr läuft erst ab dem Ablösen
     this.step(dt);
   }
 }

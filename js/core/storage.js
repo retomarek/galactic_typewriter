@@ -41,20 +41,33 @@ export const MIGRATIONS = [
 ];
 export const SAVE_VERSION = MIGRATIONS.length;
 
-// Ergänzt fehlende Felder, ohne vorhandene Werte zu ändern
+const int = (v, min, max, d) => Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : d;
+const filterMap = (o, ok) => Object.fromEntries(Object.entries(obj(o)).filter(([,v]) => ok(v)));
+const numbers = o => filterMap(o, v => Number.isFinite(v) && v>=0);
+
+const lessonEntry = e => ({...e, stars:int(e.stars,0,3,0), accuracy:int(e.accuracy,0,100,0), wpm:int(e.wpm,0,999,null),
+  completed:!!e.completed, gameHighscore:int(e.gameHighscore,0,1e9,0), gamePlayed:!!e.gamePlayed, blind:!!e.blind});
+
+// Ergänzt fehlende Felder und verwirft Unbrauchbares. Geladene Dateien können alles Mögliche enthalten,
+// und diese Werte landen in der Oberfläche: darum sind es hier garantiert Zahlen und bekannte IDs.
 export function normalize(s){
   const parts = obj(s.parts), mounted = obj(parts.mounted);
+  const owned = [...new Set(arr(parts.owned))].filter(id => partById(id));
+  const slot = name => partById(mounted[name])?.slot===name && owned.includes(mounted[name]) ? mounted[name] : null;
   return {
     ...s,
-    credits: num(s.credits,150),
-    tickets: num(s.tickets,0),
-    lessonProgress: obj(s.lessonProgress),
-    parts: {owned:arr(parts.owned), mounted:{engine:mounted.engine||null, tank:mounted.tank||null, top:mounted.top||null}},
-    missionsCompleted: arr(s.missionsCompleted),
-    gamePlays: obj(s.gamePlays),
-    bestTimes: obj(s.bestTimes),
-    freeTries: obj(s.freeTries),
-    keyStats: obj(s.keyStats),   // {taste: [richtig, falsch]}
+    credits: int(s.credits,0,1e9,150),
+    tickets: int(s.tickets,0,99,0),
+    refund: int(s.refund,0,1e9,0),
+    lastExport: int(s.lastExport,0,1e15,0),
+    remindedAt: int(s.remindedAt,0,1e15,0),
+    lessonProgress: Object.fromEntries(Object.entries(filterMap(s.lessonProgress, v => v===obj(v))).filter(([id]) => /^\d+$/.test(id)).map(([id,e]) => [id,lessonEntry(e)])),
+    parts: {owned, mounted:{engine:slot('engine'), tank:slot('tank'), top:slot('top')}},
+    missionsCompleted: [...new Set(arr(s.missionsCompleted))].filter(id => typeof id==='string'),
+    gamePlays: numbers(s.gamePlays),
+    bestTimes: numbers(s.bestTimes),
+    freeTries: numbers(s.freeTries),
+    keyStats: filterMap(s.keyStats, v => Array.isArray(v) && v.length===2 && v.every(Number.isFinite)),   // {taste: [richtig, falsch]}
   };
 }
 
@@ -62,60 +75,98 @@ export const newSave = () => normalize({version:SAVE_VERSION, credits:150, ticke
 
 export const isSaveData = s => !!s && typeof s==='object' && !!s.lessonProgress && typeof s.lessonProgress==='object' && !Array.isArray(s.lessonProgress);
 
+const versionOf = s => Number.isInteger(s.version) && s.version>=0 ? s.version : s.parts ? SAVE_VERSION : 0;
+
 export function migrate(s){
-  for(let v=num(s.version,0); v<SAVE_VERSION; v++) s = MIGRATIONS[v](s);
-  return normalize({...s, version:Math.max(num(s.version,0), SAVE_VERSION)});
+  const from = versionOf(s);
+  for(let v=from; v<SAVE_VERSION; v++) s = MIGRATIONS[v](s);
+  return normalize({...s, version:Math.max(from, SAVE_VERSION)});
 }
 
 // ── Lesen und Schreiben ───────────────────────
+// Ist der Browser-Speicher voll oder gesperrt, spielt man im Arbeitsspeicher weiter und wird gewarnt.
+const memory = new Map();
+let readOnly = false;
+export const setReadOnly = () => { readOnly = true; };
+export const storageBroken = () => memory.size>0;
+
 function read(key){
-  try { return JSON.parse(localStorage.getItem(key)); } catch(e){ return null; }
+  try { return JSON.parse(memory.has(key) ? memory.get(key) : localStorage.getItem(key)); } catch(e){ return null; }
 }
 function write(key, value){
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch(e){ return false; }
+  if(readOnly) return;
+  const text = JSON.stringify(value);
+  try { localStorage.setItem(key, text); memory.delete(key); } catch(e){ memory.set(key, text); }
 }
+function remove(key){
+  if(readOnly) return;
+  memory.delete(key);
+  try { localStorage.removeItem(key); } catch(e){ /* gesperrt */ }
+}
+function keys(prefix){
+  let all = [];
+  try { all = Object.keys(localStorage); } catch(e){ /* gesperrt */ }
+  return [...new Set([...all, ...memory.keys()])].filter(k => k.startsWith(prefix));
+}
+
+const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 export function loadPlayers(){
   const data = read(PLAYERS_KEY);
-  if(data && Array.isArray(data.list)) return data;
-  const players = {list:[], current:null};
+  if(Array.isArray(data?.list)) return {...data, list:data.list.filter(p => typeof p?.id==='string')};
+  // Liste fehlt oder ist kaputt: aus den Spielständen wiederherstellen
+  const list = keys(saveKey('')).map((k,i) => ({id:k.slice(saveKey('').length), name:`Spieler ${i+1}`, avatar:'🧑‍🚀', spelling:'ch'}));
   // Stand der alten Ein-Spieler-Version übernehmen (das Original bleibt liegen)
   const old = read(LEGACY_KEY);
-  if(isSaveData(old)) addPlayer(players, {name:'Spieler 1', avatar:'🧑‍🚀', spelling:'ch'}, old);
+  if(!list.length && isSaveData(old)){
+    list.push({id:newId(), name:'Spieler 1', avatar:'🧑‍🚀', spelling:'ch'});
+    write(saveKey(list[0].id), old);
+  }
+  const players = {list, current:list[0]?.id || null};
+  if(list.length) write(PLAYERS_KEY, players);
   return players;
 }
-export const savePlayers = players => write(PLAYERS_KEY, players);
+
+// Ändert die Liste immer auf dem neusten Stand, damit zwei offene Tabs sich nichts löschen
+function changePlayers(players, change){
+  const fresh = loadPlayers();
+  if(readOnly) fresh.list = players.list;
+  change(fresh);
+  Object.assign(players, fresh);
+  write(PLAYERS_KEY, fresh);
+}
+export const setCurrent = (players, id) => changePlayers(players, p => { p.current = id; });
+export const updatePlayer = (players, id, values) => changePlayers(players, p => { Object.assign(p.list.find(x => x.id===id)||{}, values); });
 
 export function addPlayer(players, {name, avatar, spelling}, save){
-  const player = {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, avatar, spelling};
+  const player = {id:newId(), name, avatar, spelling};
+  // Zuerst die Liste: Ein Spielstand ohne Eintrag gilt in loadPlayers als verlorener Spieler
+  changePlayers(players, p => { p.list.push(player); p.current = player.id; });
   write(saveKey(player.id), save || newSave());
-  players.list.push(player);
-  players.current = player.id;
-  savePlayers(players);
   return player;
 }
 export function removePlayer(players, id){
-  players.list = players.list.filter(p => p.id!==id);
-  if(players.current===id) players.current = null;
-  savePlayers(players);
-  try { localStorage.removeItem(saveKey(id)); localStorage.removeItem(backupKey(id)); } catch(e){ /* gesperrt */ }
+  changePlayers(players, p => { p.list = p.list.filter(x => x.id!==id); if(p.current===id) p.current = null; });
+  [saveKey(id), ...keys(backupKey(id))].forEach(remove);
 }
 
 export function loadSave(id){
   const raw = read(saveKey(id));
   if(isSaveData(raw)){
     if(raw.version===SAVE_VERSION) return normalize(raw);
-    write(backupKey(id), raw); // Stand vor der Umstellung aufheben
+    write(`${backupKey(id)}.v${versionOf(raw)}`, raw); // Stand vor der Umstellung aufheben, eigener Schlüssel pro Version
     const s = migrate(raw);
     writeSave(id, s);
     return s;
   }
-  // Fehlt oder ist kaputt: Sicherungskopie, sonst neu
-  const backup = read(backupKey(id));
-  return isSaveData(backup) ? migrate(backup) : newSave();
+  // Fehlt oder ist kaputt: neuste Sicherungskopie, sonst neu
+  const backup = [backupKey(id), ...keys(`${backupKey(id)}.v`).sort().reverse()].map(read).find(isSaveData);
+  return backup ? migrate(backup) : newSave();
 }
 export const writeSave = (id, s) => write(saveKey(id), {...s, savedAt:Date.now()});
-// Beim Start jeder Sitzung und vor dem Import
+export const isSaveKey = (key, id) => key===saveKey(id);
+export const isPlayersKey = key => key===PLAYERS_KEY;
+// Beim Start jeder Sitzung
 export function backupSave(id){
   const raw = read(saveKey(id));
   if(isSaveData(raw)) write(backupKey(id), raw);

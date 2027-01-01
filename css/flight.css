@@ -54,3 +54,11 @@
   .fc-tip{font-size:1.12rem;}
   #typer-lesson{display:none;} #typer-hud{justify-content:space-between;}
 }
+.warn{color:var(--yellow);}
+@media (max-height:480px){   /* Handy quer */
+  #fly-hud{justify-content:flex-start;padding:4px 8px;}
+  #fly-coach{top:4px;left:auto;right:8px;transform:none;width:min(400px,46vw);padding:5px 12px;}
+  .fc-step{display:none;} .fc-goal{font-size:.9rem;} .fc-tip{font-size:1.05rem;margin-top:0;}
+  #fly-controls{bottom:10px;left:auto;right:16px;transform:none;}
+  #fly-exit{bottom:10px;left:16px;transform:none;}
+}

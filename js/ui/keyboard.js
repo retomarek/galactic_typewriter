@@ -1,5 +1,7 @@
 import { FINGER_MAP, KEYBOARD_ROWS, NUMPAD_ROWS, NUMPAD_FINGER_MAP, NUMBER_ROW } from '../data/keyboard.js';
 
+export const keyLabel = k => k==='ß' ? k : k.toUpperCase();
+
 function rows(lesson, variant){
   if(lesson.useNumpad) return NUMPAD_ROWS.map(r => r.map(k => k==='.' && variant==='de' ? ',' : k));
   const sharp = variant==='de' && lesson.id>=19;

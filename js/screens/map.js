@@ -1,6 +1,8 @@
 import { game, save } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { localizeLesson } from '../core/spelling.js';
+import { keyLabel } from '../ui/keyboard.js';
+import { storageBroken } from '../core/storage.js';
 import { weakKeys } from '../core/typing.js';
 import * as E from '../core/economy.js';
 import { $, esc, addScreen, onAction, show, refresh } from '../ui/dom.js';
@@ -15,6 +17,8 @@ function goalBanner(s){
   const m = E.nextMission(s);
   if(!m) return box('Dein Ziel: alle Sterne!', `Alle Missionen geschafft! Du hast ⭐ ${E.totalStars(s)} von ${LESSONS.length*3}.`, learn);
   const title = `Dein Ziel: ${m.name} ${m.icon}`;
+  const missing = E.lessonsMissing(s,m);
+  if(missing && !E.isMissionUnlocked(s,m.id)) return box(title, `Öffnet sich nach Lektion ${m.lesson}. Noch ${missing} ${missing===1?'Lektion':'Lektionen'}!${s.tickets && s.missionsCompleted.length?' Hol dir bis dahin mit deinen 🎫 neue Rekorde.':''}`, learn);
   const needs = E.missionNeeds(s,m), buy = needs.filter(n => n.state==='buy'), cost = E.missingCost(s,m);
   if(buy.length){
     const names = buy.map(n => n.part.name).join(', ');
@@ -48,8 +52,9 @@ addScreen('map', {render(){
     <button class="btn btn-secondary btn-sm" data-action="seen-refund">Super!</button></div>` : '';
   $('#screen-map').innerHTML = `
     <h1 class="screen-title">Hallo ${esc(game.player.name)}!</h1>
+    ${storageBroken()?'<div class="note warn-note"><p>⚠️ <b>Dein Browser kann gerade nicht speichern.</b> Sichere deinen Spielstand als Datei, bevor du das Fenster schliesst.</p><button class="btn btn-orange btn-sm" data-action="remind-save">Jetzt sichern</button></div>':''}
     ${note}${goalBanner(s)}
-    ${weak.length?`<div class="note"><p>💪 <b>Deine kniffligen Tasten:</b> ${weak.map(k => `<kbd>${esc(k.toUpperCase())}</kbd>`).join(' ')}</p>
+    ${weak.length?`<div class="note"><p>💪 <b>Deine kniffligen Tasten:</b> ${weak.map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' ')}</p>
       <button class="btn btn-secondary btn-sm" data-action="training">Kurz trainieren</button></div>`:''}
     ${remind?`<div class="note"><p>💾 Sichere deinen Spielstand als Datei, damit er nicht verloren geht.</p>
       <div class="btn-line"><button class="btn btn-secondary btn-sm" data-action="remind-save">Jetzt sichern</button><button class="btn btn-secondary btn-sm" data-action="remind-later">Später</button></div></div>`:''}

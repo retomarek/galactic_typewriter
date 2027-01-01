@@ -154,6 +154,9 @@ const oldSave = () => step('Spielstand der alten Version laden', async () => {
     const p = await withSave(old);
     assert.equal((await state(p)).credits, 2750);
     await shot(p,'18-alter-stand');
+    await p.setViewportSize({width:390,height:844});
+    await p.evaluate(() => { document.querySelector('#nav-player span').textContent = 'Maximiliane-Sophie'; });
+    assert.ok(await p.locator('#navbar').evaluate(n => n.offsetHeight<=125), 'Kopfzeile bleibt zweizeilig');
 });
 const flight = (i,id) => step(`Flug ${id} läuft, Abbrechen geht`, async () => {
     const q = await open(undefined,'?test=1');
@@ -184,7 +187,41 @@ const phone = () => step('Handy und ß-Variante', async () => {
     await q.waitForTimeout(900); await shot(q,'43-handy-flug');
 });
 
-const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), typer(), phone(),
+const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async () => {
+    const p = await withSave({version:2, credits:500, tickets:3, lessonProgress:{1:{stars:3,completed:true}}});
+    const q = await p.context().newPage();
+    await q.goto(url); await q.click('.player-main'); await q.click('.nav-btns >> text=Shop');
+    await q.click('[data-action=buy][data-id=tank_small]');
+    await p.waitForFunction(() => document.querySelector('#nav-credits').textContent==='450');
+    const r = await p.context().newPage();
+    const before = await p.evaluate(() => JSON.stringify(localStorage));
+    await r.goto(url+'?test=1');
+    await r.click('.nav-btns >> text=Werkstatt'); await r.click('[data-action=mount]');
+    assert.equal(await r.isVisible('#nav-player'), false);
+    assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), before);
+});
+const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, schwache Übung', async () => {
+    const q = await open({width:1366,height:720},'?test=1');
+    const go = arg => q.evaluate(async a => (await import('./js/ui/dom.js')).show('lesson',a), arg);
+    await go({id:1,mode:'practice'});
+    await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+    await q.keyboard.press('x');
+    assert.deepEqual([await q.textContent('.mark-bad'), await q.textContent('.mark-new')], ['x','f']);
+    await q.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown',{key:'F',modifierCapsLock:true})));
+    assert.ok(await q.isVisible('#caps'));
+    await q.keyboard.press('Escape'); await type(q,40);
+    await q.waitForSelector('text=Das war noch schwierig');
+    await q.keyboard.press('Enter');
+    assert.match(await q.textContent('.phase-label'), /Übung/);
+    await go({id:37,mode:'practice'});
+    await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+    assert.ok(await q.locator('.lesson-tools').evaluate(e => e.getBoundingClientRect().bottom<=innerHeight), 'Lektion 37 passt auf 720 px');
+    await shot(q,'50-lektion-37');
+    await go({id:29,mode:'practice'}); await shot(q,'51-nummernblock');
+    await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
+});
+
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), hints(), typer(), phone(),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');

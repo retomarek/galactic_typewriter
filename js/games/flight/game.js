@@ -1,6 +1,6 @@
 // Flugspiel im Browser: Leinwand, Tasten, Anzeigen und Ergebnis. Physik in sim.js, Tipps in advice.js.
 import { game, save } from '../../core/game.js';
-import { finishFlight, freeTries, startFlight, nextLesson } from '../../core/economy.js';
+import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../../core/economy.js';
 import { $, onAction, show, confetti } from '../../ui/dom.js';
 import { clock } from '../../screens/mission.js';
 import { createSim, LAND_MAX_SPEED } from './sim.js';
@@ -49,7 +49,7 @@ export class FlightGame {
 
   onKey(e, down){
     if(down && e.key==='Escape') return show('mission');
-    if(down && e.key==='Enter' && this.briefing){ e.preventDefault(); return this.endBriefing(); }
+    if(down && e.key==='Enter' && this.briefing){ e.preventDefault(); if(!e.repeat) this.endBriefing(); return; }
     const k = KEYS[e.key.length===1 ? e.key.toLowerCase() : e.key];
     if(!k || this.sim.over) return;
     e.preventDefault();
@@ -109,7 +109,7 @@ export class FlightGame {
       b.disabled = s.type==='land' && s.released && b.dataset.k==='down' && !s.cfg.down;
     });
     $('#hud-speed').textContent = s.speed.toFixed(2);
-    $('#hud-speed').className = s.speed>speedLimit(s) ? 'bad' : 'good';
+    $('#hud-speed').className = s.speed>speedLimit(s) || a.level==='danger' && a.key==='up' ? 'bad' : s.type==='land' && a.key==='up' ? 'warn' : 'good';
     $('#hud-dist-label').textContent = s.type==='dock' ? 'Abstand' : 'Höhe';
     $('#hud-dist').textContent = `${Math.round(s.type==='dock' ? Math.max(0,s.dist-15) : s.alt)} m`;
     $('#hud-fuel').textContent = `${s.fuelPct} %`;
@@ -199,11 +199,15 @@ export class FlightGame {
     }
     const free = freeTries(st,m.id), lesson = nextLesson(st);
     const again = free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
-      : st.tickets>0 ? '<button class="btn btn-orange" data-action="fly-again">Nochmal (1 🎫)</button>' : '';
+      : st.tickets>0 ? `<button class="btn ${s.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${s.success?'Rekord verbessern':'Nochmal'} (1 🎫)</button>` : '';
     const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein 🎫</button>`;
+    const goal = nextMission(st), open = goal && isMissionUnlocked(st,goal.id);
+    const next = open ? `<button class="btn btn-green" data-action="go" data-to="mission">Weiter: ${goal.name} ${goal.icon}</button>` : learn;
+    const buttons = s.success ? next+again : again||learn;
+    const all = `<button class="btn btn-secondary" data-action="go" data-to="mission">Zu den Missionen</button>`;
     const el = document.createElement('div');
     el.className = 'fly-result';
-    el.innerHTML = `${html}<div class="btn-line">${again||learn}<button class="btn btn-secondary" data-action="go" data-to="mission">Zu den Missionen</button></div>`;
+    el.innerHTML = `${html}<div class="btn-line">${buttons}${s.success && open?'':all}</div>`;
     $('#play-ui').append(el);
   }
 }

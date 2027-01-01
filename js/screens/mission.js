@@ -5,10 +5,15 @@ import { $, addScreen, onAction, show, toast } from '../ui/dom.js';
 
 export const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 
+function lockReason(s, m){
+  const prev = MISSIONS[MISSIONS.indexOf(m)-1];
+  return [E.lessonsMissing(s,m) && `Öffnet sich nach Lektion ${m.lesson}.`, prev && !s.missionsCompleted.includes(prev.id) && `Schaffe zuerst: ${prev.name}.`].filter(Boolean).join('<br>');
+}
+
 function card(m, s){
   const open = E.isMissionUnlocked(s,m.id), done = s.missionsCompleted.includes(m.id);
   if(!open) return `<article class="mission-card mission-locked"><div class="mission-icon">🔒</div><h2 class="mission-name">${m.name}</h2>
-    <p class="mission-desc">Schaffe zuerst: ${MISSIONS[MISSIONS.indexOf(m)-1].name}</p></article>`;
+    <p class="mission-desc">${lockReason(s,m)}</p></article>`;
   const needs = E.missionNeeds(s,m), ready = needs.every(n => n.ok), canMount = needs.every(n => n.state!=='buy');
   const free = E.freeTries(s,m.id), lesson = E.nextLesson(s);
   const btn = !canMount ? `<button class="btn btn-secondary" data-action="go" data-to="shop">Zum Shop</button>`

@@ -14,6 +14,7 @@ export const game = {
 export function initGame(){
   game.test = new URLSearchParams(location.search).has('test');
   if(game.test){
+    storage.setReadOnly();
     game.player = {id:'test', name:'Test', avatar:'🔧', spelling:'ch'};
     Object.assign(game.state, {credits:50000, tickets:5});
     LESSONS.forEach(l => game.state.lessonProgress[l.id] = {stars:2, accuracy:90, wpm:20, completed:true});
@@ -27,13 +28,27 @@ export function initGame(){
 }
 
 export function selectPlayer(id){
-  game.player = game.players.list.find(p => p.id===id);
-  game.players.current = id;
+  storage.setCurrent(game.players, id);
+  game.player = game.players.list.find(p => p.id===id) || null;   // null: in einem anderen Tab gelöscht
+  if(!game.player) return;
   game.state = storage.loadSave(id);
-  storage.savePlayers(game.players);
   storage.backupSave(id);
 }
 
 export function save(){
   if(!game.test && game.player) storage.writeSave(game.player.id, game.state);
+}
+
+// Ein anderer Tab hat gespeichert: übernehmen, sonst überschreibt dieser Tab den neueren Stand
+export function syncFromOtherTab(key){
+  if(game.test) return false;
+  if(storage.isPlayersKey(key)){
+    const {list} = storage.loadPlayers();
+    game.players.list = list;
+    if(game.player) game.player = list.find(p => p.id===game.player.id) || null;
+    return true;
+  }
+  if(!game.player || !storage.isSaveKey(key, game.player.id)) return false;
+  game.state = storage.loadSave(game.player.id);
+  return true;
 }
