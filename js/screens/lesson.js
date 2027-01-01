@@ -1,16 +1,16 @@
-// Lektion: Erklärung → Übung → Test. Dazu Blindflug (Test ohne Bildschirm-Tastatur) und Problemtasten-Training.
+// Lektion: Erklärung → Übung → Test. Dazu das Tasten-Training für knifflige Tasten.
 import { game, save } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { FINGER_MAP, FINGER_LABELS, FINGER_COLORS_CSS, NUMPAD_FINGER_MAP, SIGN_FINGERS, strokeOf } from '../data/keyboard.js';
 import { localizeLesson } from '../core/spelling.js';
 import { TypingRound, updateKeyStats, weakKeys, trainingText } from '../core/typing.js';
-import { finishLesson, finishTraining, isLessonUnlocked, BLIND_CREDITS, BLIND_MIN_ACC } from '../core/economy.js';
+import { finishLesson, finishTraining, isLessonUnlocked } from '../core/economy.js';
 import { $, esc, addScreen, onAction, show } from '../ui/dom.js';
 import { keyboardHtml, keyLabel } from '../ui/keyboard.js';
 import { renderHandSVG, setHands, lessonFingers } from '../ui/hands.js';
 
 let lesson = null;     // in der Schreibweise des Spielers
-let mode = null;       // 'intro' | 'practice' | 'test' | 'blind' | 'training'
+let mode = null;       // 'intro' | 'practice' | 'test' | 'training'
 let phase = null;      // 'check' | 'type' | 'done'
 let round = null;
 let checked = null;    // Fingercheck: schon gedrückte Heimtasten
@@ -19,7 +19,6 @@ let clock = null, markTimer = null, endTimer = null;
 const MODES = {
   practice:{label:'Übung', again:'Übung neu starten'},
   test:    {label:'Test', again:'Test neu starten'},
-  blind:   {label:'<i class="i i-blind"></i> Blindflug', again:'Blindflug neu starten'},
   training:{label:'Tasten-Training', again:'Training neu starten'},
 };
 const root = () => $('#screen-lesson');
@@ -57,7 +56,7 @@ function head(){
 
 // Unten stehen in jedem Schritt am selben Ort: linke Hand, Tastatur (#below), rechte Hand
 const hand = (side, label, on, keys) => `<figure class="hand-slot"><figcaption>${label}</figcaption>${renderHandSVG(side,on,keys)}</figure>`;
-const deck = (inner, on, keys) => `<div class="lesson-deck ${lesson.useNumpad?'deck-numpad':''}">${lesson.useNumpad?'':hand('left','Links',on,keys)}<div id="below">${inner}</div>${hand('right','Rechts',on,keys)}</div>`;
+const deck = (inner, on, keys, cls='') => `<div class="lesson-deck ${cls} ${lesson.useNumpad?'deck-numpad':''}">${lesson.useNumpad?'':hand('left','Links',on,keys)}<div id="below">${inner}</div>${hand('right','Rechts',on,keys)}</div>`;
 
 // Die Hände zeigen dasselbe wie die Tastatur: marks = {taste: 'new' | 'ok' | 'bad'}
 function handStates(marks){
@@ -90,7 +89,6 @@ function intro(){
       <div class="btn-line">
         <button class="btn btn-primary" data-action="start" data-mode="practice">Üben (Enter)</button>
         ${p?.completed?'<button class="btn btn-secondary" data-action="start" data-mode="test">Direkt zum Test</button>':''}
-        ${p?.stars>=2?'<button class="btn btn-secondary" data-action="start" data-mode="blind"><i class="i i-blind"></i> Blindflug</button>':''}
       </div></div>
       ${keys.length?`<div class="intro-keys">${keys.map(k => {
         const f = FINGER_MAP[k];
@@ -116,7 +114,7 @@ function start(m){
       <div class="typing-display" id="display" aria-label="Zu tippender Text"></div>
       <p class="caps-warning" id="caps" hidden>Die Feststelltaste ist an. Drücke sie einmal, dann schreibst du wieder klein.</p>
     </div>
-    ${m==='test'?'':deck('')}
+    ${m==='test' ? deck(keyboardHtml(lesson,game.player.spelling,{}),undefined,undefined,'deck-off') : deck('')}
     <div class="btn-line lesson-tools">
       <button class="btn btn-quiet" data-action="restart">${MODES[m].again} (Esc)</button>
       <button class="btn btn-quiet" data-action="go" data-to="map">Zur Karte</button>
@@ -134,24 +132,23 @@ function drawCheck(wrong){
     <h2>${title}</h2>
     <div>${keys.map(k => `<kbd class="${checked.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
     <p>${lesson.useNumpad?'Nimm den Mittelfinger. Auf der 5 spürst du eine kleine Noppe, so findest du sie ohne hinzuschauen.':'Nimm die beiden Zeigefinger. Auf F und J spürst du kleine Noppen, so findest du sie ohne hinzuschauen.'}</p>
+    ${mode==='test' && !lesson.useNumpad?'<p class="small">Für Profis: Leg ein Tuch über deine Hände.</p>':''}
     ${lesson.useNumpad?'<p class="small">Passiert nichts? Drücke einmal die Taste <b>Num</b>. Kein Nummernblock? Nimm die Zahlen oben auf der Tastatur.</p>':''}</div>`;
-  if(mode==='test') return;   // im Test sind Tastatur und Hände weg
-  $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip"><i class="i i-blind"></i> Leg ein Tuch über deine Hände! Der Bildschirm zeigt dir nur, welcher Finger dran ist.<br>
-    Ab ${BLIND_MIN_ACC} % bekommst du beim ersten Mal ein Abzeichen und ${BLIND_CREDITS} Credits.</div>` : keyboardHtml(lesson,game.player.spelling,marks);
+  if(mode==='test') return;   // im Test sind Tastatur und Hände unsichtbar, ihr Platz bleibt frei: so steht der Text gleich hoch wie in der Übung
+  $('#below').innerHTML = keyboardHtml(lesson,game.player.spelling,marks);
   setHands(root(), handStates(marks));
 }
 
 function drawText(){
   const typed = round.typed;
-  $('#display').innerHTML = [...round.target].map((ch,i) =>
-    `<span class="char ${i<typed.length ? (typed[i]===ch?'char-correct':'char-wrong') : i===typed.length?'char-cursor':'char-pending'}">${esc(ch)}</span>`).join('');
+  $('#display').innerHTML = `<div class="typing-lines">${[...round.target].map((ch,i) =>
+    `<span class="char ${i<typed.length ? (typed[i]===ch?'char-correct':'char-wrong') : i===typed.length?'char-cursor':'char-pending'}">${esc(ch)}</span>`).join('')}</div>`;
   $('#progress').style.width = `${typed.length/round.target.length*100}%`;
   $('#acc').textContent = `${round.accuracy} %`;
-  if(mode==='blind') drawFinger();
 }
 // Tastatur und Hände antworten zusammen
 function drawKeyboard(marks){
-  if(mode==='blind' || mode==='test') return;
+  if(mode==='test') return;
   $('#below').innerHTML = keyboardHtml(lesson,game.player.spelling,marks);
   setHands(root(), handStates(marks));
 }
@@ -159,17 +156,6 @@ function drawKeyboard(marks){
 // Beim Üben zeigen Tastatur und Hände, was als Nächstes kommt. Im Test fehlen sie ganz.
 const GUIDED = ['practice','training'];
 const guide = () => GUIDED.includes(mode) && !round.done ? strokeMarks(round.next,'new') : {};
-
-// Blindflug: nur der Finger, nicht die Taste. Die Hände bleiben am Ort, wo die Tastatur war, steht der Name des Fingers.
-function drawFinger(){
-  if(round.done) return;
-  const {key, shift:capital} = strokeOf(round.next,game.player.spelling), f = fingerOf(key);
-  const name = f==='thumb' ? 'Daumen' : FINGER_LABELS[f] || 'mit Shift';
-  // Shift drückt der kleine Finger der anderen Hand
-  const active = capital ? [f, f?.[0]==='l' ? 'rp' : 'lp'] : [f];
-  $('#below').innerHTML = `<div class="blind-finger"><p>${name}${capital?'<br>+ Shift mit der anderen Hand':''}</p></div>`;
-  setHands(root(), Object.fromEntries(active.filter(Boolean).map(f => [f,'on'])));
-}
 
 document.addEventListener('keydown', e => {
   if(!mode || e.ctrlKey || e.metaKey || e.altKey && !e.getModifierState('AltGraph')) return;
@@ -232,7 +218,7 @@ function finish(){
   }
   const info = {lesson, mode, round};
   if(mode==='training') Object.assign(info, finishTraining(s,lesson.training,round));
-  else Object.assign(info, finishLesson(s,lesson,{accuracy:round.accuracy, wpm:round.wpm(), apm:round.apm(), blind:mode==='blind'}));
+  else Object.assign(info, finishLesson(s,lesson,{accuracy:round.accuracy, wpm:round.wpm(), apm:round.apm()}));
   save();
   endTimer = setTimeout(() => show('result',info), 500);
 }

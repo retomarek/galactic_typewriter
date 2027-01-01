@@ -4,8 +4,8 @@
 export const LESSONS = [
   {
     id:1, stage:'Heimreihe',
-    title:'Die Startknöpfe',
-    subtitle:'Lerne F und J – deine Heimtasten!',
+    title:'F und J',
+    subtitle:'Deine beiden Zeigefinger',
     newKeys:['f','j'],
     intro:'<b>F</b> und <b>J</b> sind deine wichtigsten Tasten! Spürst du die kleinen Noppen? Das sind <b>f</b> (linker Zeigefinger) und <b>j</b> (rechter Zeigefinger). Lege beide Finger darauf – das ist deine <em>Heimposition</em>! Zwischen den Gruppen ist eine Lücke. Drücke dort mit dem Daumen die <b>Leertaste</b>.',
     practiceText:'fff jjj fff jjj fff jjj fj jf fj jf fjf jfj fjf jfj',
@@ -14,8 +14,8 @@ export const LESSONS = [
   },
   {
     id:2, stage:'Heimreihe',
-    title:'Steuerung links & rechts',
-    subtitle:'Neu: D und K',
+    title:'D und K',
+    subtitle:'Deine beiden Mittelfinger',
     newKeys:['d','k'],
     intro:'<b>D</b> tippt dein linker Mittelfinger (neben F). <b>K</b> tippt dein rechter Mittelfinger (neben J). Denke daran: Finger kehren nach jedem Tastendruck zur Heimposition zurück!',
     practiceText:'ddd kkk ddd kkk dk kd dkd kdk dkd kdk fjf dkd kdk fjf',
@@ -24,8 +24,8 @@ export const LESSONS = [
   },
   {
     id:3, stage:'Heimreihe',
-    title:'Triebwerke zünden',
-    subtitle:'Neu: S und L',
+    title:'S und L',
+    subtitle:'Deine beiden Ringfinger',
     newKeys:['s','l'],
     intro:'<b>S</b> ist dein linker Ringfinger. <b>L</b> ist dein rechter Ringfinger. Jetzt kennst du 6 Tasten!',
     practiceText:'sss lll sss lll sl ls sls lsl sls lsl fjf dkd sls lsl',
@@ -34,8 +34,8 @@ export const LESSONS = [
   },
   {
     id:4, stage:'Heimreihe',
-    title:'Kommandozentrale',
-    subtitle:'Neu: G und H',
+    title:'G und H',
+    subtitle:'Die Zeigefinger greifen zur Mitte',
     newKeys:['g','h'],
     intro:'<b>G</b> tippt dein linker Zeigefinger (neben F). <b>H</b> tippt dein rechter Zeigefinger (neben J). G und H liegen genau in der Mitte der Tastatur!',
     practiceText:'fgf jhj fgf jhj gh hg fg jh ghf jhg fgh hjk gfh jhg',
@@ -44,8 +44,8 @@ export const LESSONS = [
   },
   {
     id:5, stage:'Heimreihe',
-    title:'Abflug!',
-    subtitle:'Neu: A, Ö und die Leertaste',
+    title:'A, Ö und Leertaste',
+    subtitle:'Die kleinen Finger und der Daumen',
     newKeys:['a','ö',' '],
     intro:'<b>A</b> tippt dein linker Kleinfinger. <b>Ö</b> tippt dein rechter Kleinfinger – auf der deutschen Tastatur liegt Ö in der Heimreihe! Die <b>Leertaste</b> tippst du mit dem Daumen. Jetzt kannst du echte Wörter schreiben!',
     practiceText:'a ö la lö da das als öl öd ja fad lös las saal glas',
@@ -54,18 +54,18 @@ export const LESSONS = [
   },
   {
     id:6, stage:'Heimreihe',
-    title:'Erster Orbit',
-    subtitle:'Neu: Ä, dazu Wörter mit der ganzen Heimreihe',
+    title:'Ä',
+    subtitle:'Dazu Wörter mit der ganzen Heimreihe',
     newKeys:['ä'],
     intro:'<b>Ä</b> tippt dein rechter Kleinfinger: Es liegt gleich rechts neben dem Ö. Strecke den Finger hin und kehre dann zum Ö zurück. Jetzt kennst du <b>alle Tasten der Heimreihe</b>! Schaue auf den Bildschirm, nicht auf die Tastatur.',
     practiceText:'öäö äöä jäh säg käs fäll das glas lag da half lös öd ja all fad',
-    testText:'jäh das lös säg da das käs las ja öd lös fäll das falls als fad äöä',
+    testText:'jäh das lös säg da käs las ja öd lös fäll das falls als fad äöä',
     wpmVisible:false, minAcc:80
   },
   {
     id:7, stage:'Heimreihe',
-    title:'Heimreihe Test',
-    subtitle:'Zeige was du kannst!',
+    title:'Test: Heimreihe',
+    subtitle:'Zeige, was du kannst!',
     newKeys:[],
     intro:'Das ist dein erster grosser Test! Tippe so genau wie möglich. Geschwindigkeit kommt später – jetzt zählt Genauigkeit!',
     practiceText:'fj dk sl gh aö öä als das fall jäh saal glas half öl lös säg',
@@ -75,8 +75,8 @@ export const LESSONS = [
   },
   {
     id:8, stage:'Obere Reihe',
-    title:'Neues Universum',
-    subtitle:'Neu: E und I',
+    title:'E und I',
+    subtitle:'Die Mittelfinger greifen eine Reihe höher',
     newKeys:['e','i'],
     intro:'<b>E</b> tippt dein linker Mittelfinger (über D). <b>I</b> tippt dein rechter Mittelfinger (über K). Diese Buchstaben sind die häufigsten im Deutschen!',
     practiceText:'ded kik ede iki die sie sei seid dies fiel lief leise ideal fidel',
@@ -85,8 +85,8 @@ export const LESSONS = [
   },
   {
     id:9, stage:'Obere Reihe',
-    title:'Tiefer Weltraum',
-    subtitle:'Neu: R und U',
+    title:'R und U',
+    subtitle:'Die Zeigefinger greifen eine Reihe höher',
     newKeys:['r','u'],
     intro:'<b>R</b> tippt dein linker Zeigefinger (über F). <b>U</b> tippt dein rechter Zeigefinger (über J). Jetzt kannst du viele Wörter tippen!',
     practiceText:'frf juj dir aus auf ruf ufer raus reif leer rufe freie klare',
@@ -95,8 +95,8 @@ export const LESSONS = [
   },
   {
     id:10, stage:'Obere Reihe',
-    title:'Raketentreibstoff',
-    subtitle:'Neu: T und Z',
+    title:'T und Z',
+    subtitle:'Die Zeigefinger greifen nach oben zur Mitte',
     newKeys:['t','z'],
     intro:'<b>T</b> tippt dein linker Zeigefinger (neben R). <b>Z</b> tippt dein rechter Zeigefinger (neben U). Viele wichtige Wörter brauchen T und Z!',
     practiceText:'ftf jzj hat tut gut tat kalt tief zeit ziel kurz zart jetzt erst',
@@ -105,8 +105,8 @@ export const LESSONS = [
   },
   {
     id:11, stage:'Obere Reihe',
-    title:'Mondkurs',
-    subtitle:'Neu: W und O',
+    title:'W und O',
+    subtitle:'Die Ringfinger greifen eine Reihe höher',
     newKeys:['w','o'],
     intro:'<b>W</b> tippt dein linker Ringfinger (über S). <b>O</b> tippt dein rechter Ringfinger (über L). Jetzt: <b>wo</b>, <b>wort</b>, <b>dort</b>!',
     practiceText:'sws lol wir tor rot wo los hof rot wort welt ort sofort',
@@ -115,8 +115,8 @@ export const LESSONS = [
   },
   {
     id:12, stage:'Obere Reihe',
-    title:'Asteroid-Gürtel',
-    subtitle:'Neu: Q und P',
+    title:'Q und P',
+    subtitle:'Die kleinen Finger greifen eine Reihe höher',
     newKeys:['q','p'],
     intro:'<b>Q</b> tippt dein linker Kleinfinger (über A). <b>P</b> tippt dein rechter Kleinfinger (über Ö). Q kommt fast nur als QU vor!',
     practiceText:'aqa öpö quer plus platz quark quelle kopf post topf paar preis',
@@ -125,8 +125,8 @@ export const LESSONS = [
   },
   {
     id:13, stage:'Obere Reihe',
-    title:'Grosser Test: Stufe 2',
-    subtitle:'Alle Tasten bisher!',
+    title:'Test: Obere Reihe',
+    subtitle:'Alle Tasten bisher',
     newKeys:[],
     intro:'Zeige alles was du gelernt hast! Heimreihe + obere Reihe kombiniert. Konzentriere dich auf Genauigkeit!',
     practiceText:'die zeit steht still der kopf ist klar das wort ist gut',
@@ -135,9 +135,9 @@ export const LESSONS = [
     isTest:true
   },
   {
-    id:14, stage:'Freiflug',
-    title:'Der erste Flug',
-    subtitle:'Major Tom, Teil 1',
+    id:14, stage:'Geschichten',
+    title:'Geschichte, Teil 1',
+    subtitle:'Ein Pilot fliegt ins All',
     newKeys:[],
     intro:'Hier beginnt eine Geschichte in sieben Teilen. Ein Pilot fliegt allein ins All. Wie er heisst, erfährst du bald! Lies das Wort zuerst, tippe es, lies das nächste.',
     practiceText:'der pilot sitzt startklar da die luft ist klar jetzt geht es los',
@@ -146,8 +146,8 @@ export const LESSONS = [
   },
   {
     id:15, stage:'Untere Reihe',
-    title:'Galaxie-Kern',
-    subtitle:'Neu: V und N',
+    title:'V und N',
+    subtitle:'Die Zeigefinger greifen eine Reihe tiefer',
     newKeys:['v','n'],
     intro:'<b>V</b> tippt dein linker Zeigefinger (unter F). <b>N</b> tippt dein rechter Zeigefinger (unter J). Wichtige Buchstaben: <b>von</b>, <b>nein</b>, <b>viel</b>!',
     practiceText:'fvf jnj von nein viel kein wein sein den ein nun neu vorne',
@@ -156,8 +156,8 @@ export const LESSONS = [
   },
   {
     id:16, stage:'Untere Reihe',
-    title:'Schwarzes Loch',
-    subtitle:'Neu: C und M',
+    title:'C und M',
+    subtitle:'Linker Mittelfinger und rechter Zeigefinger',
     newKeys:['c','m'],
     intro:'<b>C</b> tippt dein linker Mittelfinger (unter D). <b>M</b> tippt dein rechter Zeigefinger (neben N). Nun: <b>mit</b>, <b>mich</b>, <b>nicht</b>!',
     practiceText:'dcd jmj mit mich nicht auch doch nach noch mehr mild merke',
@@ -165,9 +165,9 @@ export const LESSONS = [
     wpmVisible:true, minAcc:78
   },
   {
-    id:17, stage:'Freiflug',
-    title:'Sternenhimmel',
-    subtitle:'Major Tom, Teil 2',
+    id:17, stage:'Geschichten',
+    title:'Geschichte, Teil 2',
+    subtitle:'Major Tom fliegt am Mond vorbei',
     newKeys:[],
     intro:'Jetzt kennst du genug Tasten für seinen Namen: Der Pilot ist <b>Major Tom</b>! Er fliegt am Mond vorbei. Dort gibt es wirklich keinen Wind und keine Luft.',
     practiceText:'major tom ist der pilot er funkt nach hause alles ist gut',
@@ -176,8 +176,8 @@ export const LESSONS = [
   },
   {
     id:18, stage:'Untere Reihe',
-    title:'Nebel-Zone',
-    subtitle:'Neu: B',
+    title:'B',
+    subtitle:'Dazu viele Wörter mit Ä',
     newKeys:['b'],
     intro:'<b>B</b> tippt dein linker Zeigefinger (rechts neben V). Streck ihn weit nach rechts! Dazu kommen viele Wörter mit <b>Ä</b>: <b>bald</b>, <b>bär</b>, <b>spät</b>!',
     practiceText:'fvf fbf fbf bald bitte aber bei halb bär ärger spät wäre käme',
@@ -186,11 +186,11 @@ export const LESSONS = [
   },
   {
     id:19, stage:'Untere Reihe',
-    title:'Supernova',
-    subtitle:'Neu: Ü, Y und X',
+    title:'Ü, Y und X',
+    subtitle:'Die letzten Buchstaben',
     newKeys:['ü','y','x'],
     de:{
-      subtitle:'Neu: Ü, Y, X und ß',
+      title:'Ü, Y, X und ß',
       newKeys:['ü','y','x','ß'],
       intro:'<b>Ü</b> tippt dein rechter Kleinfinger (über Ö und Ä). <b>Y</b> tippt dein linker Kleinfinger. <b>X</b> tippt dein linker Ringfinger. Fast alle Tasten! Dazu kommt das <b>ß</b>: Es liegt ganz oben rechts neben der 0, für den rechten kleinen Finger.'
     },
@@ -201,8 +201,8 @@ export const LESSONS = [
   },
   {
     id:20, stage:'Untere Reihe',
-    title:'Alphabet-Test',
-    subtitle:'Alle Buchstaben! Major Tom, Teil 3',
+    title:'Test: Alle Buchstaben',
+    subtitle:'Geschichte, Teil 3',
     newKeys:[],
     intro:'Jetzt kennst du alle Buchstaben! Dieser Test prüft alles. Und Major Tom steigt aus seiner Rakete aus. Ob das gut geht?',
     practiceText:'major tom schwebt aus der rakete und sieht die ganze erde',
@@ -211,7 +211,7 @@ export const LESSONS = [
     isTest:true
   },
   {
-    id:21, stage:'Freiflug',
+    id:21, stage:'Geschichten',
     title:'Die Sonne',
     subtitle:'Weltraum-Fakt',
     newKeys:[],
@@ -221,7 +221,7 @@ export const LESSONS = [
     wpmVisible:true, minAcc:75
   },
   {
-    id:22, stage:'Freiflug',
+    id:22, stage:'Geschichten',
     title:'Das Universum',
     subtitle:'Weltraum-Fakt',
     newKeys:[],
@@ -262,7 +262,7 @@ export const LESSONS = [
   },
   {
     id:26, stage:'Grossbuchstaben',
-    title:'Deutsche Nomen',
+    title:'Nomen',
     subtitle:'Hauptwörter werden grossgeschrieben',
     newKeys:[],
     intro:'Auf Deutsch schreibt man alle <b>Nomen</b> (Hauptwörter) gross! Der Mond, die Welt, das All – achte auf den Grossbuchstaben am Anfang.',
@@ -272,8 +272,8 @@ export const LESSONS = [
   },
   {
     id:27, stage:'Grossbuchstaben',
-    title:'Grossbuchstaben-Test',
-    subtitle:'Major Tom, Teil 4',
+    title:'Test: Grossbuchstaben',
+    subtitle:'Geschichte, Teil 4',
     newKeys:[],
     intro:'Jetzt wird alles kombiniert: Satzanfänge, Namen und Nomen. Major Tom treibt allein durchs All, und auf der Erde machen sich alle Sorgen.',
     practiceText:'Major Tom treibt durch das All Die Erde ruft ihn',
@@ -282,9 +282,9 @@ export const LESSONS = [
     isTest:true
   },
   {
-    id:28, stage:'Freiflug',
-    title:'Die Mission',
-    subtitle:'Major Tom, Teil 5',
+    id:28, stage:'Geschichten',
+    title:'Geschichte, Teil 5',
+    subtitle:'Major Tom entdeckt etwas',
     newKeys:[],
     intro:'Major Tom entdeckt etwas! Tippe die Geschichte mit korrekter Gross- und Kleinschreibung.',
     practiceText:'Ein Licht blinkt beim Mond Es ist eine alte Station Major Tom hält sich fest',
@@ -292,9 +292,9 @@ export const LESSONS = [
     wpmVisible:true, minAcc:75
   },
   {
-    id:29, stage:'Profi',
-    title:'Zahlen-Cockpit',
-    subtitle:'Neu: Nummernblock 0–9',
+    id:29, stage:'Zahlen und Diktate',
+    title:'Nummernblock',
+    subtitle:'Neu: die Zahlen 0 bis 9',
     newKeys:['1','2','3','4','5','6','7','8','9','0'],
     useNumpad:true,
     intro:'Zahlen tippst du am besten mit dem <b>Nummernblock</b> (rechts auf der Tastatur)! Lege deinen <b>Mittelfinger auf die 5</b> – das ist deine <em>Heimposition</em>. Spürst du die kleine Noppe? Wie bei F und J! <br><br><b>Finger-Zuordnung:</b><br>Zeigefinger: <b>4, 1, 7</b> &nbsp; Mittelfinger: <b>5, 2, 8, 0</b> &nbsp; Ringfinger: <b>6, 3, 9</b>',
@@ -303,8 +303,8 @@ export const LESSONS = [
     wpmVisible:true, minAcc:75
   },
   {
-    id:30, stage:'Profi',
-    title:'Dezimal-Zahlen',
+    id:30, stage:'Zahlen und Diktate',
+    title:'Dezimalzahlen',
     subtitle:'Neu: Punkt auf dem Nummernblock',
     newKeys:[],
     useNumpad:true,
@@ -320,22 +320,22 @@ export const LESSONS = [
     wpmVisible:true, minAcc:75
   },
   {
-    id:31, stage:'Profi',
+    id:31, stage:'Zahlen und Diktate',
     title:'Satzzeichen',
     subtitle:'Neu: . , ! ?',
     newKeys:['.', ',', '!', '?'],
-    intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>?</b> ist Shift und die Taste rechts neben der 0. <b>!</b> ist Shift und die Taste rechts neben dem Ü. Damit antwortet die Erde endlich: <b>Major Tom, Teil 6</b>.',
+    intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>?</b> ist Shift und die Taste rechts neben der 0. <b>!</b> ist Shift und die Taste rechts neben dem Ü. Damit antwortet die Erde endlich: <b>Geschichte, Teil 6</b>.',
     de:{
-      intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>!</b> ist Shift und 1. <b>?</b> ist Shift und ß. Damit antwortet die Erde endlich: <b>Major Tom, Teil 6</b>.',
+      intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>!</b> ist Shift und 1. <b>?</b> ist Shift und ß. Damit antwortet die Erde endlich: <b>Geschichte, Teil 6</b>.',
     },
     practiceText:'Hallo Erde! Hört ihr mich? Hier ist Major Tom. Ja, mir geht es gut!',
     testText:'Hier ist die Erde! Major Tom, bist du das? Ja, ich bin es! Wir holen dich, halte durch. Danke, ich warte auf euch!',
     wpmVisible:true, minAcc:78
   },
   {
-    id:32, stage:'Profi',
-    title:'ISS-Diktat',
-    subtitle:'Die Raumstation in Zahlen',
+    id:32, stage:'Zahlen und Diktate',
+    title:'Diktat: Die Raumstation',
+    subtitle:'Die ISS in Zahlen',
     newKeys:[],
     intro:'Tippe diesen Text über die <b>Internationale Raumstation</b> ab. Achte auf Zahlen, Grossbuchstaben und Satzzeichen!',
     practiceText:'Die ISS fliegt in 408 km Höhe um die Erde. Sie ist 109 m breit und 73 m lang.',
@@ -343,8 +343,8 @@ export const LESSONS = [
     wpmVisible:true, minAcc:80
   },
   {
-    id:33, stage:'Profi',
-    title:'Sonnensystem-Diktat',
+    id:33, stage:'Zahlen und Diktate',
+    title:'Diktat: Das Sonnensystem',
     subtitle:'Planeten und Distanzen',
     newKeys:[],
     intro:'Unser <b>Sonnensystem</b> ist riesig! Tippe den Text mit allen Zahlen und Fakten ab.',
@@ -353,8 +353,8 @@ export const LESSONS = [
     wpmVisible:true, minAcc:80
   },
   {
-    id:34, stage:'Profi',
-    title:'Mond-Diktat',
+    id:34, stage:'Zahlen und Diktate',
+    title:'Diktat: Der Mond',
     subtitle:'Apollo 11 und der Mond',
     newKeys:[],
     intro:'Am 20. Juli 1969 landeten die ersten Menschen auf dem <b>Mond</b>. Tippe die Geschichte!',
@@ -363,8 +363,8 @@ export const LESSONS = [
     wpmVisible:true, minAcc:80
   },
   {
-    id:35, stage:'Profi',
-    title:'Raketen-Diktat',
+    id:35, stage:'Zahlen und Diktate',
+    title:'Diktat: Raketen',
     subtitle:'Technik und Geschwindigkeit',
     newKeys:[],
     intro:'Raketen sind wahre Wunder der Technik! Tippe diesen Text über <b>Raketen</b> und ihre Leistung.',
@@ -373,8 +373,8 @@ export const LESSONS = [
     wpmVisible:true, minAcc:80
   },
   {
-    id:36, stage:'Profi',
-    title:'Mars-Diktat',
+    id:36, stage:'Zahlen und Diktate',
+    title:'Diktat: Der Mars',
     subtitle:'Der rote Planet',
     newKeys:[],
     intro:'Der <b>Mars</b> ist das nächste grosse Ziel der Raumfahrt. Tippe alles korrekt ab!',
@@ -383,9 +383,9 @@ export const LESSONS = [
     wpmVisible:true, minAcc:82
   },
   {
-    id:37, stage:'Profi',
-    title:'Galaxis-Final',
-    subtitle:'Der Meister-Test! Major Tom, Teil 7',
+    id:37, stage:'Zahlen und Diktate',
+    title:'Schlusstest',
+    subtitle:'Geschichte, Teil 7',
     newKeys:[],
     intro:'Du bist jetzt ein Profi! Bring Major Tom nach Hause und tippe das Ende der Geschichte so genau und schnell wie möglich!',
     practiceText:'Achtung! Major Tom startet in 3, 2, 1! Er fliegt nach Hause.',

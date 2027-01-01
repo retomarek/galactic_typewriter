@@ -8,8 +8,6 @@ import { SPEED_RUNS } from './storage.js';
 export const MAX_TICKETS = 5;
 export const FREE_RETRIES = 2;
 export const MASTERED_CREDITS = 20;   // pro kniffliger Taste, die nach dem Training sitzt
-export const BLIND_CREDITS = 50;
-export const BLIND_MIN_ACC = 85;
 export const PRAISE_SPEED_ACC = 85;
 
 // ── Lektionen ─────────────────────────────────
@@ -30,7 +28,7 @@ export function totalStars(s){
 }
 
 // Verbucht einen Test. Bezahlt wird nur die Verbesserung: Leichte Lektionen zu wiederholen bringt ein Ticket, aber keine Credits.
-export function finishLesson(s, lesson, {accuracy, wpm, apm=0, blind}){
+export function finishLesson(s, lesson, {accuracy, wpm, apm=0}){
   const prev = s.lessonProgress[lesson.id];
   const stars = starsFor(lesson, accuracy), passed = stars>0;
   let credits = passed ? Math.max(0, lessonCredits(lesson,stars)-lessonCredits(lesson,prev?.stars||0)) : 0;
@@ -42,13 +40,11 @@ export function finishLesson(s, lesson, {accuracy, wpm, apm=0, blind}){
   const better = passed && prev?.completed && (gain.stars || gain.accuracy || gain.apm) ? gain : null;
   if(passed) Object.assign(entry, {accuracy:Math.max(accuracy,entry.accuracy||0), apm:Math.max(fast,entry.apm||0)});
   entry.completed = passed || !!prev?.completed;
-  const blindBadge = !!blind && accuracy>=BLIND_MIN_ACC && !prev?.blind;
-  if(blindBadge){ entry.blind = true; credits += BLIND_CREDITS; }
   s.lessonProgress[lesson.id] = entry;
   s.credits += credits;
   const ticket = passed && s.tickets<MAX_TICKETS;
   if(ticket) s.tickets++;
-  return {stars, passed, credits, ticket, blindBadge, better};
+  return {stars, passed, credits, ticket, better};
 }
 
 // Verbucht ein Tasten-Training. Lohn gibt es für jede Taste, die vorher knifflig war und jetzt sitzt.

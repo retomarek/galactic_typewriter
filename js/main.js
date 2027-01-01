@@ -11,6 +11,7 @@ import './screens/speed.js';
 import './screens/help.js';
 import './screens/play.js';
 import './ui/menus.js';
+import './ui/tour.js';
 
 onAction('go', ({to}) => show(to));
 

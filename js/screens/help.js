@@ -2,7 +2,7 @@
 import { game } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { MISSIONS } from '../data/missions.js';
-import { MAX_TICKETS, FREE_RETRIES, BLIND_CREDITS, MASTERED_CREDITS, SPEED_LESSON, nextLesson } from '../core/economy.js';
+import { MAX_TICKETS, FREE_RETRIES, MASTERED_CREDITS, SPEED_LESSON, nextLesson } from '../core/economy.js';
 import { partArt, poster, starArt } from '../ui/art.js';
 import { $, addScreen } from '../ui/dom.js';
 
@@ -27,7 +27,7 @@ const topics = () => [
   ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
   ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
   ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem bestandenen Test darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
-  ['Blindflug',`Leg ein Tuch über deine Hände und tippe, ohne hinzuschauen. Der Bildschirm zeigt dir nur, welcher Finger dran ist. Er öffnet sich, sobald du in einer Lektion 2 Sterne hast. Beim ersten Mal gibt es ${BLIND_CREDITS} Credits extra.`],
+  ['Ohne hinzuschauen','Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Darum sind im Test Tastatur und Hände auf dem Bildschirm weg. Willst du es richtig wissen? Leg beim Tippen ein Tuch über deine Hände.'],
   ['Knifflige Tasten',`Das Spiel merkt sich, wo du dich oft vertippst. Auf der Seite «Lektionen» und nach jedem Test kannst du genau diese Tasten trainieren. Sitzt eine knifflige Taste danach, gibt es ${MASTERED_CREDITS} Credits.`],
   ['Tempo-Test',`Eine Minute tippen, so viel du schaffst. Gezählt werden richtige Anschläge, also jede Taste, die stimmt. Eine Kurve zeigt dir, wie du schneller wirst. Er öffnet sich nach Lektion ${SPEED_LESSON} auf der Seite «Lektionen». In den Lektionen selbst zählt nur, wie genau du tippst.`],
   ['Spielstand sichern','Alles bleibt nur in diesem Browser. Klicke oben rechts auf deinen Namen, dann auf die drei Punkte und auf «Spielstand sichern». So hast du eine Kopie als Datei.'],
@@ -35,7 +35,8 @@ const topics = () => [
 
 addScreen('help', {render(){
   const next = nextLesson(game.state), fresh = !Object.values(game.state.lessonProgress).some(p => p.completed);
-  const go = `<button class="btn btn-primary" data-action="lesson" data-id="${next.id}">${fresh?`Los geht's mit Lektion ${next.id}`:`Weiter mit Lektion ${next.id}`}</button>`;
+  // Neue Spieler werden durch die erste Lektion geführt
+  const go = fresh ? `<button class="btn btn-primary" data-action="tour">Zeig mir, wie es geht</button>` : `<button class="btn btn-primary" data-action="lesson" data-id="${next.id}">Weiter mit Lektion ${next.id}</button>`;
   $('#screen-help').innerHTML = `
     <div class="help-head"><div><h1 class="screen-title">So geht das Spiel</h1>
       <p class="hint">${LESSONS.length} Lektionen, ${MISSIONS.length} Missionen und eine Rakete, die du selber baust.</p></div>${go}</div>
@@ -44,5 +45,5 @@ addScreen('help', {render(){
       <ul class="help-kinds">${KINDS.map(([id,title,text]) => `<li>${poster(id)}<h3>${title}</h3><p>${text}</p></li>`).join('')}</ul></section>
     <section class="help-part"><h2 class="sub-title">Gut zu wissen</h2>
       <dl class="help-topics">${topics().map(([title,text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl></section>
-    <div class="help-end">${go}<button class="btn btn-secondary" data-action="go" data-to="map">Zu den Lektionen</button></div>`;
+    <div class="help-end">${go}<button class="btn btn-secondary" data-action="go" data-to="map">Zu den Lektionen</button>${fresh?'':'<button class="btn btn-secondary" data-action="tour">Einführung nochmals zeigen</button>'}</div>`;
 }});

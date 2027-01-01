@@ -105,18 +105,6 @@ async function journey(){
     await type(p);
     await p.waitForSelector('text=Training fertig');
   });
-  await step('Blindflug ohne Tastatur, mit Abzeichen', async () => {
-    await p.click('.nav-btns >> text=Lektionen');
-    await p.click('.lesson-planet[data-id="1"]');
-    await p.click('[data-mode=blind]');
-    await shot(p,'09-blind-check');
-    await p.keyboard.press('f'); await p.keyboard.press('j'); await p.waitForSelector('.char-cursor');
-    assert.equal(await p.locator('.keyboard').count(), 0);
-    await shot(p,'10-blindflug');
-    await p.keyboard.press('Escape');
-    await type(p);
-    await p.waitForSelector('text=Blindflug-Abzeichen');
-  });
   await step('Teile kaufen', async () => {
     await p.click('.nav-btns >> text=Shop');
     await shot(p,'11-shop');
@@ -321,7 +309,7 @@ const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async (
     assert.equal(await r.isVisible('#nav-player'), false);
     assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), before);
 });
-const guide = () => step('Übung zeigt die nächste Taste und den Finger, Test und Blindflug nicht', async () => {
+const guide = () => step('Übung zeigt die nächste Taste und den Finger, der Test nicht', async () => {
     const q = await open(undefined,'?test=1');
     const at = async (id,mode,spelling='ch') => {
       await q.evaluate(async ([id,mode,spelling]) => { (await import('./js/core/game.js')).game.player.spelling = spelling; (await import('./js/ui/dom.js')).show('lesson',{id,mode}); }, [id,mode,spelling]);
@@ -340,7 +328,19 @@ const guide = () => step('Übung zeigt die nächste Taste und den Finger, Test u
       await at(31,'practice',spelling); for(const k of 'Hallo Erde') await key(k); await q.waitForTimeout(200);
       assert.equal(await marks(), want); if(spelling==='ch') await shot(q,'54-satzzeichen');
     }
-    for(const mode of ['test','blind']){ await at(2,mode); if(mode==='test'){ assert.equal(await q.locator('.keyboard, .hand').count(), 0, 'im Test keine Tastatur und keine Hände'); await shot(q,'58-test'); } assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), ''); }
+    const top = () => q.locator('#display').evaluate(e => [e, e.querySelector('.char')].map(x => Math.round(x.getBoundingClientRect().top)));
+    for(const id of [2,26,31,29]){   // 29: Nummernblock
+      const line = async mode => { await q.evaluate(async ([id,mode]) => (await import('./js/ui/dom.js')).show('lesson',{id,mode}), [id,mode]); for(const k of id===29?'5':'fj') await q.keyboard.press(k); await q.waitForSelector('.char-cursor'); return top(); };
+      const a = await line('practice'), b = await line('test');
+      assert.equal(a[1], b[1], `Lektion ${id}: Text im Test gleich hoch wie in der Übung`);
+    }
+    for(const id of [1,2,3,4,5,6,7,8,9,10,11,12]) for(const mode of ['practice','test']){
+      await at(id,mode);
+      assert.equal(await q.locator('.typing-lines').evaluate(e => new Set([...e.children].map(c => c.offsetTop)).size), 1, `Lektion ${id} (${mode}) passt auf eine Zeile`);
+      if(id===6 && mode==='test') await shot(q,'59-lektion-6');
+    }
+    await at(2,'test'); assert.equal(await q.locator('.keyboard:visible, .hand:visible').count(), 0, 'im Test keine Tastatur und keine Hände'); await shot(q,'58-test');
+    assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), '');
 });
 const trainer = () => step('Tasten-Training, neue Tasten in der Übersicht, kein Geld fürs Wiederholen', async () => {
     const q = await withSave({version:3, credits:100, tickets:0, lessonProgress:{1:{stars:3,completed:true},2:{stars:3,completed:true}}, keyStats:{k:[4,2],d:[20,0]}});
@@ -416,15 +416,54 @@ const sizes = () => step('Bilder in acht Fenstergrössen', async () => {
     await shot(q,`w${width}-uebung`);
     const clash = await q.evaluate(() => { const k = document.querySelector('.keyboard').getBoundingClientRect(); return k.left<0 || k.right>innerWidth || [...document.querySelectorAll('.hand')].filter(h => h.getBoundingClientRect().width).some(h => { const r = h.getBoundingClientRect(); return r.right>k.left+1 && r.left<k.right-1; }); });
     if(clash) problems.push(`w${width}: Tastatur und Hände überlappen`);
-    await show(q,'lesson',{id:10,mode:'blind'}); await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
-    await shot(q,`w${width}-blindflug`);
     await q.close();
   }));
 });
 
-const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
+const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${width}x${height})`, async () => {
+  const q = await open({width,height});
+  const at = async (title, n) => {
+    await q.waitForFunction(t => document.querySelector('.tour-card h2')?.textContent.includes(t), title);
+    await q.waitForTimeout(350);
+    const bad = await q.evaluate(() => {
+      const r = e => e.getBoundingClientRect(), c = r(document.querySelector('.tour-card')), a = r(document.querySelector('.tour-ring'));
+      const over = Math.max(0,Math.min(c.right,a.right)-Math.max(c.left,a.left))*Math.max(0,Math.min(c.bottom,a.bottom)-Math.max(c.top,a.top));
+      return a.width<20 ? 'nichts ist hell' : c.left<0 || c.top<0 || c.right>innerWidth || c.bottom>innerHeight ? 'Karte ragt hinaus' : over>0 ? 'Karte verdeckt das Ziel' : '';
+    });
+    if(bad) problems.push(`Einführung ${width}, «${title}»: ${bad}`);
+    if(SHOTS) await q.screenshot({path:`tests/shots/t${width}-${String(n).padStart(2,'0')}.png`});
+  };
+  const enter = () => q.keyboard.press('Enter');
+  await q.fill('input[name=name]','Lia'); await q.click('text=Los geht'); await q.click('.help-head [data-action=tour]');
+  await at('Hier sind deine Lektionen',1);
+  await q.mouse.click(...await q.locator('.nav-btns >> text=Shop').evaluate(e => { const r = e.getBoundingClientRect(); return [r.x+5,r.y+5]; }));
+  assert.ok(await q.isVisible('#screen-map'), 'daneben klicken löst nichts aus');
+  await q.click('.lesson-planet[data-id="1"]');
+  await at('Zuerst kommt die Erklärung',2); await q.keyboard.press('x'); await enter();
+  await at('drei Teile',3); await q.click('[data-action=tour-next]');
+  await at('Jetzt wird geübt',4); await enter();
+  await at('Finger auf F und J',5); await q.keyboard.press('f'); await q.keyboard.press('j');
+  await at('Jetzt tippen',6); await q.keyboard.press('Escape'); await at('Finger auf F und J',5);
+  await type(q); await at('Übung ist geschafft',7);
+  assert.equal(await q.locator('#tour .tour-shade').count(), 1);
+  await enter(); await at('ohne Hilfe',8); await type(q,40);
+  await at('Versuch es nochmals',9); await q.click('[data-action=again]'); await at('ohne Hilfe',8);
+  await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+  assert.equal(await q.locator('.tour-shade').count(), 0, 'beim Tippen im Test ist nichts abgedunkelt');
+  await q.keyboard.press('Escape'); await type(q);
+  await q.waitForSelector('#cheer'); await enter();
+  await at('dein Ergebnis',10); await enter(); await at('Deine Belohnung',11); await enter(); await at('überallhin',12); await enter();
+  await at('Jetzt weisst du',13); await q.click('text=Weiter zu Lektion 2');
+  assert.equal(await q.locator('#tour').count(), 0); assert.match(await q.textContent('.lesson-title'), /Lektion 2/);
+  await q.click('.nav-btns >> text=Hilfe'); await q.click('text=Einführung nochmals zeigen'); await at('Hier sind deine Lektionen',1);
+  await q.click('[data-action=tour-stop]'); assert.equal(await q.locator('#tour').count(), 0);
+});
+
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
   ...['telescope','asteroid','mars'].map(typed),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
+// Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
+results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512)]));
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');
 await browser.close();

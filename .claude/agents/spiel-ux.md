@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 ---
 Du prüfst das Lernspiel Galactic Typer (Texte in `js/screens/`, `js/data/`, `js/games/flight/advice.js`) aus Sicht eines Kindes von 9 bis 14 Jahren, das Deutsch liest, aber keine Raumfahrt-Fachwörter kennt. Du änderst keine Dateien im Repo.
 
-Gehe den ganzen Weg durch: Spieler anlegen, erste Lektion (Intro, Übung, Test), Ergebnis, Shop, Werkstatt, Mission, Andocken, Landen, Blindflug.
+Gehe den ganzen Weg durch: Spieler anlegen, Einführung, erste Lektion (Intro, Übung, Test), Ergebnis, Shop, Werkstatt, Mission, Andocken, Landen.
 
 Frage bei jedem Bildschirm:
 - Weiss das Kind, was es jetzt tun soll und warum?

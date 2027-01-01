@@ -52,6 +52,9 @@ function newKeys(l){
   return `<span class="planet-keys" aria-label="Neue Tasten: ${keys.map(label).join(' ')}" title="Neue Tasten">${keys.map(k => `<kbd class="${l.useNumpad?'':`finger-${FINGER_MAP[k]||SIGN_FINGERS[k]||'none'}`}">${label(k)}</kbd>`).join('')}</span>`;
 }
 
+// Heisst die Lektion wie ihre Tasten, stehen die farbigen Tasten anstelle des Namens
+const namedByKeys = l => l.newKeys.length>0 && l.title.split(/, | und /).every(w => l.newKeys.some(k => w===(k===' ' ? 'Leertaste' : keyLabel(k))));
+
 const stars = n => starIcon(true).repeat(n)+starIcon(false).repeat(3-n);
 function lessonRow(l, s, next){
   const p = s.lessonProgress[l.id], got = p?.stars||0, open = E.isLessonUnlocked(s,l.id);
@@ -60,9 +63,9 @@ function lessonRow(l, s, next){
   return `<button class="lesson-planet ${open?'':'locked'} ${l.id===next?'next':''} ${got===3?'perfect':''}" data-action="lesson" data-id="${l.id}" ${open?'':'disabled'}${open && got<3?` title="Hier gibt es noch bis ${left} Credits"`:''}>
     <span class="planet-icon">${open ? planet(l.id,true) : ''}${l.id===next?miniRocket():''}</span>
     <span class="planet-no">${String(l.id).padStart(2,'0')}</span>
-    <span class="planet-name"><span>${l.title}</span>${newKeys(l)}</span>
+    <span class="planet-name"><span>${namedByKeys(l)?'Neu':l.title}</span>${newKeys(l)}</span>
     ${!open ? '' : l.id===next && !got ? '<span class="planet-next">Als Nächstes</span>'
-      : `<span class="planet-stars" aria-label="${got} von 3 Sternen">${p?.blind?'<i class="i i-blind" title="Blindflug geschafft"></i>':''}${stars(got)}</span>`}
+      : `<span class="planet-stars" aria-label="${got} von 3 Sternen">${stars(got)}</span>`}
     <span class="planet-credits">${note}</span>
   </button>`;
 }
@@ -80,6 +83,7 @@ addScreen('map', {render(){
     <header class="map-head"><h1 class="screen-title">Hallo ${esc(game.player.name)}!</h1><p class="map-stars"><b>${E.totalStars(s)}</b> von <b>${LESSONS.length*3}</b> Sternen</p></header>
     ${storageBroken()?'<div class="note warn-note"><p><b>Dein Browser kann gerade nicht speichern.</b> Sichere deinen Spielstand als Datei, bevor du das Fenster schliesst.</p><button class="btn btn-orange btn-sm" data-action="remind-save">Jetzt sichern</button></div>':''}
     ${note}${goalBanner(s)}
+    ${Object.keys(s.lessonProgress).length?'':'<div class="note tour-note"><p><b>Neu hier?</b> Die Einführung zeigt dir Schritt für Schritt, wie es geht.</p><button class="btn btn-secondary btn-sm" data-action="tour">Einführung starten</button></div>'}
     ${weak.length?`<div class="note trainer"><p><b>Tasten-Training:</b> Hier vertippst du dich oft: ${weak.map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' ')} Für jede Taste, die danach sitzt, gibt es ${E.MASTERED_CREDITS} Credits.</p>
       <button class="btn btn-secondary btn-sm" data-action="training">Diese Tasten trainieren</button></div>`
       : Object.keys(s.keyStats).length?'<div class="note trainer"><p><b>Tasten-Training:</b> Im Moment hast du keine kniffligen Tasten. Vertippst du dich bei einer Taste öfter, kannst du sie hier üben.</p></div>':''}

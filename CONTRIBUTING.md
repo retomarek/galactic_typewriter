@@ -11,7 +11,7 @@ Ideen und Fehler gerne als Issue, Änderungen als Pull Request. Texte im Spiel: 
 | `js/screens/` | Ein Modul pro Bildschirm |
 | `js/games/` | Space Typer, Startanimation, Tippspiele der Missionen (`typed/`), Anleitung und Ergebnis (`mission-ui.js`), Flug (`sim.js` Physik, `advice.js` Hinweise, `render-*.js` Bild) |
 | `js/ui/` | Bildschirmwechsel, Klick-Aktionen, Zeichnungen (`art.js`), Tastatur- und Hand-Bilder |
-| `css/` | `base.css` Variablen, Raster, Knöpfe, Kopfzeile; `screens.css` die Bildschirme; `flight.css` alles im Vollbild; `typed.css` die Tippspiele; `help.css` die Hilfe; `speed.css` der Tempo-Test; `motion.css` die wenigen Bewegungen |
+| `css/` | `base.css` Variablen, Raster, Knöpfe, Kopfzeile; `screens.css` die Bildschirme; `flight.css` alles im Vollbild; `typed.css` die Tippspiele; `help.css` die Hilfe; `speed.css` der Tempo-Test; `cheer.css` das Lob; `tour.css` die Einführung; `motion.css` die wenigen Bewegungen |
 | `tests/` | `npm test` und `npm run test:browser` |
 
 Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet sich mit `onAction(...)` an.
@@ -30,4 +30,4 @@ Ein Eintrag in `js/data/missions.js` genügt. `npm test` lässt dann einen Bot 2
 
 Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
 
-Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein.
+Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein. Die Einführung (`js/ui/tour.js`) erkennt ihre Schritte an Klassen der Bildschirme Karte, Lektion und Ergebnis; wer dort etwas umbenennt, passt `STEPS` an.

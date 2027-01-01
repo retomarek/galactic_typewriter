@@ -26,6 +26,8 @@ Oben auf der Karte steht immer **«Dein Ziel»**: Dort siehst du, was du als Nä
 
 ### 1. Lektionen tippen
 
+Beim ersten Mal führt dich eine **Einführung** Schritt für Schritt durch Lektion 1: Alles ist abgedunkelt, nur das, was du gerade brauchst, bleibt hell. Du kannst sie in der Hilfe jederzeit wieder starten.
+
 Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. In der Übung zeigen Tastatur und Hände, welche Taste als Nächstes kommt und welcher Finger sie drückt. Im Test sind Tastatur und Hände ausgeblendet. Nur der Test zählt. Bestehst du ihn, öffnet sich die nächste Lektion. Mit **Esc** startest du eine Übung oder einen Test neu.
 
 | Sterne | So genau musst du tippen | Credits |
@@ -45,7 +47,7 @@ Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. In der Übung
 Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen dir drei Dinge:
 
 - **Fingercheck:** Vor jeder Runde drückst du einmal F und J mit den Zeigefingern, dann geht es los. Die kleinen Noppen helfen dir, sie ohne Hinschauen zu finden.
-- **Blindflug:** Ab 2 Sternen kannst du den Test mit verdeckten Händen machen. Leg ein Tuch darüber! Der Bildschirm zeigt dir nur, welcher Finger dran ist. Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
+- **Test ohne Hilfe:** Im Test sind Tastatur und Hände auf dem Bildschirm weg. Willst du es richtig wissen? Leg ein Tuch über deine Hände.
 - **Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung. Du startest sie auf der Seite «Lektionen» oder direkt nach einem Test. Für jede knifflige Taste, die danach sitzt, gibt es 20 Credits.
 
 Ab Lektion 14 erzählen die Texte eine Geschichte in sieben Teilen: **Major Tom** fliegt ins All, verliert den Kontakt zur Erde und muss wieder nach Hause finden.

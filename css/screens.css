@@ -167,7 +167,7 @@
 .stats-bar{display:flex;gap:1.5rem;font:400 .9375rem/1.5rem var(--mono);color:var(--ink-2);}
 .stat-val{display:inline-block;min-width:5ch;text-align:right;font-weight:500;color:var(--ink);}
 .lesson-stage{position:relative;display:grid;align-content:center;justify-items:center;padding:1.5rem 0 2rem;min-height:calc(var(--type)*6.4 + 3.5rem);}
-.typing-display{width:min(100%,64ch);font:400 var(--type)/1.6 var(--mono);font-variant-ligatures:none;overflow-wrap:break-word;}
+.typing-display{width:min(100%,76ch);font:400 var(--type)/1.6 var(--mono);font-variant-ligatures:none;overflow-wrap:break-word;}
 .char-correct{color:var(--done);}
 .char-wrong{background:var(--red);color:var(--white);}
 .char-cursor{background:var(--ink);color:var(--paper);}
@@ -182,6 +182,9 @@
 
 .lesson-deck{display:flex;justify-content:center;align-items:flex-end;gap:3rem;padding:1.5rem 0 1.25rem;border-top:1px solid var(--line);}
 #below{flex:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:calc(14.5*(var(--key) + var(--gap)) - var(--gap));min-height:calc(4*var(--key) + 3*var(--gap));}
+.deck-off{visibility:hidden;}
+/* Immer Platz für vier Zeilen: so beginnt der Text in Übung und Test gleich hoch, egal wie lang er ist */
+.typing-display:has(.typing-lines){min-height:6.4em;}
 .deck-numpad #below{width:auto;}
 .hand-slot{flex:none;position:relative;font-size:.875rem;line-height:1;color:var(--ink-2);}
 .hand-slot figcaption{position:absolute;bottom:14%;left:0;width:86%;text-align:center;}
@@ -235,10 +238,7 @@
 .lesson-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:1.5rem;min-height:2rem;}
 .lesson-tools .hint{margin-left:auto;max-width:none;}
 .lesson-tools .hint:only-child{margin-left:0;}
-.blind-finger,.blind-tip,.done-box{margin-block:auto;}
-.blind-finger p{font-size:1.5rem;font-weight:600;line-height:1.3;letter-spacing:-.01em;text-align:center;}
-.blind-tip{font-size:1.125rem;line-height:1.5;max-width:34rem;}
-.blind-tip .i{margin-right:.25rem;}
+.done-box{margin-block:auto;}
 .done-box{align-self:stretch;display:grid;gap:.5rem;justify-items:start;}
 .done-box h2{font-size:2rem;letter-spacing:-.02em;} .done-box p{font-size:1.125rem;} .done-box .btn-line{margin-top:.75rem;}
 @media (min-width:1800px){:root{--hand:14rem;}}
@@ -255,7 +255,7 @@
 @media (max-height:640px){
   :root{--key:1.75rem;--gap:.3125rem;--type:1.125rem;}
   .hand-slot,.lesson-subtitle{display:none;} .lesson-title{font-size:1.25rem;} .lesson-header{padding:.625rem 0 .25rem;} .lesson-stage{padding:.5rem 0 1rem;} .lesson-deck{padding:.75rem 0 .5rem;}
-  .intro-text,.finger-check,.blind-tip,.done-box p{font-size:1rem;} .finger-check{gap:.375rem;} .finger-check h2{font-size:1.375rem;} .intro-side{gap:.75rem;}
+  .intro-text,.finger-check,.done-box p{font-size:1rem;} .finger-check{gap:.375rem;} .finger-check h2{font-size:1.375rem;} .intro-side{gap:.75rem;}
   .intro-key-card{width:5.5rem;} .intro-key-letter{width:3.5rem;height:3.5rem;font-size:2rem;} .intro-keys{gap:.75rem;}
   .keyboard{font-size:.875rem;} .key.key-shift:not(.key-shift-r){font-size:.625rem;} .key[class*=finger-]::before{inset:auto .1875rem .125rem;height:2px;} .key-home::after{bottom:.1875rem;width:.5rem;height:1.5px;} .key-known.key-home::after{bottom:.125rem;} .done-box h2{font-size:1.25rem;} .done-box .btn-line{margin-top:.25rem;}
   .lesson-tools .hint{display:none;} .lesson-tools .hint:only-child{display:block;}

@@ -20,7 +20,7 @@ Du bist Designer und Frontend-Entwickler für Galactic Typer (`index.html`, `css
 - Abstände nur .25, .5, .75, 1, 1.5, 2, 3, 4, 6 rem. Radien nur .25rem (Tasten), .5rem (Knöpfe, kleine Bilder), 1rem (Fenster, Tafeln), 50 %.
 - Linien: 1 px `--line` als Trenner, 1 px `--line-2` für Bedienelemente, 1 px `--ink` über Tabellen und Listen.
 - Farben: `--paper`, `--ink`, `--night` mit `--on-night`, `--signal` (auf Nacht `--signal-night`), `--green` für «geschafft» und «gehört dir», `--red` für Fehler. Gelbe Flächen gibt es nicht.
-- Knöpfe 2.5rem hoch (`.btn-sm` 2rem), ohne Schatten und ohne Symbol (Ausnahme: Blindflug). Nebenaktionen in Listen und Hinweisen sind unterstrichener Text.
+- Knöpfe 2.5rem hoch (`.btn-sm` 2rem), ohne Schatten und ohne Symbol. Nebenaktionen in Listen und Hinweisen sind unterstrichener Text.
 - Ein einziger Schatten (`--shadow`), nur für Spielermenü, Meldung und die Papiertafeln über dem Flug.
 - Bewegung: Bildschirmwechsel, Flugroute, Parallaxe im Fenster, Massstab und Sterne im Ergebnis, Anschlag. Nur `transform` und `opacity`, keine Federkurven, mit `prefers-reduced-motion` aus.
 

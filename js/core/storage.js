@@ -56,6 +56,7 @@ const int = (v, min, max, d) => Number.isFinite(v) ? Math.min(max, Math.max(min,
 const filterMap = (o, ok) => Object.fromEntries(Object.entries(obj(o)).filter(([,v]) => ok(v)));
 const numbers = o => filterMap(o, v => Number.isFinite(v) && v>=0);
 
+// blind: Abzeichen des früheren Blindflugs. Wird nicht mehr gebraucht, bleibt aber erhalten.
 const lessonEntry = e => ({...e, stars:int(e.stars,0,3,0), accuracy:int(e.accuracy,0,100,0), wpm:int(e.wpm,0,999,null), apm:int(e.apm,0,5000,0),
   completed:!!e.completed, gameHighscore:int(e.gameHighscore,0,1e9,0), gamePlayed:!!e.gamePlayed, blind:!!e.blind});
 

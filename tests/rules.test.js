@@ -56,18 +56,16 @@ test('Speicher: alter Stand wird Spieler 1, kaputter Stand kommt aus der Sicheru
   assert.equal(S.loadPlayers().list.length, 1);
 });
 
-test('Lektion: Credits für Verbesserung, Ticket, Blindflug, Durchfallen', () => {
-  const s = S.newSave(), l = LESSONS[2], run = (accuracy, blind) => E.finishLesson(s,l,{accuracy,wpm:10,blind});
+test('Lektion: Credits für Verbesserung, Ticket, Durchfallen', () => {
+  const s = S.newSave(), l = LESSONS[2], run = accuracy => E.finishLesson(s,l,{accuracy,wpm:10});
   assert.deepEqual([run(40).credits, run(40).passed, E.isLessonUnlocked({...s},4)], [0,false,false]);
   assert.equal(run(80).credits, 80);
   s.lessonProgress[3].gameHighscore = 500;
   assert.equal(run(90).credits, 50);
   assert.equal(run(100).credits, 70);
   assert.deepEqual([run(100).credits, run(80).credits], [0,0], 'Wiederholen ohne neue Sterne gibt nichts');
-  assert.equal(run(90,true).credits, E.BLIND_CREDITS);
-  assert.equal(run(90,true).credits, 0);
   assert.equal(run(30).credits, 0);
-  assert.deepEqual([s.lessonProgress[3].stars, s.lessonProgress[3].completed, s.lessonProgress[3].gameHighscore, s.lessonProgress[3].blind], [3,true,500,true]);
+  assert.deepEqual([s.lessonProgress[3].stars, s.lessonProgress[3].completed, s.lessonProgress[3].gameHighscore], [3,true,500]);
   assert.equal(s.tickets, E.MAX_TICKETS);
 });
 
