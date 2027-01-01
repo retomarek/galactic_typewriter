@@ -212,6 +212,11 @@ test('Übung: zweite Zeile mit den neuen Tasten, ab und zu alle Buchstaben', () 
   }
   assert.ok(REVIEW_LESSONS.every((id,i) => !i || id-REVIEW_LESSONS[i-1]<=4));
   assert.ok(new Set(Array.from({length:10},() => reviewText(20))).size>5, 'jedes Mal neu gemischt');
+  // «Test: Alle Buchstaben» hält, was der Titel verspricht
+  for(const variant of ['ch','de']){
+    const text = localizeLesson(LESSONS.find(l => l.id===20),variant).testText;
+    assert.deepEqual([...learnedKeys(20,variant)].filter(k => !text.includes(k)), [], variant);
+  }
 });
 
 test('ß-Variante', () => {

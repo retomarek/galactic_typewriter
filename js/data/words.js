@@ -25,10 +25,16 @@ export const WORD_POOL = [
   // + c,m
   'mit','milch','mond','meer','mist','film','helm','keim','fisch','mich','dich','sich','nicht','licht','macht','nacht',
   // + b,ä
-  'bald','bitte','bär','ball','blau','baum','aber','ärger','blitz','dämm',
+  'bald','bitte','ball','blau','baum','aber','ärger','blitz','dämm',
   // + ü,y,x
   'über','körper','übung','üben','glück','hübsch','fünf','zwölf','würfel','gross','süss','heiss','weiss','strasse','fuss',
   'typ','yoga','baby','hymne','pony','handy','system','party','text','extra','taxi','hexe','boxer','mixer','luxus','bequem',
+  // Kurze Wörter mit Ä, Ö und Ü, sonst kommen in den Übungen immer dieselben
+  'hä','äh','dös','säg','jäh','käs','fäll','kläff','höhö','hähä',
+  'käse','säge','höhe','höhle','hör','kür','tür','jäger','käfer','käfig','zäh','spät','tüte','hütte','rätsel','löwe','möwe','flöte','kröte',
+  'tüv','süd','dünn','kühn','gähn','zähne','vögel','löffel','mäh','müll','lärm','möhre','küche','küken','mütze','bär','büro','gemüse',
+  // Mehr mit Q, X und Y
+  'quak','qualle','qualm','quatsch','axt','box','fix','nixe','lexikon','xylofon','teddy',
   // longer / mixed
   'rakete','weltraum','stern','sterne','erde','himmel','orbit','kraft','flug','pilot','astronaut','mission','licht','dunkel','schnell','langsam','treibstoff',
   // numbers (for lessons with digits)

@@ -206,7 +206,7 @@ export const LESSONS = [
     newKeys:[],
     intro:'Jetzt kennst du alle Buchstaben! Dieser Test prüft alles. Und Major Tom steigt aus seiner Rakete aus. Ob das gut geht?',
     practiceText:'major tom schwebt aus der rakete und sieht die ganze erde',
-    testText:'major tom schwebt hinaus ins all da löst sich die leine und er treibt langsam hinüber zum mond',
+    testText:'major tom schwebt hinaus das system piepst die extra kräftige leine löst sich er treibt quer übers all davon zum grossen mond',
     wpmVisible:true, minAcc:80,
     isTest:true
   },

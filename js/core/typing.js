@@ -91,7 +91,7 @@ const isLetter = k => /^\p{L}$/u.test(k);
 const shuffle = (list, rnd) => list.map(v => [rnd(),v]).sort((a,b) => a[0]-b[0]).map(([,v]) => v);
 
 // Alles Tippbare aus Wortschatz und bisherigen Lektionen. Sobald es geht (Lektion 5), nur echte Wörter statt Silben wie «fgf».
-const SHORT = 'ja da öl öd so wo zu im in am an es er du ob um ab'.split(' ');   // sonst sind zwei Buchstaben meist nur eine Silbe
+const SHORT = 'ja da öl öd so wo zu im in am an es er du ob um ab hä äh'.split(' ');   // sonst sind zwei Buchstaben meist nur eine Silbe
 const isDrill = w => w.length<3 && !SHORT.includes(w.toLowerCase()) || !/[aeiouäöüy]/i.test(w) || /^(.)(.)\1$|^(.)\3+$/i.test(w) || /[^\p{L}]/u.test(w);
 function practiceWords(lessonId, variant){
   const known = learnedKeys(lessonId,variant);
