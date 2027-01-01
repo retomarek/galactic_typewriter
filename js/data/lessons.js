@@ -1,4 +1,5 @@
 // Alle Lektionen. Texte in Schweizer Schreibweise (ss); die ß-Variante macht js/core/spelling.js.
+// Lektionen 14, 17, 20, 27, 28, 31 und 37 erzählen die Geschichte von Major Tom. Eigener Text, keine Liedzeilen verwenden.
 // newKeys = Tasten, die hier neu dazukommen. minAcc = Genauigkeit in %, ab der der Test bestanden ist.
 export const LESSONS = [
   {
@@ -136,11 +137,11 @@ export const LESSONS = [
   {
     id:14, stage:'Freiflug',
     title:'Der erste Flug',
-    subtitle:'Weltraum-Geschichte',
+    subtitle:'Major Tom, Teil 1',
     newKeys:[],
-    intro:'Zeit für deine erste Weltraum-Geschichte! Tippe sie so gut du kannst. Lies das Wort zuerst, tippe es, lies das nächste.',
-    practiceText:'die rakete steht auf der startplatz die luft ist klar es geht los',
-    testText:'der pilot sitzt still die erde wird weit das all ist tief er fliegt weiter es ist ruhig dort',
+    intro:'Hier beginnt eine Geschichte in sieben Teilen. Ein Pilot fliegt allein ins All. Wie er heisst, erfährst du bald! Lies das Wort zuerst, tippe es, lies das nächste.',
+    practiceText:'der pilot sitzt startklar da die luft ist klar jetzt geht es los',
+    testText:'es geht los die rakete steigt auf der pilot sitzt still die erde ist weit weg er fliegt weiter',
     wpmVisible:true, minAcc:75
   },
   {
@@ -166,11 +167,11 @@ export const LESSONS = [
   {
     id:17, stage:'Freiflug',
     title:'Sternenhimmel',
-    subtitle:'Weltraum-Fakt',
+    subtitle:'Major Tom, Teil 2',
     newKeys:[],
-    intro:'Wusstest du das? Der Mond hat keinen Wind und keine Luft! Tippe diesen Weltraum-Fakt und lerne dabei.',
-    practiceText:'in der nacht kann man den mond am himmel sehen er leuchtet hell und klar',
-    testText:'der mond hat keinen wind und keine luft man kann dort nicht atmen er ist weit von der erde entfernt',
+    intro:'Jetzt kennst du genug Tasten für seinen Namen: Der Pilot ist <b>Major Tom</b>! Er fliegt am Mond vorbei. Dort gibt es wirklich keinen Wind und keine Luft.',
+    practiceText:'major tom ist der pilot er funkt nach hause alles ist gut',
+    testText:'major tom schaut hinaus der mond hat keinen wind und keine luft man kann dort nicht atmen die erde ist klein',
     wpmVisible:true, minAcc:75
   },
   {
@@ -201,11 +202,11 @@ export const LESSONS = [
   {
     id:20, stage:'Untere Reihe',
     title:'Alphabet-Test',
-    subtitle:'Alle Buchstaben!',
+    subtitle:'Alle Buchstaben! Major Tom, Teil 3',
     newKeys:[],
-    intro:'Jetzt kennst du alle Buchstaben! Dieser Test prüft alles. Du schaffst das – Astronaut!',
-    practiceText:'die rakete fliegt über die grosse erde hinaus zum mond',
-    testText:'die rakete startet mit viel treibstoff und fliegt über die grosse erde hinaus zum mond',
+    intro:'Jetzt kennst du alle Buchstaben! Dieser Test prüft alles. Und Major Tom steigt aus seiner Rakete aus. Ob das gut geht?',
+    practiceText:'major tom schwebt aus der rakete und sieht die ganze erde',
+    testText:'major tom schwebt hinaus ins all da löst sich die leine und er treibt langsam hinüber zum mond',
     wpmVisible:true, minAcc:80,
     isTest:true
   },
@@ -272,22 +273,22 @@ export const LESSONS = [
   {
     id:27, stage:'Grossbuchstaben',
     title:'Grossbuchstaben-Test',
-    subtitle:'Zeige was du kannst!',
+    subtitle:'Major Tom, Teil 4',
     newKeys:[],
-    intro:'Jetzt wird alles kombiniert: Satzanfänge, Namen und Nomen – alles mit korrekter Grossschreibung. Du schaffst das!',
-    practiceText:'Die Rakete fliegt Der Astronaut winkt Das All ist weit',
-    testText:'Der Mond und die Sterne leuchten Die Erde dreht sich Der Astronaut sieht das All',
+    intro:'Jetzt wird alles kombiniert: Satzanfänge, Namen und Nomen. Major Tom treibt allein durchs All, und auf der Erde machen sich alle Sorgen.',
+    practiceText:'Major Tom treibt durch das All Die Erde ruft ihn',
+    testText:'Der Funk ist still Auf der Erde warten alle Major Tom sieht die Sterne und denkt an seine Tochter',
     wpmVisible:true, minAcc:78,
     isTest:true
   },
   {
     id:28, stage:'Freiflug',
     title:'Die Mission',
-    subtitle:'Weltraum-Geschichte',
+    subtitle:'Major Tom, Teil 5',
     newKeys:[],
-    intro:'Dein Astronaut startet eine Mission zum Mond! Tippe die Geschichte mit korrekter Gross- und Kleinschreibung.',
-    practiceText:'Der Astronaut steigt in die Rakete Er ist bereit für die Mission zum Mond',
-    testText:'Die Rakete hebt ab Der Astronaut sieht die Erde von oben Sie wird kleiner Der Mond kommt näher',
+    intro:'Major Tom entdeckt etwas! Tippe die Geschichte mit korrekter Gross- und Kleinschreibung.',
+    practiceText:'Ein Licht blinkt beim Mond Es ist eine alte Station Major Tom hält sich fest',
+    testText:'Major Tom klettert hinein Er findet Luft und ein altes Funkgerät Er drückt den Knopf und ruft die Erde',
     wpmVisible:true, minAcc:75
   },
   {
@@ -323,12 +324,12 @@ export const LESSONS = [
     title:'Satzzeichen',
     subtitle:'Neu: . , ! ?',
     newKeys:['.', ',', '!', '?'],
-    intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>?</b> ist Shift und die Taste rechts neben der 0. <b>!</b> ist Shift und die Taste rechts neben dem Ü.',
+    intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>?</b> ist Shift und die Taste rechts neben der 0. <b>!</b> ist Shift und die Taste rechts neben dem Ü. Damit antwortet die Erde endlich: <b>Major Tom, Teil 6</b>.',
     de:{
-      intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>!</b> ist Shift und 1. <b>?</b> ist Shift und ß.',
+      intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>!</b> ist Shift und 1. <b>?</b> ist Shift und ß. Damit antwortet die Erde endlich: <b>Major Tom, Teil 6</b>.',
     },
-    practiceText:'Hallo! Gut, danke. Bist du bereit? Ja! Der Mond ist weit, oder?',
-    testText:'Die Rakete startet! Der Astronaut winkt, dann fliegt er los. Wo ist der Mond? Da oben! Er ist nah, sehr nah.',
+    practiceText:'Hallo Erde! Hört ihr mich? Hier ist Major Tom. Ja, mir geht es gut!',
+    testText:'Hier ist die Erde! Major Tom, bist du das? Ja, ich bin es! Wir holen dich, halte durch. Danke, ich warte auf euch!',
     wpmVisible:true, minAcc:78
   },
   {
@@ -384,11 +385,11 @@ export const LESSONS = [
   {
     id:37, stage:'Profi',
     title:'Galaxis-Final',
-    subtitle:'Der Meister-Test!',
+    subtitle:'Der Meister-Test! Major Tom, Teil 7',
     newKeys:[],
-    intro:'Du bist jetzt ein Profi-Astronaut! Tippe den finalen Weltraum-Text so genau und schnell wie möglich!',
-    practiceText:'Achtung! Die Rakete startet in 3, 2, 1! Der Astronaut hält sich fest.',
-    testText:'Start! Die Falcon 9 hebt ab mit 7600 kN Schub. In 8 Minuten erreicht sie 28000 km pro Stunde! Der Astronaut staunt! Wow, die Erde ist wunderschön! Er sieht 16 Sonnenaufgänge pro Tag von der ISS.',
+    intro:'Du bist jetzt ein Profi! Bring Major Tom nach Hause und tippe das Ende der Geschichte so genau und schnell wie möglich!',
+    practiceText:'Achtung! Major Tom startet in 3, 2, 1! Er fliegt nach Hause.',
+    testText:'Start! Nach 12 Tagen im All fliegt Major Tom nach Hause. Die Kapsel rast mit 28000 km pro Stunde auf die Erde zu. Um 7.45 Uhr landet sie im Meer! Seine Tochter winkt. Willkommen zurück, Major Tom!',
     wpmVisible:true, minAcc:85,
     isTest:true
   }

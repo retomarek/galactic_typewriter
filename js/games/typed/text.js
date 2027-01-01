@@ -2,19 +2,19 @@
 import { learnedKeys, canType, wordsFor } from '../../core/typing.js';
 import { spell } from '../../core/spelling.js';
 
-// Funksprüche vom Teleskop. Gezeigt wird nur, was mit den gelernten Tasten tippbar ist.
+// Funksprüche vom Teleskop und von Major Tom. Gezeigt wird nur, was mit den gelernten Tasten tippbar ist.
 const MESSAGES = [
-  'hallo erde das teleskop sieht einen stern',
-  'hier ist das teleskop ich sehe drei ferne sterne',
+  'hallo erde hier ist major tom ich sehe einen stern',
+  'major tom ruft die erde drei ferne sterne leuchten',
   'alles klar das licht kommt aus der ferne zu uns',
-  'der neue stern leuchtet hell und dreht sich schnell',
+  'major tom winkt dem teleskop und macht ein foto',
   'ein komet zieht vorbei und sein schweif leuchtet blau',
   'wir haben einen planeten mit zwei kleinen monden entdeckt',
-  'Hallo Erde, hier ist das Teleskop. Wir sehen einen Planeten.',
+  'Hallo Erde, hier ist Major Tom. Ich sehe einen Planeten.',
   'Die Galaxie ist weit weg. Ihr Licht war lange unterwegs.',
   'Ein Komet fliegt vorbei. Sein Schweif zeigt von der Sonne weg.',
-  'Der Saturn hat Ringe aus Eis und Staub. Das Bild ist da.',
-  'Ein Stern ist explodiert. Jetzt leuchtet dort ein Nebel.',
+  'Der Saturn hat Ringe aus Eis und Staub. Major Tom staunt.',
+  'Major Tom an Erde. Das Bild ist da, und mir geht es gut!',
   'Auf dem Jupiter tobt ein Sturm. Er ist riesig und rot.',
 ];
 

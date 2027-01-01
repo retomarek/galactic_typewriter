@@ -47,6 +47,8 @@ Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen 
 - **Blindflug:** Ab 2 Sternen kannst du den Test ohne Bildschirm-Tastatur machen. Du siehst nur, welcher Finger dran ist. Leg ein Tuch über deine Hände! Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
 - **Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung.
 
+Ab Lektion 14 erzählen die Texte eine Geschichte in sieben Teilen: **Major Tom** fliegt ins All, verliert den Kontakt zur Erde und muss wieder nach Hause finden.
+
 ### 3. Rakete bauen
 
 Deine Rakete hat drei Plätze: **Aufsatz, Tank und Triebwerk.** Jedes Teil kaufst du nur einmal. Stärkere Teile gehen auch für leichte Missionen.
