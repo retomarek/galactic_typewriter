@@ -1,106 +1,106 @@
-/* Look: ein Steuerpult. Helles Gehäuse, Tasten als Knöpfe, schwarzes Display, Signalorange nur für das Wichtige. */
-@font-face{font-family:'Archivo';src:url('../assets/fonts/archivo.woff2') format('woff2');font-weight:400 900;font-stretch:75% 125%;font-display:swap;}
-@font-face{font-family:'Martian Mono';src:url('../assets/fonts/martian-mono.woff2') format('woff2');font-weight:400 700;font-display:swap;}
+/* Look «Flugplan»: ein helles Blatt mit Zwölferraster und Haarlinien. Farbig sind nur das Weltall (nachtblaue Fenster) und die Finger.
+   Mono ist alles, was getippt oder gemessen wird. Grotesk ist alles, was gesagt wird. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('../assets/fonts/ibm-plex-mono-400.woff2') format('woff2');font-weight:400;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('../assets/fonts/ibm-plex-mono-500.woff2') format('woff2');font-weight:500;font-display:swap;}
 
 :root{
-  --ground:#d9dcd6;
-  --panel:#eef0eb;
-  --key:#fafbf8;
-  --line:#b5bab3;
-  --ink:#17191c;
-  --muted:#50565a;
-  --orange:#ff4b12;
-  --yellow:#ffc21a;
-  --green:#136b47;
-  --red:#b8250c;
-  --blue:#2f5bea;
-  --on-dark:#eef0eb;
-  --on-dark-muted:#b5bab3;
-  --radius:.625rem;
-  --font:'Archivo','Segoe UI',system-ui,sans-serif;
-  --mono:'Martian Mono','Consolas',monospace;
-  --nav:4rem;
-  /* Material: Licht kommt von oben. Gehäuse, Vertiefung, Displayglas */
-  --case:linear-gradient(#f7f8f4,#e6e9e2);
-  --raise:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(23,25,28,.1),0 1px 0 #a5aba3,0 .25rem .375rem -.125rem rgba(23,25,28,.18),0 1rem 1.75rem -.875rem rgba(23,25,28,.3);
-  --sunk:inset 0 .125rem .3125rem rgba(23,25,28,.28),0 1px 0 #fff;
-  --glass:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 3px),linear-gradient(#22262a,#14161a);
-  --glass-edge:inset 0 .1875rem .5rem #000,inset 0 0 0 1px #000,0 1px 0 #fff;
-  --grille:radial-gradient(circle,#6f766e 32%,transparent 38%) 0 0/.5rem .5rem;
-  --screw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10.800' r='9' fill='%23fff'/%3E%3Ccircle cx='10' cy='10' r='9' fill='%238d928c'/%3E%3Ccircle cx='10' cy='10' r='7.500' fill='%23b5bab3'/%3E%3Cpath d='M5 13.500L15 6.500' stroke='%2350565a' stroke-width='2.200'/%3E%3C/svg%3E");
-  --spring:cubic-bezier(.3,1.6,.5,1);
-  --out:cubic-bezier(.2,.8,.2,1);
+  --paper:#f5f6f8;
+  --white:#fff;
+  --ink:#0f1424;
+  --ink-2:#4a5165;
+  --done:#666d80;
+  --line:#d9dce3;
+  --line-2:#8b92a5;
+  --night:#0d1230;
+  --on-night:#f5f6f8;
+  --on-night-2:#aab1c8;
+  --night-line:rgba(245,246,248,.18);
+  --signal:#d63c0c;
+  --signal-text:#b8300a;
+  --signal-night:#ff6a3d;
+  --red:#c8321e;
+  --green:#14704a;
+  --gold:#e8a400;
+  --gold-edge:#9a6a00;
+  --gold-night:#f5b921;
+  --focus:#2a4bd8;
+  --focus-night:#8fa6ff;
+  --font:'Instrument Sans','Segoe UI',system-ui,sans-serif;
+  --mono:'IBM Plex Mono','Consolas',monospace;
+  --nav:3.5rem;
+  --gutter:1.5rem;
+  --margin:max(2rem,(100vw - 120rem)/2);
+  --shadow:0 .5rem 1.5rem rgba(15,20,36,.14);
 }
-@supports (animation-timing-function:linear(0,1)){:root{--spring:linear(0,.22 6%,.86 16%,1.13 24%,1.09 31%,.98 44%,.99 52%,1.01 62%,1);}}
 *{box-sizing:border-box;margin:0;padding:0;}
-/* Alles ist in rem gemessen und wächst mit dem Bildschirm mit: 16px auf dem Laptop, rund 20px bei Full HD, 27px bei 2560x1440.
-   Die Höhe zählt mit, damit Text und Tastatur immer zusammen sichtbar bleiben. */
-html{font-size:clamp(100%,min(1.15vw,1.9vh),250%);background:var(--ground);scroll-padding-top:calc(var(--nav) + 1rem);}
-body{min-height:100vh;overflow-x:hidden;font:500 1.0625rem/1.5 var(--font);color:var(--ink);background:radial-gradient(circle,rgba(23,25,28,.055) 1px,transparent 1.5px) 0 0/.75rem .75rem var(--ground);}
+/* Die Grundgrösse wächst nur leicht: 16 px auf dem Laptop, 18 px bei Full HD, 22 px bei 3440. Breite wird über Spalten genutzt. */
+html{font-size:clamp(100%,min(.625rem + .42vw,2.1vh),137.5%);background:var(--paper);scroll-padding-top:calc(var(--nav) + 1rem);}
+body{min-height:100vh;overflow-x:hidden;font:400 1rem/1.5 var(--font);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
 main{overflow-x:clip;}
 button,input{font:inherit;color:inherit;}
+button{letter-spacing:inherit;}
 svg{display:block;}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px;}
+b,strong{font-weight:600;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
 
-h1,h2,h3{font-weight:800;line-height:1.1;text-wrap:balance;}
-.screen{display:none;max-width:72.5rem;margin:0 auto;padding:calc(var(--nav) + 2.25rem) 1.75rem 4.5rem;}
-.screen.active{display:block;}
-@media (min-aspect-ratio:2/1){.screen{max-width:min(92rem,94vw);}}
-.screen-title{font-size:2.75rem;font-stretch:112%;letter-spacing:-.02em;margin-bottom:.5rem;}
-.sub-title{font-size:1.2rem;}
-.hint{color:var(--muted);max-width:62ch;}
-.btn-line{display:flex;gap:.625rem;flex-wrap:wrap;align-items:center;}
+h1,h2,h3{font-weight:600;line-height:1.15;text-wrap:balance;}
+/* Raster: 12 Spalten. Jedes Kind eines Bildschirms liegt über alle Spalten, wenn es nichts anderes sagt. */
+.screen{display:none;padding:calc(var(--nav) + 2rem) var(--margin) 4rem;}
+.screen.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-content:start;}
+.screen>*{grid-column:1/-1;}
+.screen-title{font-size:2rem;letter-spacing:-.02em;}
+.sub-title{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
+.hint{font-size:.875rem;line-height:1.45;color:var(--ink-2);max-width:60ch;}
+.screen-title+.hint{margin-top:.5rem;font-size:1rem;line-height:1.5;}
+.btn-line{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
 
-/* ── KNÖPFE: Tastenkappen mit Druckpunkt ──── */
-.btn{--edge:#9da39b;--face:linear-gradient(#fff,#f1f3ee);display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.625rem 1.25rem .75rem;border:none;border-radius:.5625rem;cursor:pointer;
-  background:var(--face);color:var(--ink);font-weight:700;line-height:1.2;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(23,25,28,.13),0 .3125rem 0 var(--edge),0 .375rem 0 rgba(23,25,28,.35),0 .625rem .625rem -.125rem rgba(23,25,28,.25);transition:transform .07s,box-shadow .07s;}
-.btn:hover{transform:translateY(-.0625rem);--face:#fff;}
-.btn:active{transform:translateY(.25rem);box-shadow:inset 0 1px .1875rem rgba(23,25,28,.25),inset 0 0 0 1px rgba(23,25,28,.13),0 .0625rem 0 var(--edge);}
-.btn-primary,.btn-green,.btn-orange{--face:linear-gradient(#ff6a38,#ff4b12 45%);--edge:#a92c05;}
-.btn-primary:hover,.btn-green:hover,.btn-orange:hover{--face:linear-gradient(#ff8257,#ff6433 45%);}
-.btn-sm{min-height:2.625rem;padding:.5rem 1rem .5625rem;}
-.btn-xs{min-height:2.25rem;padding:.3125rem .75rem .4375rem;font-size:1rem;}
-.btn:disabled{background:none;color:var(--muted);box-shadow:inset 0 0 0 2px #a5aba3;cursor:default;transform:none;}
-kbd{display:inline-block;min-width:1.9em;padding:.12em .5em .2em;border:1px solid var(--line);border-radius:.375rem;background:linear-gradient(#fff,#f1f3ee);color:var(--ink);
-  box-shadow:0 2px 0 #9da39b;font:700 .95em/1.35 'Segoe UI',Arial,sans-serif;text-align:center;}
+/* ── KNÖPFE ──────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2.5rem;padding:0 1rem;border:1px solid var(--line-2);border-radius:.5rem;cursor:pointer;
+  background:var(--paper);color:var(--ink);font-size:.9375rem;font-weight:500;line-height:1;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s;}
+.btn:hover{background:var(--white);border-color:var(--ink);}
+.btn:active{background:#e9ebf0;transform:translateY(1px);}
+.btn-primary,.btn-green,.btn-orange{background:var(--signal);border-color:var(--signal);color:var(--white);}
+.btn-primary:hover,.btn-green:hover,.btn-orange:hover{background:var(--signal-text);border-color:var(--signal-text);}
+.btn-primary:active,.btn-green:active,.btn-orange:active{background:#9f2908;border-color:#9f2908;}
+.btn-sm,.btn-xs{height:2rem;padding:0 .75rem;}
+.btn:disabled{background:var(--paper);border-color:var(--line);color:var(--ink-2);cursor:default;transform:none;}
+.btn-quiet{height:2rem;padding:0;border:none;border-radius:.25rem;background:none;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em;}
+.btn-quiet:hover{background:none;text-decoration-color:var(--ink);}
+.btn-quiet:active{background:none;color:var(--ink-2);transform:none;}
+kbd{display:inline-block;min-width:1.625em;padding:0 .3125em;border:1px solid var(--line-2);border-radius:.25rem;background:var(--white);color:var(--ink);font:500 1em/1.4 var(--mono);text-align:center;}
 
-/* Gehäuse mit vier Schrauben */
-.case{background:var(--screw) .5rem .5rem/.75rem no-repeat,var(--screw) right .5rem top .5rem/.75rem no-repeat,var(--screw) .5rem calc(100% - .5rem)/.75rem no-repeat,var(--screw) right .5rem bottom .5rem/.75rem no-repeat,var(--case);border-radius:1rem;box-shadow:var(--raise);}
-/* Kontrolllampe */
-.lamp{display:inline-block;flex:none;width:.75rem;height:.75rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 45%),var(--lamp,#737a73);box-shadow:0 0 0 .1875rem #c3c8c0,0 0 0 .25rem rgba(23,25,28,.3);}
-.stamp{position:absolute;padding:.125rem .625rem .1875rem;border:.1875rem solid currentColor;border-radius:.375rem;background:var(--key);color:var(--green);font-weight:900;font-stretch:112%;font-size:1rem;line-height:1.3;transform:rotate(-7deg);}
-
-/* ── KOPFZEILE: Bedienleiste mit einrastenden Tasten ── */
-#navbar{position:fixed;inset:0 0 auto;z-index:100;height:var(--nav);display:flex;align-items:center;gap:1.25rem;padding:0 1.5rem;background:var(--case);box-shadow:inset 0 -1px 0 rgba(23,25,28,.14),0 .1875rem 0 #a5aba3,0 .25rem 0 rgba(23,25,28,.3),0 .75rem 1rem -.25rem rgba(23,25,28,.22);white-space:nowrap;}
+/* ── KOPFZEILE ───────────────────────────── */
+#navbar{position:fixed;inset:0 0 auto;z-index:100;height:var(--nav);display:flex;align-items:stretch;padding:0 var(--margin);background:var(--paper);border-bottom:1px solid var(--line);white-space:nowrap;font-size:.9375rem;}
 #navbar[hidden],.nav-player[hidden]{display:none;}
-.nav-logo{order:-2;background:none;border:none;cursor:pointer;font-weight:900;font-stretch:120%;font-size:1.1rem;letter-spacing:-.03em;}
-.nav-btns{order:-1;display:flex;gap:.1875rem;margin-right:auto;padding:.25rem .25rem .375rem;background:#a5aba3;border-radius:.6875rem;box-shadow:var(--sunk);}
-.nav-btns .btn{position:relative;min-height:0;height:2.375rem;padding:0 .9375rem .125rem;border-radius:.5rem;box-shadow:inset 0 1px 0 #fff,0 .1875rem 0 #6f766e;}
-.nav-btns .btn:hover{transform:none;}
-.nav-btns .btn[aria-current]{transform:translateY(.1875rem);background:linear-gradient(#dfe2db,#eceee8);box-shadow:inset 0 .125rem .25rem rgba(23,25,28,.25);}
-.nav-btns .btn::after{content:'';position:absolute;left:50%;bottom:.1875rem;width:1.25rem;height:.1875rem;margin-left:-.625rem;border-radius:1rem;background:#c3c8c0;}
-.nav-btns .btn[aria-current]::after{background:var(--orange);}
-.nav-wallet{display:flex;gap:.5rem;font-weight:500;}
-.nav-wallet>span{display:flex;align-items:center;gap:.4375rem;height:2.375rem;padding:0 .75rem;border-radius:.4375rem;background:var(--glass);box-shadow:var(--glass-edge);color:var(--on-dark);}
-.nav-wallet b{display:inline-block;font:700 1rem/1 var(--mono);color:var(--yellow);} .nav-wallet .i{color:var(--yellow);}
-.nav-player{display:flex;align-items:center;gap:.5rem;background:none;border:none;cursor:pointer;font-weight:700;max-width:11.25rem;}
+.nav-logo,.wordmark{font-size:1rem;font-weight:600;letter-spacing:-.01em;}
+.nav-logo{background:none;border:none;cursor:pointer;margin-right:2.5rem;}
+.nav-btns{display:flex;gap:1.75rem;margin-right:auto;}
+.nav-link{position:relative;background:none;border:none;cursor:pointer;font-weight:500;color:var(--ink-2);transition:color .12s;}
+.nav-link:hover{color:var(--ink);}
+.nav-link[aria-current]{color:var(--ink);}
+/* Der Unterstrich sitzt auf der Haarlinie der Kopfzeile */
+.nav-link[aria-current]::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--signal);}
+.nav-wallet{display:flex;align-items:center;color:var(--ink-2);}
+.nav-wallet>span+span::before{content:'·';margin:0 .5rem;}
+.nav-wallet b{display:inline-block;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;}
+.nav-player{display:flex;align-items:center;gap:.5rem;margin-left:1.5rem;background:none;border:none;cursor:pointer;font-weight:500;max-width:12rem;}
 .nav-player span{overflow:hidden;text-overflow:ellipsis;}
-.nav-player svg{width:2.5rem;flex:none;transition:transform .35s var(--spring);}
-.nav-player:hover span{text-decoration:underline;} .nav-player:hover svg{transform:rotate(-10deg) scale(1.12);}
+.nav-player svg{width:1.75rem;flex:none;}
+.nav-player:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;}
 
 /* ── KLEINTEILE ──────────────────────────── */
-.chip{display:inline-flex;align-items:center;gap:.375rem;font-weight:800;}
-.rewards .chip,.fly-result .chip{background:var(--yellow);border-radius:.4375rem;padding:.3125rem .75rem;color:var(--ink);}
-.banner,.note{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:.875rem 1.25rem;margin:1rem 0;background:linear-gradient(#ffcd45,var(--yellow));border-radius:var(--radius);box-shadow:var(--raise);}
-.note{background:var(--case);}
-.warn-note{background:#ffd3c4;}
+.chip{display:inline-flex;align-items:center;gap:.375rem;font-weight:500;}
+/* Hinweiszeile: ein Strich links, ein stiller Knopf */
+.banner,.note{display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap;margin-top:1rem;padding:.25rem 0 .25rem 1rem;border-left:2px solid var(--ink);}
+.warn-note{border-left-color:var(--red);}
 .banner .btn,.note .btn{flex:none;}
-#toast{position:fixed;left:50%;bottom:1.75rem;z-index:999;transform:translate(-50%,10rem);visibility:hidden;background:var(--glass);box-shadow:inset 0 0 0 1px #000,0 0 0 .375rem var(--panel),0 .625rem 0 .125rem #a5aba3,0 1.25rem 2rem rgba(23,25,28,.45);color:var(--on-dark);border-radius:var(--radius);padding:.875rem 1.375rem;font-weight:700;pointer-events:none;transition:transform .5s var(--spring),visibility .25s;}
-#toast.show{transform:translate(-50%,0);visibility:visible;}
-.confetti-piece{position:fixed;z-index:998;width:.5625rem;height:1rem;pointer-events:none;animation:fall 2s ease-in forwards;}
-@keyframes fall{80%{opacity:1;}to{transform:translateY(105vh) rotate(640deg);opacity:0;}}
+.note .btn:not(.btn-orange),.banner .btn:not(.btn-green){height:2rem;padding:0;border:none;border-radius:.25rem;background:none;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em;}
+.note .btn:not(.btn-orange):hover,.banner .btn:not(.btn-green):hover{text-decoration-color:var(--ink);}
+#toast{position:fixed;left:50%;bottom:1.5rem;z-index:999;transform:translate(-50%,.5rem);opacity:0;visibility:hidden;background:var(--ink);color:var(--paper);border-radius:.5rem;padding:.75rem 1rem;font-size:.9375rem;font-weight:500;box-shadow:var(--shadow);pointer-events:none;transition:transform .16s ease-out,opacity .16s ease-out,visibility .16s;}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;}
+.confetti-piece{display:none;}
 noscript{display:block;padding:2.5rem;}
 
-@media (max-width:1180px){#navbar{gap:.625rem;padding:0 .75rem;}.nav-btns .btn{padding:0 .5rem .125rem;}.nav-logo{font-size:.9rem;}.nav-player{max-width:6rem;}.nav-player svg{width:2rem;}.nav-wallet{gap:.25rem;}.nav-wallet>span{padding:0 .5rem;gap:.3125rem;}.nav-wallet .i{display:none;}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;}.confetti-piece{display:none;}}
+@media (max-width:1100px){.nav-logo{margin-right:1.5rem;}.nav-btns{gap:1rem;}.nav-player{margin-left:1rem;max-width:7rem;}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;}}

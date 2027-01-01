@@ -1,41 +1,68 @@
-// Hände als Astronautenhandschuhe. Der passende Finger ist farbig, darüber schwebt die Taste, die er tippt.
+// Hände als Strichzeichnung von oben, wie auf einer Sicherheitskarte. Die Nägel tragen die Fingerfarbe der Tastatur.
+// Jeder Finger ist ein <g data-f="li">: css färbt ihn mit .on (getönt) oder .bad (rot umrandet), siehe setHands().
 import { FINGER_MAP, FINGER_COLORS_CSS as COLORS, NUMPAD_ROWS, NUMPAD_FINGER_MAP } from '../data/keyboard.js';
 
-const INK = '#17191c', GLOVE = '#fafbf8', SHADE = '#d3d7d0', ORANGE = '#ff4b12';
-// Linke Hand von oben, die rechte ist gespiegelt: [Finger, Ansatz x/y, Spitze x/y, Breite]
-const FINGERS = [['p',66,196,34,120,31],['r',94,180,76,74,34],['m',125,176,124,54,35],['i',155,182,172,76,34]];
-const THUMB = 'M158 246 Q196 236 222 198';
-const PALM = 'M68 202 L94 190 L125 186 L153 192 L164 240 L146 276 H86 L68 244Z';
-const CAP = 34;   // Tastenhöhe
+// Linke Hand, die rechte ist gespiegelt. Pro Finger: Ansatz x/y, Spitze x/y, Breite am Ansatz, an der Spitze
+const FINGERS = {p:[56,150,45,88,25,20.5], r:[85,136,79,50,27.5,23], m:[116,130,116,34,28,24], i:[147,136,155,52,28,23.5]};
+const THUMB = [166,214,208,166,35,27.5];
+const W = 240, TOP = -22, BOTTOM = 280, CAP = 30;
+const n1 = v => Math.round(v*10)/10;
 
-const stroke = (d, color, w, cap='round') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
-const part = ([,x,y,tx,ty], from, to=1) => `M${x+(tx-x)*from} ${y+(ty-y)*from} L${x+(tx-x)*to} ${y+(ty-y)*to}`;
+// Punkt im Finger: t = 0 am Ansatz, 1 an der Spitze (Mitte der Kuppe); v = quer, nach rechts positiv
+function frame([bx,by,tx,ty,wb,wt]){
+  const len = Math.hypot(tx-bx,ty-by), dx = (tx-bx)/len, dy = (ty-by)/len;
+  const at = (t, v=0) => `${n1(bx+dx*len*t-dy*v)} ${n1(by+dy*len*t+dx*v)}`;
+  return {at, len, w:t => wb+(wt-wb)*t, r:wt/2};
+}
+// Seiten leicht gewölbt, Kuppe als Halbkreis: von links unten über die Spitze nach rechts unten
+function sides(f, from=0){
+  const {at, w, r} = frame(f), a = w(from)/2, mid = (from+1)/2, b = w(mid)/2+.5*(1-from);
+  return `M${at(from,-a)} Q${at(mid,-b)} ${at(1,-r)} A${r} ${r} 0 0 1 ${at(1,r)} Q${at(mid,b)} ${at(from,a)}`;
+}
+const nail = (f, long) => { const {at, w, len} = frame(f), nw = w(.9)*.33, n0 = 1-long/len, n1t = 1-2.5/len;
+  return `<path class="h-nail" d="M${at(n0,-nw)} L${at(n1t,-nw)} A${n1(nw)} ${n1(nw)} 0 0 1 ${at(n1t,nw)} L${at(n0,nw)} Q${at(n0-2.5/len,0)} ${at(n0,-nw)}Z"/>`; };
+const crease = (f, t, part=.27) => { const {at, w, len} = frame(f), a = w(t)*part; return `<path class="h-crease" d="M${at(t,-a)} Q${at(t+3/len,0)} ${at(t,a)}"/>`; };
+// Getönte Fläche und kräftiger Rand liegen genau auf dem Umriss; am Ansatz schliesst ein Bogen
+const tint = (f, from) => { const {at, w} = frame(f); return `<path class="f-fill" d="${sides(f,from)} Q${at(from-.09,0)} ${at(from,-w(from)/2)}Z"/><path class="f-edge" d="${sides(f,from)}"/>`; };
+const fingerParts = f => tint(f,0)+crease(f,.42)+crease(f,.7)+nail(f,14.5);
+const thumbParts = () => tint(THUMB,.3)+crease(THUMB,.55)+nail(THUMB,16);
 
-// active: Liste der farbigen Finger ('li', 'rp', 'thumb' …), null = alle. keys: {Finger: ['f','r']}
-export function renderHandSVG(side, active, keys={}, top=20){
-  const s = side[0], on = f => active?.includes(f==='thumb' ? f : s+f);
-  const shape = (color, more) => FINGERS.map(f => stroke(part(f,0),color,f[5]+more)).join('')+stroke(THUMB,color,38+more)
-    +`<path d="${PALM}" fill="${color}" stroke="${color}" stroke-width="${34+more}" stroke-linejoin="round"/>`;
-  const cuff = `<rect x="58" y="282" width="116" height="40" rx="9" fill="${ORANGE}" stroke="${INK}" stroke-width="4"/><path d="M58 300 H174" stroke="${INK}" stroke-width="4"/>`;
-  const fingers = FINGERS.map(f => {
-    const color = COLORS[s+f[0]], lit = on(f[0]);
-    return (lit ? stroke(part(f,.22),color,f[5]) : stroke(part(f,.66),active ? SHADE : color,f[5]))
-      +[.34,.6].map(t => { const [,x,y,tx,ty,w] = f, px = x+(tx-x)*t, py = y+(ty-y)*t, l = Math.hypot(tx-x,ty-y), nx = (ty-y)/l*w*.3, ny = -(tx-x)/l*w*.3;
-        return stroke(`M${px-nx} ${py-ny} Q${px+(tx-x)/l*4} ${py+(ty-y)/l*4} ${px+nx} ${py+ny}`,INK,2.5); }).join('');
-  }).join('');
-  const thumb = (on('thumb') ? stroke('M184 236 Q206 222 222 198',ORANGE,38) : '')+stroke('M190 217 Q199 222 204 232',INK,2.5);
-  const mirror = side==='right' ? 'transform="translate(256 0) scale(-1 1)"' : '', mx = x => side==='right' ? 256-x : x;
-  const caps = FINGERS.flatMap(([f,,,tx,ty,w]) => (keys[s+f]||[]).map((k,i,all) => {
-    const label = k==='Shift' ? '⇧' : k==='ß' ? k : k.toUpperCase(), y = ty-w/2-12-CAP-(all.length-1-i)*(CAP+8), x = mx(tx)-CAP/2;
-    return `<rect x="${x}" y="${y+5}" width="${CAP}" height="${CAP}" rx="7" fill="${INK}"/><rect x="${x}" y="${y}" width="${CAP}" height="${CAP}" rx="7" fill="${COLORS[s+f]}" stroke="${INK}" stroke-width="3"/>
-      <text x="${x+CAP/2}" y="${y+CAP/2+7}" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}">${label}</text>`;
+// Umriss in einem Zug: Handkante, vier Finger mit runden Zwischenräumen, Daumenbogen, Daumen, Ballen. Unten offen.
+function outline(){
+  const fr = f => frame(f), list = ['p','r','m','i'].map(k => FINGERS[k]), T = fr(THUMB);
+  const xy = s => s.split(' ').map(Number);
+  const up = f => { const {at, w, r} = fr(f), b = w(.5)/2+.5; return ` Q${at(.5,-b)} ${at(1,-r)} A${r} ${r} 0 0 1 ${at(1,r)} Q${at(.5,b)} ${at(0,w(0)/2)}`; };
+  const web = (a, b, drop) => { const A = fr(a), B = fr(b), [ax,ay] = xy(A.at(0,A.w(0)/2)), [bx,by] = xy(B.at(0,-B.w(0)/2));
+    return ` C${n1(ax+.3)} ${n1(ay+drop)} ${n1(bx-.3)} ${n1(by+drop)} ${bx} ${by}`; };
+  const P = fr(list[0]), I = fr(list[3]);
+  return `M57 ${BOTTOM+10} C55 268 43.5 246 41.5 216 C40.4 198 ${P.at(-.4,-list[0][4]/2)} ${P.at(0,-list[0][4]/2)}`
+    +up(list[0])+web(list[0],list[1],6)+up(list[1])+web(list[1],list[2],5)+up(list[2])+web(list[2],list[3],5)+up(list[3])
+    +` C${I.at(-.28,I.w(0)/2)} ${T.at(.12,-T.w(.12)/2-2)} ${T.at(.3,-T.w(.3)/2)} Q${T.at(.65,-T.w(.65)/2-.5)} ${T.at(1,-T.r)} A${T.r} ${T.r} 0 0 1 ${T.at(1,T.r)} Q${T.at(.5,T.w(.5)/2+.5)} ${T.at(0,T.w(0)/2)}`
+    +` C${T.at(-.25,T.w(0)/2)} 160 256 155 ${BOTTOM+10}`;
+}
+const OUTLINE = outline();
+
+// on: Finger, die von Anfang an getönt sind ('li', 'rp', 'thumb' …). keys: {Finger: ['f']} schweben als Taste über der Fingerspitze.
+export function renderHandSVG(side, on=[], keys={}){
+  const s = side[0], mirror = side==='right' ? ` transform="translate(${W} 0) scale(-1 1)"` : '', mx = x => side==='right' ? W-x : x;
+  const fingers = Object.entries(FINGERS).map(([k,f]) => `<g class="finger ${on.includes(s+k)?'on':''}" data-f="${s+k}" style="--f:${COLORS[s+k]}">${fingerParts(f)}</g>`).join('');
+  const caps = Object.entries(FINGERS).flatMap(([k,f]) => (keys[s+k]||[]).map((key,n) => {
+    const label = key==='Shift' ? 'Shift' : key==='ß' ? key : key.toUpperCase(), w = label.length>1 ? 50 : CAP;
+    const tipY = f[3]-f[5]/2, x = Math.max(1,Math.min(W-w-1,mx(f[2])-w/2)), y = tipY-9-CAP-n*(CAP+4);
+    return `<path class="h-lead" d="M${mx(f[2])} ${tipY-2} V${y+CAP}"/><g style="--f:${COLORS[s+k]}"><rect class="h-cap" x="${n1(x)}" y="${n1(y)}" width="${w}" height="${CAP}" rx="3"/>
+      <text class="h-cap-text" x="${n1(x+w/2)}" y="${n1(y+CAP/2)}" dy=".36em" text-anchor="middle">${label}</text></g>`;
   })).join('');
-  return `<svg viewBox="0 ${top} 256 ${326-top}" aria-hidden="true"><g ${mirror}>${cuff}${shape(INK,8)}${shape(GLOVE,0)}${fingers}${thumb}
-    <path d="M84 214 Q114 200 146 214" fill="none" stroke="${SHADE}" stroke-width="5" stroke-linecap="round"/></g>
-    <circle cx="${mx(115)}" cy="246" r="19" fill="${INK}"/><text x="${mx(115)}" y="253" text-anchor="middle" font-size="20" font-weight="800" fill="${GLOVE}">${side==='left'?'L':'R'}</text>${caps}</svg>`;
+  return `<svg class="hand" viewBox="0 ${TOP} ${W} ${BOTTOM-TOP}" aria-hidden="true"><g${mirror}><path class="h-skin" d="${OUTLINE}"/>${fingers}
+    <g class="finger ${on.includes('thumb')?'on':''}" data-f="thumb">${thumbParts()}</g></g>${caps}</svg>`;
 }
 
-export function renderHandDiagram(lesson){
+// Färbt die Finger aller Hände in einem Element: states = {li:'on', rp:'bad', thumb:'on'}
+export function setHands(root, states={}){
+  root?.querySelectorAll('.finger').forEach(g => { const st = states[g.dataset.f]; g.classList.toggle('on', st==='on'); g.classList.toggle('bad', st==='bad'); });
+}
+
+// Welche Finger die neuen Tasten einer Lektion tippen: {keys, on}
+export function lessonFingers(lesson){
   const keys = {};
   const add = (f, k) => { (keys[f] ||= []).push(k); };
   if(lesson.useNumpad) NUMPAD_ROWS.flat().forEach(k => add(NUMPAD_FINGER_MAP[k],k));
@@ -43,9 +70,7 @@ export function renderHandDiagram(lesson){
     if(k==='Shift'){ add('lp',k); add('rp',k); }
     else if(FINGER_MAP[k.toLowerCase()]) add(FINGER_MAP[k.toLowerCase()],k);
   }
-  const active = [...Object.keys(keys), ...(lesson.newKeys?.includes(' ') ? ['thumb'] : [])];
-  // Platz für die höchste Tastenreihe, bei beiden Händen gleich, damit sie auf einer Linie liegen
-  const top = Math.min(20, ...FINGERS.flatMap(([f,,,,ty,w]) => ['l','r'].map(s => keys[s+f] ? ty-w/2-16-keys[s+f].length*(CAP+8) : 20)));
-  const hand = (side, label) => `<figure class="hand-diagram">${renderHandSVG(side, active.length ? active : null, keys, top)}<figcaption>${label}</figcaption></figure>`;
-  return `<div class="hands-wrap">${lesson.useNumpad ? '' : hand('left','Linke Hand')}${hand('right','Rechte Hand')}</div>`;
+  const on = [...Object.keys(keys), ...(lesson.newKeys?.includes(' ') ? ['thumb'] : [])];
+  // Über der Fingerspitze ist Platz für eine Taste. Der Nummernblock zeigt seine Tasten selbst.
+  return {on, keys:Object.values(keys).some(list => list.length>1) ? {} : keys};
 }

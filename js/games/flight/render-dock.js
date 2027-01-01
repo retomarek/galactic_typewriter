@@ -34,7 +34,7 @@ export function renderDock(c, g){
     }
     c.strokeStyle = color; c.lineWidth = now ? 4 : 2;
     c.beginPath(); c.moveTo(x,port.y-w-8); c.lineTo(x,port.y+w+8); c.stroke();
-    c.fillStyle = color; c.font = '800 15px Archivo,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = color; c.font = '600 15px "Instrument Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     c.fillText(done ? '✓' : s.stops.length>1 ? `Stopp ${i+1}` : 'Stopp', x, port.y+w+26);
   });
 

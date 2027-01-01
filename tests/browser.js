@@ -257,7 +257,24 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
     await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
 });
 
-const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), sharpS(),
+// Nur mit --shots: die Bildschirme des neuen Designs in allen Fenstergrössen
+const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
+  if(!SHOTS) return;
+  const show = (q, ...a) => q.evaluate(async a => (await import('./js/ui/dom.js')).show(...a), a);
+  await Promise.all([[1366,768],[1440,900],[1920,1080],[2560,1440],[3440,1440],[911,512]].map(async ([width,height]) => {
+    const home = await open({width,height}); await shot(home,`w${width}-start`); await home.close();
+    const q = await open({width,height},'?test=1');
+    await shot(q,`w${width}-karte`);
+    await show(q,'lesson',{id:10}); await shot(q,`w${width}-erklaerung`);
+    await show(q,'lesson',{id:10,mode:'practice'}); await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor'); await q.keyboard.press('f'); await q.keyboard.press('x');
+    await shot(q,`w${width}-uebung`);
+    await show(q,'lesson',{id:10,mode:'blind'}); await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+    await shot(q,`w${width}-blindflug`);
+    await q.close();
+  }));
+});
+
+const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), sharpS(),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');

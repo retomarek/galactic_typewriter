@@ -1,67 +1,34 @@
-/* Bewegung. Alles ist ohne Animation vollständig sichtbar; bei prefers-reduced-motion schaltet base.css sie ab.
-   .enter setzt show() in js/ui/dom.js beim Bildschirmwechsel, --dir ist die Richtung in der Kopfzeile (-1, 0, 1). */
-@keyframes rise{from{opacity:0;transform:translate(calc(var(--dir,0)*3rem),1.25rem);}}
-@keyframes drop{from{opacity:0;transform:translateY(-2rem) scale(1.3);}}
-@keyframes pop{from{opacity:0;transform:scale(0);}}
-@keyframes float{50%{transform:translateY(-5px);}}
+/* Bewegung: fünf Effekte, nur transform und opacity, ohne Federn. Alles ist auch ohne Animation vollständig sichtbar;
+   bei prefers-reduced-motion schaltet base.css sie ab. .enter setzt show() in js/ui/dom.js beim Bildschirmwechsel. */
+@keyframes rise{from{opacity:0;transform:translateY(.5rem);}}
+@keyframes appear{from{opacity:0;}}
+@keyframes float{50%{transform:translateY(-6px);}}
 @keyframes flicker{50%{transform:scaleY(.7);}}
-@keyframes spin{to{transform:rotate(360deg);}}
-@keyframes drift{to{transform:translateX(-100px);}}
-@keyframes roll{from{transform:translateX(-100px);}}
-@keyframes press{40%{transform:translateY(.11em);}}
-@keyframes draw{from{stroke-dasharray:0 1;}to{stroke-dasharray:1 0;}}
-@keyframes ping{from{opacity:.9;transform:scale(1);}to{opacity:0;transform:scale(1.35);}}
-@keyframes snap{from{opacity:0;transform:translate(3.5rem,-1rem) rotate(9deg);}}
-@keyframes slam{from{opacity:0;transform:scale(3.2) rotate(-50deg);}}
-@keyframes swing{from{transform:rotate(-90deg);}}
-@keyframes strike{from{transform:translateY(0);}}
-@keyframes shake{25%{transform:translate(-.1875rem,.25rem);}75%{transform:translate(.1875rem,.25rem);}}
-@keyframes door-up{to{transform:translateY(-101%);}} @keyframes door-down{to{transform:translateY(101%);}}
-@keyframes hands-left{from{opacity:0;transform:translate(-2rem,2rem) rotate(-8deg);}} @keyframes hands-right{from{opacity:0;transform:translate(2rem,2rem) rotate(8deg);}}
+@keyframes draw{from{transform:scaleX(0);}}
+@keyframes fly{from{transform:translateX(0);}}
 
-/* Auftritt, gestaffelt. Die Tippseite selbst bleibt ruhig. */
-.enter:is(#screen-map,#screen-shop,#screen-workshop,#screen-mission)>*{animation:rise .45s var(--out) backwards;}
-.enter>:nth-child(2){animation-delay:.05s !important;} .enter>:nth-child(3){animation-delay:.1s !important;} .enter>:nth-child(4){animation-delay:.15s !important;} .enter>:nth-child(n+5){animation-delay:.2s !important;}
-.enter .planet-icon{animation:pop .5s var(--spring) backwards;animation-delay:calc(.25s + var(--n)*.05s);}
-.enter .logo-keys span{animation:press .32s ease-out backwards;animation-delay:calc(.35s + var(--n)*.11s);}
-.enter .player-card{animation:rise .5s var(--spring) backwards;} .enter .player-card:nth-child(2){animation-delay:.07s;} .enter .player-card:nth-child(n+3){animation-delay:.14s;}
-.enter .intro-key-card{animation:drop .5s var(--spring) backwards;} .enter .intro-key-card:nth-child(2){animation-delay:.08s;} .enter .intro-key-card:nth-child(n+3){animation-delay:.16s;}
-.enter .hand-diagram:first-child{animation:hands-left .55s var(--spring) backwards;} .enter .hand-diagram:last-child{animation:hands-right .55s var(--spring) backwards;}
+/* 1. Bildschirmwechsel. Die Startseite blendet nur ein, damit das Fenster an seinem Platz bleibt. */
+.screen.enter:not(#screen-home,#screen-play){animation:rise .16s ease-out backwards;}
+#screen-home.enter .home-body{animation:rise .16s ease-out backwards;}
 
-/* Zeichnungen */
-.float{animation:float 5s ease-in-out infinite;}
-.mid,.near,.ground{transition:transform .3s ease-out;}
-.parallax .near{transform:translate(calc(var(--mx,0)*9px),calc(var(--my,0)*6px));}
-.hero-window .mid{transform:translate(calc(var(--mx,0)*-14px),calc(var(--my,0)*-10px));}
-.hero-window .ground{transform:translate(calc(var(--mx,0)*10px),calc(var(--my,0)*6px));} .hero-window .near{transform:translate(calc(var(--mx,0)*26px),calc(var(--my,0)*18px));}
-.hero-window .spin{animation:spin 180s linear infinite;}
-.hero-rocket{animation:float 5s ease-in-out infinite;}
+/* 2. Karte: die geflogene Strecke zeichnet sich einmal, die Rakete fliegt an ihren Platz */
+.enter .trip-flown{animation:draw .6s ease-out backwards;}
+.enter .trip-fly{animation:fly .6s ease-out backwards;}
+
+/* 3. Fenster: Sterne und Rakete folgen der Maus ganz leicht, die Rakete schwebt */
+.mid,.near{transition:transform .3s ease-out;}
+.hero-window .mid{transform:translate(calc(var(--mx,0)*-4px),calc(var(--my,0)*-3px));}
+.hero-window .near{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px));}
+.parallax:not(.hero-window) .near{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px));}
+.hero-rocket{animation:float 6s ease-in-out infinite;}
+.float{animation:float 6s ease-in-out infinite;}
 .flame{transform-box:fill-box;transform-origin:50% 0;}
-:is(.hero-rocket,.rocket-slot,.mini-rocket,.shop-item:hover) .flame{animation:flicker .24s step-end infinite;}
-.marks{transform-box:view-box;} .lesson-planet:not(:disabled):hover .marks{animation:drift 9s linear infinite;}
-.next .planet-icon::after{animation:ping 1.8s ease-out infinite;} .next .mini-rocket{animation:float 2.4s ease-in-out infinite;}
-.next .planet-icon::before{content:'';position:absolute;inset:.125rem;border:.25rem solid var(--orange);border-radius:50%;}
+:is(.hero-rocket,.rocket-slot) .flame{animation:flicker .24s step-end infinite;}
 
-/* Die geflogene Route zeichnet sich beim Scrollen (Chrome, Safari), sonst steht sie einfach da */
-@supports (animation-timeline:view()){.route-line .flown{animation:draw linear both;animation-timeline:view();animation-range:entry 0% entry 100%;}}
+/* 4. Ergebnis: die Sterne erscheinen nacheinander */
+.enter .star-art.on{animation:appear .2s ease-out backwards;}
+.enter .star-art.on:nth-child(1){animation-delay:.2s;} .enter .star-art.on:nth-child(2){animation-delay:.32s;} .enter .star-art.on:nth-child(3){animation-delay:.44s;}
 
-/* Ergebnis: Planet, Sterne einzeln, Zeiger */
-.enter .result-title{animation:rise .45s var(--out) backwards;} .enter .result-planet .planet{animation:pop .8s var(--out) backwards;} .enter .result-planet .marks{animation:roll 1.6s var(--out);}
-.enter .star-art{animation:pop .35s var(--out) backwards;animation-delay:.3s;} .enter .star-art.on{animation:slam .45s cubic-bezier(.5,0,.3,1.25) backwards;}
-.enter .star-art.on:nth-child(1){animation-delay:.25s;} .enter .star-art.on:nth-child(2){animation-delay:.5s;} .enter .star-art.on:nth-child(3){animation-delay:.75s;}
-.enter .rewards .chip{animation:pop .4s var(--spring) .7s backwards;} .enter .needle{animation:swing 1.1s cubic-bezier(.3,0,.15,1) .3s backwards;}
+/* 5. Anschlag: Taste und Finger wechseln nur die Farbe, die Taste sitzt 1 px tiefer (css/screens.css). Sonst bewegt sich beim Tippen nichts. */
 
-/* Werkstatt: das neue Teil rastet ein */
-.snap svg{animation:snap .55s var(--spring);} .snap .callout{animation:rise .4s .15s backwards;}
-
-/* Tippen: nur als Antwort auf einen Anschlag */
-.console .mark-ok{animation:strike .06s ease-out;} .console .mark-bad{animation:shake .16s ease-in-out;}
-
-/* Start: Die Schleuse öffnet sich */
-#screen-play:has(#launch-status)::before,#screen-play:has(#launch-status)::after{content:'';position:absolute;z-index:3;left:0;right:0;height:50.5%;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),rgba(23,25,28,.18) 0 12.5%),var(--case);visibility:hidden;}
-#screen-play::before{top:0;border-bottom:1.25rem solid var(--yellow);border-image:repeating-linear-gradient(-45deg,#17191c 0 1.25rem,#ffc21a 0 2.5rem) 20;}
-#screen-play::after{bottom:0;}
-#screen-play.enter:has(#launch-status)::before{visibility:visible;animation:door-up .6s cubic-bezier(.7,0,.3,1) .15s forwards;} #screen-play.enter:has(#launch-status)::after{visibility:visible;animation:door-down .6s cubic-bezier(.7,0,.3,1) .15s forwards;}
-#fly-brief .card,.fly-result>*{animation:rise .4s var(--out) backwards;} .fly-result>:nth-child(n+3){animation-delay:.12s;}
-.fly-btn.hint{animation:none;}
-@media (prefers-reduced-motion:reduce){#screen-play::before,#screen-play::after{display:none;}}
+#fly-brief .card,.fly-result{animation:rise .16s ease-out backwards;}

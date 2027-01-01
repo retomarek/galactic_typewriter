@@ -329,7 +329,7 @@ export const SpaceTyper = {
       c.fillStyle='#eef0eb';
       c.beginPath();c.roundRect(l,top,ship.w,ship.h,7);c.fill();
       // Word
-      c.font='700 17px "Martian Mono",monospace';
+      c.font='500 17px "IBM Plex Mono",monospace';
       c.textAlign='center';c.textBaseline='middle';
       if(ship===this.currentTarget&&this.typedWord.length>0){
         const typed=ship.word.substring(0,this.typedWord.length);
@@ -361,19 +361,19 @@ export const SpaceTyper = {
       c.fillRect(0,H*0.25,W,H*0.45);
       c.textAlign='center';c.textBaseline='middle';
       c.fillStyle='#eef0eb';
-      c.font='900 44px Archivo,sans-serif';
+      c.font='600 44px "Instrument Sans",sans-serif';
       c.fillText('Geschafft für heute!',W/2,H*0.35);
       c.fillStyle='#ffc21a';
-      c.font='bold 22px Archivo,sans-serif';
+      c.font='600 22px "Instrument Sans",sans-serif';
       c.fillText(`Punkte: ${this.score}`,W/2,H*0.43);
       const oldHS=game.state.lessonProgress[this.lessonId]?.gameHighscore||0;
       if(this.score>=oldHS&&this.score>0){
         c.fillStyle='#6ce0a0';
-        c.font='bold 18px Archivo,sans-serif';
+        c.font='600 18px "Instrument Sans",sans-serif';
         c.fillText('Neuer Rekord!',W/2,H*0.50);
       }
       c.fillStyle='#eef0eb';
-      c.font='600 18px Archivo,sans-serif';
+      c.font='600 18px "Instrument Sans",sans-serif';
       c.fillText('Zurück mit Enter',W/2,H*0.58);
     }
   }

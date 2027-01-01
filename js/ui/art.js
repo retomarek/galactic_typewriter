@@ -1,6 +1,6 @@
 // Alle Zeichnungen des Spiels als SVG: Planeten, Figuren, Raketenteile und die Plakate der Missionen.
-// Flächig, ohne Verläufe. Die Klassen (float, near, spin, flame, marks) bewegt css/motion.css. Farben stehen hier, damit die Bilder zusammenpassen.
-const INK = '#17191c', PAPER = '#eef0eb', ORANGE = '#ff4b12', YELLOW = '#ffc21a', BLUE = '#2f5bea', GREY = '#b5bab3';
+// Flächig, ohne Verläufe. Die Klassen (float, near, flame) bewegt css/motion.css. Farben stehen hier, damit die Bilder zusammenpassen.
+const INK = '#0d1230', PAPER = '#f5f6f8', ORANGE = '#ff4b12', YELLOW = '#ffc21a', BLUE = '#2f5bea', GREY = '#b5bab3';
 let uid = 0;
 
 const svg = (w, h, body, cls='', slice=false) => `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"${slice?' preserveAspectRatio="xMidYMid slice"':''}>${body}</svg>`;
@@ -12,8 +12,13 @@ const at = (x, y, s, body, rot=0) => `<g transform="translate(${x} ${y}) rotate(
 
 // ── Planeten der Lektionen ────────────────────
 const PLANET_COLORS = [['#ff4b12','#c9330a','#ff8a5c'],['#2f5bea','#1f3fae','#7e9bef'],['#1f9a68','#13704a','#6cc287'],['#ffc21a','#d99a00','#ffe08a'],['#d8577f','#a93a5e','#f08bb0'],['#2b8c9e','#1b6472','#7accd8'],['#8a6a4f','#644a35','#b8977a']];
-export function planet(id){
+// klein: für die Zeilen des Flugplans, ohne Ring und Feinmuster
+export function planet(id, small){
   const [base, dark, light] = PLANET_COLORS[id*3%7], clip = `p${++uid}`;
+  if(small){
+    const mark = [rect(0,42,100,15,dark), circle(36,38,14,dark)+circle(66,66,9,dark), path('M0 50 Q25 34 50 50 T100 46 V68 Q75 80 50 66 T0 72Z',light), rect(0,28,100,11,light)+rect(0,58,100,15,dark), circle(64,36,17,light)][id%5];
+    return svg(100,100,`<clipPath id="${clip}"><circle cx="50" cy="50" r="46"/></clipPath>${circle(50,50,46,base)}<g clip-path="url(#${clip})">${mark}${path('M50 0 A50 50 0 0 1 50 100 A68 68 0 0 0 80 50 A68 68 0 0 0 50 0Z',dark,'opacity=".5"')}</g>`,'planet');
+  }
   const marks = [
     rect(0,30,100,9,light)+rect(0,46,100,15,dark)+rect(0,68,100,6,light),
     circle(34,36,10,dark)+circle(62,60,14,dark)+circle(66,28,6,dark)+circle(32,68,6,dark),
@@ -91,20 +96,40 @@ export const poster = id => { const [bg, body, main] = SCENES[id]; return svg(40
 export const livePoster = id => { const [bg, body, main] = SCENES[id]; return svg(400,220,rect(0,0,400,220,bg)+body,'poster',true)+`<div class="near">${svg(400,220,main,'poster float',true)}</div>`; };
 
 // Kleine Rakete auf der Karte: «Hier bist du»
-export const miniRocket = () => svg(40,60,`<g class="flame">${path('M14 44 H26 L20 60Z',YELLOW)}</g>${path('M12 28 L3 46 L13 42Z M28 28 L37 46 L27 42Z',ORANGE)}${path('M20 2 C28 12 30 26 28 44 H12 C10 26 12 12 20 2Z',PAPER)}${path('M20 2 C24 7 27 13 28 20 H12 C13 13 16 7 20 2Z',ORANGE)}${circle(20,28,4.5,INK)}`,'mini-rocket');
+// turn: Flugrichtung in Grad, 0 zeigt nach oben
+export const miniRocket = (turn=38) => `<svg class="mini-rocket" viewBox="-32 -32 64 64" aria-hidden="true"><g transform="rotate(${turn}) translate(-20 -30)">${`<g class="flame">${path('M14 44 H26 L20 60Z',YELLOW)}</g>${path('M12 28 L3 46 L13 42Z M28 28 L37 46 L27 42Z',ORANGE)}${path('M20 2 C28 12 30 26 28 44 H12 C10 26 12 12 20 2Z',PAPER)}${path('M20 2 C24 7 27 13 28 20 H12 C13 13 16 7 20 2Z',ORANGE)}${circle(20,28,4.5,INK)}`}</g></svg>`;
 
-// Stern auf der Ergebnisseite, als Aufkleber mit dickem Rand
+// Sterne: an ist Gold mit feiner Kante, aus ist ein Umriss
 const STAR = 'M50 6 L63 35 L95 39 L71 61 L78 93 L50 77 L22 93 L29 61 L5 39 L37 35Z';
-export const starArt = on => svg(100,106,on
-  ? path(STAR,INK,`stroke="${INK}" stroke-width="9" stroke-linejoin="round" transform="translate(0 6)"`)+path(STAR,ORANGE,`stroke="${INK}" stroke-width="7" stroke-linejoin="round"`)+path('M50 6 L50 77 L22 93 L29 61 L5 39 L37 35Z','#ff8a5c','opacity=".75"')
-  : path(STAR,'none',`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-dasharray="7 8" opacity=".55"`),`star-art ${on?'on':'off'}`);
+export const starArt = on => svg(100,100,path(STAR,on?'#f5b921':'none',`stroke="${on?'#f5b921':'currentColor'}" stroke-width="${on?5:3}" stroke-linejoin="round"`),`star-art ${on?'on':'off'}`);
+export const starIcon = on => svg(100,100,path(STAR,on?'#e8a400':'none',`stroke="${on?'#9a6a00':'#8b92a5'}" stroke-width="7" stroke-linejoin="round"`),`star ${on?'on':''}`);
 
-// Startseite: Blick durchs Fenster. Der Planet dreht sich, darum liegen die Krater rundherum.
-const ring = [[0,330,46],[38,210,80],[66,350,34],[105,300,58],[140,180,40],[170,345,50],[205,260,76],[240,360,30],[268,190,52],[300,320,64],[332,370,28]];
+// ── Saturn: gross im Fenster der Startseite, klein am Ende des Reisebands ──
+const SAND = '#e6c067', SAND_DARK = '#cf9f45', SAND_LIGHT = '#f2dca0', RING = '#f5f6f8', RING_DIM = '#aab1c8';
+const arcFront = (rx, ry) => `M${-rx} 0 A${rx} ${ry} 0 0 0 ${rx} 0`;
+function saturn(r, tilt, extra=''){
+  const clip = `s${++uid}`, e = (rx, ry, color, w, more='') => `<ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${color}" stroke-width="${w}" ${more}/>`;
+  const f = (rx, ry, color, w, more='') => `<path d="${arcFront(rx,ry)}" fill="none" stroke="${color}" stroke-width="${w}" ${more}/>`;
+  const rings = draw => draw(r*1.5,r*.36,RING_DIM,r*.11)+draw(r*1.84,r*.45,RING,r*.2)+draw(r*2.14,r*.53,RING_DIM,r*.035);
+  return `<g transform="rotate(${tilt})">${rings(e)}<clipPath id="${clip}"><circle r="${r}"/></clipPath>${circle(0,0,r,SAND)}
+    <g clip-path="url(#${clip})">${rect(-r,-r*.62,r*2,r*.16,SAND_LIGHT)}${rect(-r,-r*.3,r*2,r*.24,SAND_DARK)}${rect(-r,r*.12,r*2,r*.1,SAND_LIGHT)}${rect(-r,r*.4,r*2,r*.2,SAND_DARK)}${rect(-r,r*.74,r*2,r*.1,SAND_LIGHT)}
+    ${path(`M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${r*1.7} ${r*1.7} 0 0 0 0 ${-r}Z`,INK,'opacity=".2"')}</g>${rings(f)}${extra}</g>`;
+}
+const EARTH = circle(0,0,50,'#2f5bea')+`<clipPath id="earth"><circle r="50"/></clipPath><g clip-path="url(#earth)">${path('M-44 -18 Q-20 -40 2 -26 T30 -10 Q22 12 -2 8 T-40 14Z M8 26 Q28 14 44 30 L30 52 H10Z','#6cc287')}${path('M0 -50 A50 50 0 0 1 0 50 A72 72 0 0 0 28 0 A72 72 0 0 0 0 -50Z',INK,'opacity=".25"')}</g>`;
+// Dünn gesäte Sterne für das Reiseband
+export const bandSky = () => `<svg class="goal-sky" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars([[40,30,1.6],[180,150,1.2],[330,60,1],[470,170,1.5],[610,24,1.2],[700,120,.9],[840,40,1.4],[930,165,1],[1060,20,1.1],[1150,110,.9],[1290,160,1.5],[1380,36,1.1],[1500,90,1.4],[1570,170,1],[260,100,.8],[760,70,.8],[1230,70,.8]],'#aab1c8')}</svg>`;
+export const tripEarth = () => `<svg class="trip-earth" viewBox="-50 -50 100 100" aria-hidden="true">${EARTH.replaceAll('earth',`e${++uid}`)}</svg>`;
+export const tripSaturn = () => `<svg class="trip-saturn" viewBox="-110 -60 220 120" aria-hidden="true">${saturn(44,-16)}</svg>`;
+
+// Startseite: Fenster ins All. Die Zeichnung hängt an der linken Fensterkante (xMin), damit die Umlaufbahn genau dort
+// vom Fenster aufs Papier wechselt: innen hell (im Fenster), aussen dunkel (eigenes SVG, links der Kante sichtbar).
+const HSTARS = [[60,80,2.4],[150,190,1.4],[250,60,1.8],[345,150,1.2],[455,70,2.2],[560,130,1.3],[690,80,1.8],[760,210,1.2],[40,330,1.3],[120,430,2.2],[215,330,1.2],[70,560,1.6],[30,700,1.2],[120,640,1.1],[330,840,1.6],[430,760,1.2],[520,900,2.2],[640,800,1.3],[735,900,1.7],[770,640,1.2],[600,960,1.1],[250,950,1.3],[90,900,1.8],[700,330,1.1],[300,250,1.1],[180,120,1.1],[400,950,1.1],[770,480,1.5],[20,200,1.1],[480,240,1]];
+const spark = (x, y, r) => path(`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`,PAPER);
+const hsvg = (body, cls='') => `<svg class="${cls}" viewBox="0 0 800 1000" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${body}</svg>`;
+const ORBIT = [600,168], SAT = 'translate(470 470)', TILT = 18;
+const orbit = (color, more='') => `<g transform="${SAT} rotate(${TILT})"><ellipse rx="${ORBIT[0]}" ry="${ORBIT[1]}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${more}</g>`;
 export const hero = () => `<div class="hero-art">
-  ${svg(700,900,rect(0,0,700,900,INK)+stars([[80,90,3],[190,210],[300,70,2],[420,160,3],[610,90],[90,380],[640,330,3],[250,330],[560,230],[40,560,3],[150,640],[360,250,1.5],[480,60,1.5],[130,290,1.5],[60,720],[30,200,1.5],[670,200,1.5]]),'',true)}
-  <div class="mid">${svg(700,900,`${circle(560,170,62,YELLOW)}${circle(584,156,62,INK,'opacity=".14"')}<ellipse cx="560" cy="170" rx="104" ry="20" fill="none" stroke="${PAPER}" stroke-width="7" stroke-dasharray="262 200" stroke-dashoffset="-2" transform="rotate(-16 560 170)"/>`,'',true)}</div>
-  <div class="ground">${svg(700,900,circle(520,900,430,ORANGE),'',true)}
-    <div class="spin">${svg(860,860,ring.map(([a,d,r]) => circle(Math.round(430+Math.cos(a*Math.PI/180)*d),Math.round(430+Math.sin(a*Math.PI/180)*d),r,'#c9330a')).join(''))}</div>
-    ${svg(700,900,path('M520 470 A430 430 0 0 1 950 900 H880 A400 400 0 0 0 520 470Z',INK,'opacity=".22"'),'',true)}</div>
-  <div class="near"><div class="hero-rocket">${svg(700,900,`<g transform="translate(190 210) rotate(14) scale(1.9)">${PARTS.payload_capsule}<g transform="translate(0 100)">${PARTS.tank_medium}</g><g transform="translate(0 200)">${PARTS.engine_medium}</g></g>`,'',true)}</div></div></div>`;
+  <div class="mid">${hsvg(stars(HSTARS)+spark(206,246,13)+spark(668,560,10)+spark(96,792,8))}</div>
+  ${hsvg(orbit(RING_DIM)+`<g transform="${SAT}">${saturn(178,TILT,`<path d="${arcFront(...ORBIT)}" fill="none" stroke="${RING_DIM}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${circle(-262,152,9,PAPER)}`)}</g>`)}
+  <div class="near"><div class="hero-rocket">${hsvg(`<g transform="translate(196 742) rotate(34) scale(.92) translate(-60 -150)">${PARTS.payload_capsule}<g transform="translate(0 100)">${PARTS.tank_medium}</g><g transform="translate(0 200)">${PARTS.engine_medium}</g></g>`)}</div></div></div>
+  ${hsvg(orbit('#0f1424',circle(-594,-24,8,'#0f1424')),'hero-orbit')}`;
