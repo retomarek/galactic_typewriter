@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../js/core/economy.js';
+import * as S from '../js/core/storage.js';
+import { TypingRound, learnedKeys, canType, updateKeyStats, weakKeys, trainingText, gameWords } from '../js/core/typing.js';
+import { localizeLesson, spell } from '../js/core/spelling.js';
+import { LESSONS } from '../js/data/lessons.js';
+import { MISSIONS, missionById } from '../js/data/missions.js';
+import { PARTS } from '../js/data/parts.js';
+import { FINGER_MAP, NUMPAD_FINGER_MAP } from '../js/data/keyboard.js';
+
+// Echter Spielstand der ersten Version (ohne Versionsnummer)
+const OLD = {"credits":740,"lessonProgress":{"1":{"stars":3,"accuracy":100,"wpm":null,"completed":true,"gameHighscore":1030,"gamePlayed":true},"2":{"stars":3,"accuracy":95,"wpm":null,"completed":true,"gameHighscore":430,"gamePlayed":true}},"inventory":{"engine_medium":1,"tank_medium":1,"fuel":240,"payload_capsule":1,"astronaut":3,"tank_large":3,"service_module":1,"lander_module":1},"rocket":{"engine":"engine_medium","tanks":["tank_large","tank_large","tank_large"],"payload":"payload_capsule","crew":3,"fuel":240,"modules":["service_module","lander_module"]},"missionsCompleted":["orbit","moon"],"gamePlays":{"orbit":7,"moon":3},"bestTimes":{"orbit":96.5,"moon":20.4}};
+
+const memory = new Map();
+globalThis.localStorage = {getItem:k => memory.get(k) ?? null, setItem:(k,v) => memory.set(k,String(v)), removeItem:k => memory.delete(k)};
+
+test('alter Spielstand: Fortschritt bleibt, Teile werden umgerechnet', () => {
+  const s = S.migrate(structuredClone(OLD));
+  assert.equal(s.version, S.SAVE_VERSION);
+  for(const id of [1,2]) assert.deepEqual(s.lessonProgress[id], {...OLD.lessonProgress[id], blind:false});
+  assert.deepEqual(s.missionsCompleted, ['orbit','moon']);
+  assert.deepEqual(s.parts.owned.sort(), ['engine_medium','lander_module','payload_capsule','tank_large','tank_medium']);
+  // 240 Treibstoff, 3 Astronauten, Service-Modul, 2 überzählige Tanks
+  assert.equal(s.credits, 740+600+420+350+640);
+  assert.equal(s.tickets, 2);
+  assert.deepEqual([s.bestTimes, s.oldBestTimes], [{moon:20.4}, {orbit:96.5}]);
+  assert.ok(E.isReady(s, missionById('orbit')) && E.isMissionUnlocked(s,'telescope') && E.isMissionUnlocked(s,'satellite') && !E.isMissionUnlocked(s,'farside'));
+  assert.ok(!('inventory' in s) && !('rocket' in s));
+  assert.deepEqual(S.migrate(structuredClone(s)), s, 'zweites Öffnen ändert nichts');
+});
+
+test('lückenhafte und neuere Spielstände', () => {
+  const s = S.migrate({lessonProgress:{}});
+  assert.equal(s.credits, 150);
+  assert.ok(MISSIONS.every(m => E.missionNeeds(s,m).length===3));
+  const future = S.migrate({version:99, credits:7, lessonProgress:{}, neuesFeld:1});
+  assert.deepEqual([future.version, future.credits, future.neuesFeld], [99,7,1]);
+  for(const bad of ['', 'null', '[]', '{"credits":1}', '{kaputt']) assert.equal(S.parseImport(bad), null);
+});
+
+test('Speicher: alter Stand wird Spieler 1, kaputter Stand kommt aus der Sicherung', () => {
+  memory.clear();
+  memory.set('galacticTyper', JSON.stringify(OLD));
+  const players = S.loadPlayers(), id = players.list[0].id;
+  assert.equal(players.list.length, 1);
+  assert.equal(S.loadSave(id).credits, 2750);
+  assert.equal(JSON.parse(memory.get('galacticTyper')).credits, 740, 'Original bleibt liegen');
+  const second = S.addPlayer(players, {name:'B', avatar:'🐙', spelling:'de'});
+  assert.equal(S.loadSave(second.id).credits, 150);
+  S.backupSave(id);
+  memory.set(`galacticTyper.save.${id}`, '{kaputt');
+  assert.equal(S.loadSave(id).credits, 2750);
+  S.removePlayer(S.loadPlayers(), second.id);
+  assert.equal(S.loadPlayers().list.length, 1);
+});
+
+test('Lektion: Credits für Verbesserung, Ticket, Blindflug, Durchfallen', () => {
+  const s = S.newSave(), l = LESSONS[2], run = (accuracy, blind) => E.finishLesson(s,l,{accuracy,wpm:10,blind});
+  assert.deepEqual([run(40).credits, run(40).passed, E.isLessonUnlocked({...s},4)], [0,false,false]);
+  assert.equal(run(80).credits, 80);
+  s.lessonProgress[3].gameHighscore = 500;
+  assert.equal(run(90).credits, 50);
+  assert.equal(run(100).credits, 70);
+  assert.equal(run(100).credits, E.REPEAT_CREDITS);
+  assert.equal(run(90,true).credits, E.REPEAT_CREDITS+E.BLIND_CREDITS);
+  assert.equal(run(90,true).credits, E.REPEAT_CREDITS);
+  assert.equal(run(30).credits, 0);
+  assert.deepEqual([s.lessonProgress[3].stars, s.lessonProgress[3].completed, s.lessonProgress[3].gameHighscore, s.lessonProgress[3].blind], [3,true,500,true]);
+  assert.equal(s.tickets, E.MAX_TICKETS);
+});
+
+test('Tickets: ein Flug kostet eins, danach zwei Gratis-Versuche, nach Erfolg keine', () => {
+  const s = S.newSave(), m = MISSIONS[0];
+  s.lessonProgress[1] = {stars:1, completed:true};
+  s.parts.owned = PARTS.map(p => p.id); E.mountFor(s,m);
+  assert.equal(E.startFlight(s,m), false);
+  s.tickets = 1;
+  assert.ok(E.startFlight(s,m) && E.startFlight(s,m) && E.startFlight(s,m));
+  assert.equal(E.startFlight(s,m), false);
+  s.tickets = 1; E.startFlight(s,m);
+  const r = E.finishFlight(s,m,{time:30});
+  assert.deepEqual([r.credits, r.first, E.canFly(s,m)], [m.reward,true,false]);
+  s.tickets = 2; E.startFlight(s,m);
+  assert.equal(E.finishFlight(s,m,{time:29}).credits, 0, 'zu kleine Verbesserung');
+  E.startFlight(s,m);
+  assert.equal(E.finishFlight(s,m,{time:20}).credits, m.record);
+});
+
+test('stärkere Teile sind immer erlaubt', () => {
+  const s = S.newSave(); s.credits = 99999;
+  PARTS.forEach(p => E.buyPart(s,p.id));
+  assert.equal(E.buyPart(s,'engine_large'), false, 'nur einmal kaufen');
+  for(const m of MISSIONS) assert.ok(E.mountFor(s,m), m.id);
+});
+
+test('jede Mission ist beim Öffnen auch mit nur 1 Stern pro Lektion bezahlbar', () => {
+  const s = S.newSave(); let lessons = 0;
+  for(const m of MISSIONS){
+    while(lessons<m.lesson || m===MISSIONS[0] && s.credits<E.missingCost(s,m)){   // für die erste Rakete darf man kurz sparen
+      assert.ok(lessons>=m.lesson || !E.isMissionUnlocked(s,m.id), `${m.id} zu früh offen`);
+      E.finishLesson(s,LESSONS[lessons],{accuracy:LESSONS[lessons].minAcc}); lessons++;
+    }
+    assert.ok(lessons<=Math.max(3,m.lesson));
+    assert.ok(E.isMissionUnlocked(s,m.id), `${m.id} nach Lektion ${m.lesson} noch zu`);
+    E.missionNeeds(s,m).filter(n => n.state==='buy').forEach(n => assert.ok(E.buyPart(s,n.part.id)));
+    assert.ok(E.mountFor(s,m), m.id);
+    s.tickets = 1; E.startFlight(s,m);
+    E.finishFlight(s,m,{time:30, speed:1, fuelPct:10});
+  }
+});
+
+test('Lektionen verlangen nur gelernte Tasten', () => {
+  const problems = [];
+  for(const variant of ['ch','de']) for(const base of LESSONS){
+    const l = localizeLesson(base,variant), keys = learnedKeys(l.id,variant);
+    for(const k of ['practiceText','testText']) for(const w of l[k].split(' '))
+      if(!canType(w,keys)) problems.push(`${variant} L${l.id} ${k}: ${w}`);
+    const fingers = l.useNumpad ? NUMPAD_FINGER_MAP : FINGER_MAP;
+    l.newKeys.filter(k => !['Shift',' ','!','?'].includes(k)).forEach(k => assert.ok(fingers[k], `${l.id} ${k}`));
+    assert.ok(gameWords(l.id,variant).length>=3);
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('ß-Variante', () => {
+  assert.equal(spell('Grosse Füsse, heisse Strasse, weiss, aber Wasser und müssen','de'), 'Große Füße, heiße Straße, weiß, aber Wasser und müssen');
+  assert.equal(spell('gross','ch'), 'gross');
+  assert.ok(localizeLesson(LESSONS[18],'de').testText.includes('ß'));
+  assert.ok(!JSON.stringify(LESSONS.map(({de,...l}) => l)).includes('ß'));
+});
+
+test('Tipp-Runde und Problemtasten', () => {
+  const r = new TypingRound('fj fj');
+  r.press('f',1000); r.press('k',2000); r.backspace(); [...'j fj'].forEach((c,i) => r.press(c,3000+i*1000));
+  assert.deepEqual([r.done, r.errors, r.accuracy, r.seconds()], [true,1,83,5]);
+  const stats = {};
+  for(let i=0;i<2;i++){ const q = new TypingRound('sls'); ['x','l','s'].forEach(k => q.press(k)); updateKeyStats(stats,q); }
+  assert.deepEqual(weakKeys(stats), ['s']);
+  const text = trainingText(['s'],3);
+  assert.ok(text.includes('sss') && canType(text.replaceAll(' ',''),learnedKeys(3)));
+  for(let i=0;i<9;i++){ const q = new TypingRound('ssss'); [...'ssss'].forEach(k => q.press(k)); updateKeyStats(stats,q); }
+  assert.deepEqual(weakKeys(stats), [], 'gelernte Tasten verschwinden');
+});

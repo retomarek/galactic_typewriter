@@ -1,0 +1,229 @@
+// Ein Kind spielt von Anfang an: Spieler anlegen, Lektion, Ticket, Kauf, Flug. Mit echten Tasten in Chrome.
+// Aufruf: npm run test:browser [-- --shots]   (--shots legt Bilder in tests/shots/ ab)
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+import { serve } from './serve.js';
+
+const SHOTS = process.argv.includes('--shots');
+const {server, url} = await serve(0);
+const browser = await chromium.launch({channel:'chrome'});
+const tmp = await mkdtemp(path.join(os.tmpdir(),'galactic-typer-'));
+const problems = [];
+async function open(size={width:1366,height:768}, path=''){
+  const page = await (await browser.newContext({viewport:size, acceptDownloads:true})).newPage();
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', e => problems.push(`Fehler: ${e.message}`));
+  page.on('console', m => m.type()==='error' && problems.push(`Konsole: ${m.text()}`));
+  page.on('request', r => { if(!/^(blob|data):/.test(r.url()) && !r.url().startsWith(new URL(url).origin)) problems.push(`Fremde Anfrage: ${r.url()}`); });
+  page.on('dialog', d => d.accept());
+  await page.goto(url+path);
+  return page;
+}
+const step = async (name, fn) => {
+  try { await fn(); console.log('✔', name); }
+  catch(e){ e.message = `${name}: ${e.message}`; throw e; }
+};
+const shot = async (p, name) => {
+  const over = await p.evaluate(() => document.documentElement.scrollWidth-innerWidth);
+  if(over>0) problems.push(`${name}: ${over} px zu breit`);
+  if(SHOTS) await p.screenshot({path:`tests/shots/${name}.png`, fullPage:!/flug|start|space/.test(name)});
+};
+if(SHOTS) await mkdir('tests/shots',{recursive:true});
+
+const text = p => p.locator('#display').evaluate(d => [...d.querySelectorAll('.char')].map(c => c.textContent).join(''));
+async function type(p, wrong=0){
+  for(const k of await p.locator('.finger-check kbd').allTextContents()) await p.keyboard.press(k.toLowerCase());
+  await p.waitForSelector('.char-cursor');
+  const t = await text(p);
+  for(let i=0; i<t.length; i++){
+    const k = i<wrong ? 'q' : t[i];
+    // Playwright kennt nur US-Tasten, Umlaute und ß gehen als Ereignis
+    if(/[^ -~]/.test(k)) await p.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);
+    else await p.keyboard.press(k===' ' ? 'Space' : k);
+  }
+}
+const state = p => p.evaluate(async () => (await import('./js/core/game.js')).game.state);
+
+// Lädt einen Spielstand über die Startseite, wie ein Kind es täte
+async function withSave(save){
+  const p = await open(), file = path.join(tmp,`${Math.random().toString(36).slice(2)}.json`);
+  await writeFile(file, JSON.stringify(save));
+  await p.setInputFiles('#import-file', file);
+  await p.click('.player-main');
+  return p;
+}
+async function journey(){
+  const p = await open();
+  await step('Spieler anlegen', async () => {
+    await shot(p,'01-start');
+    await p.fill('input[name=name]','Mia <b>');
+    await p.click('text=Los geht');
+    assert.match(await p.textContent('#screen-map h1'), /Hallo Mia <b>!/);
+    await shot(p,'02-karte');
+  });
+  await step('Lektion: Neustart mit Esc, Übung, Test, Ticket', async () => {
+    await p.click('[data-action=lesson][data-id="1"]');
+    await shot(p,'03-erklaerung');
+    await p.keyboard.press('Enter');
+    await shot(p,'04-fingercheck');
+    await p.keyboard.press('f'); await p.keyboard.press('j');
+    await p.waitForSelector('.char-cursor');
+    await p.keyboard.press('f'); await p.keyboard.press('x');
+    await shot(p,'05-uebung');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.finger-check').count(), 1);
+    await type(p);
+    await p.waitForSelector('text=Gut geübt');
+    await shot(p,'06-uebung-fertig');
+    await p.keyboard.press('Enter');
+    await type(p);
+    await p.waitForSelector('#screen-result.active');
+    await shot(p,'07-ergebnis');
+    const s = await state(p);
+    assert.deepEqual([s.credits, s.tickets, s.lessonProgress[1].stars], [350,1,3]);
+  });
+  await step('Durchfallen öffnet nichts und sagt, was zu üben ist', async () => {
+    await p.click('text=Weiter zu Lektion 2');
+    await p.keyboard.press('Enter'); await type(p); await p.waitForSelector('text=Gut geübt'); await p.keyboard.press('Enter'); await type(p,30);
+    await p.waitForSelector('text=Noch nicht geschafft');
+    assert.match(await p.textContent('.result-feedback'), /Übe noch/);
+    await shot(p,'08-durchgefallen');
+    await p.click('.nav-btns >> text=Lektionen');
+    assert.ok(await p.isDisabled('[data-action=lesson][data-id="3"]'));
+    await p.click('text=Kurz trainieren');
+    await type(p);
+    await p.waitForSelector('text=Training fertig');
+  });
+  await step('Blindflug ohne Tastatur, mit Abzeichen', async () => {
+    await p.click('.nav-btns >> text=Lektionen');
+    await p.click('.lesson-planet[data-id="1"]');
+    await p.click('[data-mode=blind]');
+    await shot(p,'09-blind-check');
+    await p.keyboard.press('f'); await p.keyboard.press('j'); await p.waitForSelector('.char-cursor');
+    assert.equal(await p.locator('.keyboard').count(), 0);
+    await shot(p,'10-blindflug');
+    await p.keyboard.press('Escape');
+    await type(p);
+    await p.waitForSelector('text=Blindflug-Abzeichen');
+  });
+  await step('Teile kaufen', async () => {
+    await p.click('.nav-btns >> text=Shop');
+    await shot(p,'11-shop');
+    for(const id of ['engine_small','tank_small','payload_capsule']) await p.click(`[data-action=buy][data-id=${id}]`);
+    await p.click('.nav-btns >> text=Werkstatt');
+    await shot(p,'12-werkstatt');
+    await p.click('.nav-btns >> text=Missionen');
+    await shot(p,'13-missionen');
+  });
+}
+const realFlight = () => step('Flug in Echtzeit: nur der leuchtenden Taste folgen', async () => {
+    const p = await withSave({version:2, credits:90, tickets:2, lessonProgress:{1:{stars:3,completed:true}},
+      parts:{owned:['engine_small','tank_small','payload_capsule'], mounted:{}}});
+    await p.click('.nav-btns >> text=Missionen');
+    const before = await state(p);
+    await p.click('[data-action=fly][data-id=satellite]');
+    await p.waitForTimeout(1200); await shot(p,'14-start');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#fly-brief'); await shot(p,'15-flug-anleitung');
+    await p.keyboard.press('Enter');
+    const arrow = {left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
+    for(let i=0; i<600 && !await p.locator('.fly-result').count(); i++){
+      const k = await p.evaluate(() => document.querySelector('.fly-btn.hint')?.dataset.k);
+      if(k) await p.keyboard.press(arrow[k],{delay:110});
+      if(i===12) await shot(p,'16-flug-andocken');
+      await p.waitForTimeout(250);
+    }
+    await shot(p,'17-flug-ergebnis');
+    assert.match(await p.textContent('.fly-result'), /Geschafft/);
+    const s = await state(p);
+    assert.deepEqual([s.credits-before.credits, s.tickets-before.tickets, s.missionsCompleted], [100,-1,['satellite']]);
+});
+const saves = () => step('Stand übersteht Neuladen, Sichern und Laden', async () => {
+    const p = await withSave({version:2, credits:321, tickets:3, lessonProgress:{1:{stars:3,completed:true},2:{stars:1,completed:true}},
+      parts:{owned:['engine_small','tank_small'], mounted:{engine:'engine_small'}}, missionsCompleted:['satellite'], bestTimes:{satellite:19}});
+    const s = await state(p);
+    await p.reload();
+    await p.click('.player-menu summary');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-action=export]')]);
+    await p.setInputFiles('#import-file', await dl.path());
+    await p.waitForSelector('.player-main >> nth=1');
+    await p.click('.player-main >> nth=1');
+    const t = await state(p);
+    assert.deepEqual([t.credits,t.parts,t.lessonProgress,t.missionsCompleted], [s.credits,s.parts,s.lessonProgress,s.missionsCompleted]);
+});
+const oldSave = () => step('Spielstand der alten Version laden', async () => {
+    const old = {credits:740,lessonProgress:{1:{stars:3,completed:true},2:{stars:3,completed:true}},inventory:{engine_medium:1,tank_medium:1,fuel:240,payload_capsule:1,astronaut:3,tank_large:3,service_module:1,lander_module:1},rocket:{},missionsCompleted:['orbit','moon'],bestTimes:{orbit:96}};
+    const p = await withSave(old);
+    assert.equal((await state(p)).credits, 2750);
+    await shot(p,'18-alter-stand');
+});
+const flight = (i,id) => step(`Flug ${id} läuft, Abbrechen geht`, async () => {
+    const q = await open(undefined,'?test=1');
+    {
+      await q.evaluate(async id => { const {show} = await import('./js/ui/dom.js'), {missionById} = await import('./js/data/missions.js'); show('play',{mission:missionById(id),again:true}); }, id);
+      await q.waitForTimeout(900);
+      await shot(q,`2${i}-flug-${id}`);
+      if(['moon','mars','europa'].includes(id)){ await q.keyboard.down('ArrowDown'); await q.waitForTimeout(1500); await q.keyboard.up('ArrowDown'); await q.waitForTimeout(6500); await shot(q,`2${i}-flug-${id}-tief`); }
+      await q.keyboard.press('Escape');
+      assert.ok(await q.isVisible('#screen-mission'));
+    }
+});
+const typer = () => step('Space Typer läuft', async () => {
+    const q = await open(undefined,'?test=1');
+    await q.evaluate(async () => (await import('./js/ui/dom.js')).show('play',{lessonId:10}));
+    await q.waitForTimeout(3500); await shot(q,'30-space-typer');
+  });
+const sharpS = () => step('ß-Variante', async () => {
+    const q = await open(undefined,'?test=1');
+    await q.evaluate(async () => { (await import('./js/core/game.js')).game.player.spelling = 'de'; (await import('./js/ui/dom.js')).show('lesson',{id:19}); });
+    assert.match(await q.textContent('#screen-lesson'), /ß/);
+    await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:19,mode:'practice'}));
+    await type(q);
+    await q.waitForSelector('text=100 % genau');
+    await shot(q,'40-scharfes-s');
+});
+
+const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async () => {
+    const p = await withSave({version:2, credits:500, tickets:3, lessonProgress:{1:{stars:3,completed:true}}});
+    const q = await p.context().newPage();
+    await q.goto(url); await q.click('.player-main'); await q.click('.nav-btns >> text=Shop');
+    await q.click('[data-action=buy][data-id=tank_small]');
+    await p.waitForFunction(() => document.querySelector('#nav-credits').textContent==='450');
+    const r = await p.context().newPage();
+    const before = await p.evaluate(() => JSON.stringify(localStorage));
+    await r.goto(url+'?test=1');
+    await r.click('.nav-btns >> text=Werkstatt'); await r.click('[data-action=mount]');
+    assert.equal(await r.isVisible('#nav-player'), false);
+    assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), before);
+});
+const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, schwache Übung', async () => {
+    const q = await open({width:1366,height:720},'?test=1');
+    const go = arg => q.evaluate(async a => (await import('./js/ui/dom.js')).show('lesson',a), arg);
+    await go({id:1,mode:'practice'});
+    await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+    await q.keyboard.press('x');
+    assert.deepEqual([await q.textContent('.mark-bad'), await q.textContent('.mark-new')], ['x','f']);
+    await q.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'F',modifierCapsLock:true,bubbles:true})));
+    assert.ok(await q.isVisible('#caps'));
+    await q.keyboard.press('Escape'); await type(q,40);
+    await q.waitForSelector('text=Das war noch schwierig');
+    await q.keyboard.press('Enter');
+    assert.match(await q.textContent('.phase-label'), /Übung/);
+    await go({id:37,mode:'practice'});
+    await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+    assert.ok(await q.locator('.lesson-tools').evaluate(e => e.getBoundingClientRect().bottom<=innerHeight), 'Lektion 37 passt auf 720 px');
+    await shot(q,'50-lektion-37');
+    await go({id:29,mode:'practice'}); await shot(q,'51-nummernblock');
+    await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
+});
+
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), hints(), typer(), sharpS(),
+  ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
+const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
+if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');
+await browser.close();
+await rm(tmp,{recursive:true});
+server.close();

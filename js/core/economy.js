@@ -1,0 +1,141 @@
+// Spielregeln: Credits, Tickets, Teile und Missionen. Ohne DOM, arbeitet nur auf dem Spielstand `s`.
+import { PARTS, partById } from '../data/parts.js';
+import { MISSIONS, RECORD_STEP } from '../data/missions.js';
+import { LESSONS } from '../data/lessons.js';
+
+export const MAX_TICKETS = 5;
+export const FREE_RETRIES = 2;
+export const REPEAT_CREDITS = 20;
+export const BLIND_CREDITS = 50;
+export const BLIND_MIN_ACC = 85;
+export const TRAINING_MIN_ACC = 70;
+
+// ── Lektionen ─────────────────────────────────
+export function starsFor(lesson, accuracy){
+  return accuracy>=95 ? 3 : accuracy>=85 ? 2 : accuracy>=lesson.minAcc ? 1 : 0;
+}
+export function lessonCredits(lesson, stars){
+  return Math.round([0,80,130,200][stars] * (lesson.isTest ? 1.5 : 1));
+}
+export function isLessonUnlocked(s, id){
+  return id===1 || !!s.lessonProgress[id-1]?.completed || !!s.lessonProgress[id]?.completed;
+}
+export function nextLesson(s){
+  return LESSONS.find(l => isLessonUnlocked(s,l.id) && !s.lessonProgress[l.id]?.completed) || LESSONS.find(l => (s.lessonProgress[l.id]?.stars||0)<3) || LESSONS[0];
+}
+export function totalStars(s){
+  return Object.values(s.lessonProgress).reduce((n,p) => n+(p.stars||0), 0);
+}
+
+// Verbucht einen Test. Bezahlt wird die Verbesserung, Wiederholen gibt einen kleinen Trainingslohn.
+export function finishLesson(s, lesson, {accuracy, wpm, blind}){
+  const prev = s.lessonProgress[lesson.id];
+  const stars = starsFor(lesson, accuracy), passed = stars>0;
+  let credits = passed ? Math.max(REPEAT_CREDITS, lessonCredits(lesson,stars)-lessonCredits(lesson,prev?.stars||0)) : 0;
+  const entry = {gameHighscore:0, ...prev};
+  if(!prev || stars>prev.stars) Object.assign(entry, {stars, accuracy, wpm});
+  entry.completed = passed || !!prev?.completed;
+  const blindBadge = !!blind && accuracy>=BLIND_MIN_ACC && !prev?.blind;
+  if(blindBadge){ entry.blind = true; credits += BLIND_CREDITS; }
+  s.lessonProgress[lesson.id] = entry;
+  s.credits += credits;
+  const ticket = passed && s.tickets<MAX_TICKETS;
+  if(ticket) s.tickets++;
+  return {stars, passed, credits, ticket, blindBadge};
+}
+
+// Tasten-Training: kleiner Lohn, aber nicht fürs Danebentippen
+export function finishTraining(s, accuracy){
+  const credits = accuracy>=TRAINING_MIN_ACC ? REPEAT_CREDITS : 0;
+  s.credits += credits;
+  return credits;
+}
+
+// ── Teile ─────────────────────────────────────
+export const owns = (s, id) => s.parts.owned.includes(id);
+
+export function buyPart(s, id){
+  const part = partById(id);
+  if(!part || owns(s,id) || s.credits<part.price) return false;
+  s.credits -= part.price;
+  s.parts.owned.push(id);
+  // Gekauft = eingebaut, ausser es steckt schon etwas Stärkeres
+  const now = partById(s.parts.mounted[part.slot]);
+  if(!now || part.slot==='top' || part.level>now.level) s.parts.mounted[part.slot] = id;
+  return true;
+}
+export function mountPart(s, id){
+  const part = partById(id);
+  if(!part || !owns(s,id)) return false;
+  s.parts.mounted[part.slot] = id;
+  return true;
+}
+
+const fits = (part, want) => typeof want==='number' ? part.level>=want : part.level===want;
+const SLOT_ORDER = ['top','tank','engine'];
+
+// Pro Platz: {slot, ok, part, state:'ok'|'mount'|'buy'}; part = passendes Teil
+export function missionNeeds(s, mission){
+  return SLOT_ORDER.map(slot => {
+    const want = mission.need[slot];
+    const mounted = partById(s.parts.mounted[slot]);
+    if(mounted && fits(mounted,want)) return {slot, ok:true, part:mounted, state:'ok'};
+    const options = PARTS.filter(p => p.slot===slot && fits(p,want));
+    const mine = options.find(p => owns(s,p.id));
+    return {slot, ok:false, part:mine||options[0], state:mine?'mount':'buy'};
+  });
+}
+export const isReady = (s, mission) => missionNeeds(s,mission).every(n => n.ok);
+export const missingCost = (s, mission) => missionNeeds(s,mission).filter(n => n.state==='buy').reduce((sum,n) => sum+n.part.price, 0);
+
+// «Passend einbauen»: baut alles ein, was man schon hat
+export function mountFor(s, mission){
+  missionNeeds(s,mission).filter(n => n.state==='mount').forEach(n => mountPart(s,n.part.id));
+  return isReady(s,mission);
+}
+
+// ── Missionen und Tickets ─────────────────────
+export function isMissionUnlocked(s, id){
+  const i = MISSIONS.findIndex(m => m.id===id);
+  // Wer diese oder eine spätere schon geschafft hat, behält sie
+  if(MISSIONS.slice(i).some(m => s.missionsCompleted.includes(m.id))) return true;
+  return (i===0 || s.missionsCompleted.includes(MISSIONS[i-1].id)) && !lessonsMissing(s,MISSIONS[i]);
+}
+// Wie viele Lektionen fehlen noch, bis sich die Mission öffnet?
+export function lessonsMissing(s, mission){
+  return LESSONS.filter(l => l.id<=mission.lesson && !s.lessonProgress[l.id]?.completed).length;
+}
+export const nextMission = s => MISSIONS.find(m => !s.missionsCompleted.includes(m.id));
+export const freeTries = (s, id) => s.freeTries[id] || 0;
+export const canFly = (s, mission) => isMissionUnlocked(s,mission.id) && isReady(s,mission) && (freeTries(s,mission.id)>0 || s.tickets>0);
+
+// Zieht ein Ticket oder einen Gratis-Versuch ab. Der Versuch gilt als missglückt, bis finishFlight kommt.
+export function startFlight(s, mission){
+  if(!canFly(s,mission)) return false;
+  if(freeTries(s,mission.id)>0) s.freeTries[mission.id]--;
+  else { s.tickets--; s.freeTries[mission.id] = FREE_RETRIES; }
+  return true;
+}
+
+// Landebonus: sanft und mit viel Resttreibstoff
+export function landingBonus(speed, fuelPct){
+  const soft = speed<.3 ? {f:1.5, text:'🪶 Butterweiche Landung! +50 %'} : speed<.6 ? {f:1.25, text:'👏 Sanfte Landung! +25 %'} : {f:1, text:'👍 Gute Landung'};
+  const fuel = fuelPct>=40 ? {f:1.2, text:`⛽ Noch ${fuelPct} % Treibstoff! +20 %`} : {f:1, text:`⛽ Noch ${fuelPct} % Treibstoff`};
+  return {factor:soft.f*fuel.f, lines:[soft.text, fuel.text]};
+}
+
+export function finishFlight(s, mission, {time, speed, fuelPct}){
+  const best = s.bestTimes[mission.id] || 0;
+  const first = !s.missionsCompleted.includes(mission.id);
+  const isRecord = !best || time<best;
+  const bonus = mission.flight.type==='land' ? landingBonus(speed,fuelPct) : {factor:1, lines:[]};
+  let credits = 0;
+  if(first) credits = Math.round(mission.reward*bonus.factor);
+  else if(!best || time<=best-RECORD_STEP) credits = Math.round(mission.record*bonus.factor);
+  if(first) s.missionsCompleted.push(mission.id);
+  if(isRecord) s.bestTimes[mission.id] = time;
+  s.gamePlays[mission.id] = (s.gamePlays[mission.id]||0)+1;
+  s.freeTries[mission.id] = 0;
+  s.credits += credits;
+  return {credits, first, isRecord, best, lines:bonus.lines};
+}

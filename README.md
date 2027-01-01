@@ -1,0 +1,111 @@
+# 🚀 Galactic Typer
+
+Lerne mit zehn Fingern tippen, baue deine Rakete und flieg zu Mond, Mars und Saturn!
+
+Für Kinder von 9 bis 14 Jahren. Gratis, ohne Werbung, ohne Anmeldung, ohne Tracking.
+
+**▶️ Spielen: <https://retomarek.github.io/galactic_typewriter/>**
+
+Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und einen aktuellen Browser.
+
+*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly nine missions. Plain HTML/CSS/JS, no build step, no tracking.*
+
+## So spielst du
+
+```mermaid
+flowchart LR
+  A[⌨️ Lektion tippen] --> B[🪙 Credits und 🎫 Ticket]
+  B --> C[🛒 Teil kaufen]
+  C --> D[🚀 Mission fliegen]
+  D --> A
+```
+
+Oben auf der Karte steht immer **«Dein Ziel»**: Dort siehst du, was du als Nächstes brauchst.
+
+### 1. Lektionen tippen
+
+Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test zählt. Bestehst du ihn, öffnet sich die nächste Lektion. Mit **Esc** startest du eine Übung oder einen Test neu.
+
+| Sterne | So genau musst du tippen | Credits |
+|---|---|---|
+| ⭐ | 70 bis 85 %, je nach Lektion | 80 |
+| ⭐⭐ | ab 85 % | 130 |
+| ⭐⭐⭐ | ab 95 % | 200 |
+
+- In den Test-Lektionen am Ende jeder Stufe gibt es die Hälfte mehr.
+- Holst du später mehr Sterne, bekommst du den Unterschied. Sonst gibt Wiederholen 20 Credits.
+- **Genau ist wichtiger als schnell.** Auch ein korrigierter Fehler zählt als Fehler.
+- Nach dem Test siehst du, was du noch üben solltest.
+
+### 2. Blind tippen lernen
+
+Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen dir drei Dinge:
+
+- **Fingercheck:** Vor jeder Runde legst du die Zeigefinger auf die Noppen von F und J.
+- **🙈 Blindflug:** Ab 2 Sternen kannst du den Test ohne Bildschirm-Tastatur machen. Du siehst nur, welcher Finger dran ist. Leg ein Tuch über deine Hände! Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
+- **💪 Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung.
+
+### 3. Rakete bauen
+
+Deine Rakete hat drei Plätze: **Aufsatz, Tank und Triebwerk.** Jedes Teil kaufst du nur einmal. Stärkere Teile gehen auch für leichte Missionen.
+
+### 4. Missionen fliegen
+
+Ein Flug kostet ein **🎫 Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis. Neue Missionen öffnen sich der Reihe nach, sobald du genug Lektionen geschafft hast.
+
+| Mission | Öffnet nach Lektion | Das brauchst du mindestens | Credits | Rekord-Bonus |
+|---|---|---|---|---|
+| 📡 Satellit einfangen | 1 | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
+| 🛰️ Fracht zur ISS | 4 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
+| 🔭 Weltraum-Teleskop | 7 | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
+| 🌙 Mondlandung | 10 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
+| 🌑 Mond-Rückseite | 13 | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
+| ☄️ Asteroid | 17 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
+| 🔴 Mars | 20 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| 🧊 Eismond Europa | 27 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
+| 🪐 Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
+
+Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
+
+**Steuerung:** Pfeiltasten oder W A S D. Die gelb leuchtende Taste zeigt dir, was du drücken sollst.
+
+**Andocken**
+1. Tippe kurz **→** und gleite zum Ziel. Im All bremst nichts von allein!
+2. Bleib mit **↑** und **↓** zwischen den gestrichelten Linien.
+3. Bremse mit **←** und warte 5 Sekunden an jedem Stopp.
+4. Zum Schluss dockt der Autopilot für dich an.
+
+**Landen**
+1. Löse dich mit **↓** vom Mutterschiff.
+2. Steuere mit **←** und **→** zum grünen Landefeld. Ein Pfeil zeigt dir den Weg.
+3. Bremse mit **↑**. Setze langsamer als 1.5 auf.
+
+### 5. Space Typer
+
+Ab 90 % im Test darfst du einmal pro Lektion Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
+
+## Für Eltern und Lehrpersonen
+
+- **Mehrere Kinder** können am selben Computer spielen, jedes mit eigenem Spielstand.
+- **Schreibweise:** pro Kind «ss» (Schweiz) oder «ß» (Deutschland, Österreich).
+- **Der Spielstand liegt nur im Browser.** Wer die Browserdaten löscht, verliert ihn. Darum ab und zu auf der Startseite unter ⚙️ «Spielstand sichern» wählen. Mit «Spielstand laden» kommt er zurück, auch auf einem anderen Computer.
+- **Alte Spielstände** (`spielstand.json` aus der früheren Version) lassen sich genauso laden. Sterne, Credits und Erfolge bleiben erhalten, nicht mehr benötigte Teile werden in Credits erstattet.
+- **Alles ansehen:** Mit `?test=1` am Ende der Adresse ist alles offen. Dabei wird nichts gespeichert.
+- **Datenschutz:** Das Spiel sendet keine Daten und lädt nichts von Dritten. Die Seite selbst kommt von GitHub Pages.
+
+## Für Entwickler
+
+Reines HTML, CSS und JavaScript, kein Build-Schritt. Siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```sh
+npm start              # http://127.0.0.1:8080/galactic_typewriter/
+npm test               # Regeln, Spielstände, Flugsimulation
+npm install            # nur für den Browser-Test nötig
+npm run test:browser   # spielt das Spiel in Chrome durch
+```
+
+**Veröffentlichen:** In den Repo-Einstellungen unter *Pages* als Quelle **GitHub Actions** wählen. Danach geht jeder Push auf `main` nach bestandenen Tests online.
+
+## Lizenz
+
+[MIT](LICENSE). Schriften: Nunito und Orbitron, [SIL Open Font License](assets/fonts/).

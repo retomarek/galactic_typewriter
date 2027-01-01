@@ -1,1 +1,9 @@
+node_modules/
 credentials.json
+
+# Spielstände gehören nicht ins Repo
+spielstand*.json
+galactic-typer-*.json
+
+# Bilder aus dem Browser-Test
+tests/shots/
