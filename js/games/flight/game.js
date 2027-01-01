@@ -1,6 +1,7 @@
 // Flugspiel im Browser: Leinwand, Tasten, Anzeigen und Ergebnis. Physik in sim.js, Tipps in advice.js.
 import { game, save } from '../../core/game.js';
 import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../../core/economy.js';
+import { fitCanvas } from '../../ui/canvas.js';
 import { poster } from '../../ui/art.js';
 import { $, onAction, show, confetti } from '../../ui/dom.js';
 import { clock } from '../../screens/mission.js';
@@ -34,7 +35,7 @@ export class FlightGame {
     this.particles = [];
     this.shake = this.time = this.coachTimer = 0;
     this.resize = () => {
-      this.W = this.canvas.width = innerWidth; this.H = this.canvas.height = innerHeight;
+      Object.assign(this, fitCanvas(this.canvas));
       this.stars = Array.from({length:120}, () => ({x:Math.random()*this.W, y:Math.random()*this.H, r:Math.random()*1.4+.3, b:Math.random()*6}));
     };
     this.resize();

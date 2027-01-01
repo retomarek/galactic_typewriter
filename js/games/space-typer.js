@@ -1,5 +1,6 @@
 // Space Typer: Wörter auf Raumschiffen abtippen, bevor sie unten ankommen
 import { game, save } from '../core/game.js';
+import { fitCanvas } from '../ui/canvas.js';
 import { drawRocket } from './rocket.js';
 import { gameWords } from '../core/typing.js';
 
@@ -22,8 +23,7 @@ export const SpaceTyper = {
     this.wordPool = gameWords(lessonId, game.player.spelling);
     this.canvas = document.getElementById('play-canvas');
     this.ctx = this.canvas.getContext('2d');
-    this.W = this.canvas.width = window.innerWidth;
-    this.H = this.canvas.height = window.innerHeight;
+    Object.assign(this, fitCanvas(this.canvas));
     this.score=0; this.lives=3; this.round=1; this.gameOver=false;
     this.wordsLeft=8;
     this.ships=[]; this.lasers=[]; this.explosions=[];

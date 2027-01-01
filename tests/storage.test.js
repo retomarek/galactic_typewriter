@@ -74,3 +74,34 @@ test('Dateien mit Unsinn machen nichts kaputt und schmuggeln kein HTML ein', () 
   }
   for(const t of ['','[]','null','{"lessonProgress":[]}','{"credits":1}']) assert.equal(S.parseImport(t), null);
 });
+
+// Ein voller Spielstand je Version, so wie er bei Kindern im Browser liegt. Bestehende Einträge nie ändern.
+// Neue Version: Schritt an MIGRATIONS anhängen und hier den neuen Stand ergänzen.
+const SAVES = [
+  {credits:500, lessonProgress:{1:{stars:3,completed:true}}, inventory:{engine_small:2,astronaut:1}, missionsCompleted:['orbit'], bestTimes:{orbit:50,moon:40}},
+  {version:1, credits:500, lessonProgress:{1:{stars:3,completed:true}}, inventory:{engine_small:2,astronaut:1}, missionsCompleted:['orbit'], bestTimes:{orbit:50,moon:40}},
+  {version:2, credits:740, tickets:2, refund:0, lastExport:5, remindedAt:6,
+    lessonProgress:{1:{stars:3,accuracy:97,wpm:21,completed:true,gameHighscore:120,gamePlayed:true,blind:true}},
+    parts:{owned:['engine_small'],mounted:{engine:'engine_small',tank:null,top:null}},
+    missionsCompleted:['orbit'], gamePlays:{1:2}, bestTimes:{moon:40}, freeTries:{moon:1}, keyStats:{f:[9,1]}},
+];
+const shape = s => [Object.keys(s).sort(), Object.keys(s.lessonProgress[1]).sort(), Object.keys(s.parts).sort(), Object.keys(s.parts.mounted).sort()];
+
+test('Format geändert? Dann braucht es eine neue Version mit Umwandlung', () => {
+  const hint = 'Das Format des Spielstands hat sich geändert: MIGRATIONS in js/core/storage.js und SAVES in diesem Test ergänzen.';
+  assert.equal(SAVES.length, S.SAVE_VERSION+1, hint);
+  const now = SAVES.at(-1);
+  assert.deepEqual(shape(S.normalize({version:S.SAVE_VERSION, lessonProgress:{1:{}}})), shape(now), hint);
+  assert.deepEqual(S.normalize(now), now, hint);
+});
+
+test('Stände aller früheren Versionen werden im Browser umgewandelt und behalten ihren Fortschritt', () => {
+  SAVES.forEach((old,v) => {
+    reset();
+    const p = S.addPlayer(S.loadPlayers(),kid('Anna'),old), s = S.loadSave(p.id);
+    assert.deepEqual([s.version,s.credits,s.lessonProgress[1].stars,s.parts.owned,s.missionsCompleted,s.bestTimes], [S.SAVE_VERSION,740,3,['engine_small'],['orbit'],{moon:40}], `Version ${v}`);
+    assert.equal(JSON.parse(data[`galacticTyper.save.${p.id}`]).version, S.SAVE_VERSION, 'umgewandelt gespeichert');
+    if(v<S.SAVE_VERSION) assert.deepEqual(JSON.parse(data[`galacticTyper.backup.${p.id}.v${v}`]), old, 'Kopie des alten Stands');
+    assert.deepEqual(S.loadSave(p.id).credits, 740, 'nur einmal umgewandelt');
+  });
+});

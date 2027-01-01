@@ -19,7 +19,7 @@ Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet
 
 - Keine Laufzeit-Abhängigkeiten, kein Build-Schritt, keine Anfragen an andere Server, kein Tracking.
 - Nur relative Pfade: Das Spiel liegt auf GitHub Pages in einem Unterordner.
-- **Spielstände nie entwerten.** IDs von Lektionen, Teilen und Missionen bleiben gleich. Ändert sich das Format, kommt in `js/core/storage.js` ein Schritt zu `MIGRATIONS` dazu, samt Test. Vor der Umwandlung legt das Spiel eine Kopie im Browser ab.
+- **Spielstände nie entwerten.** IDs von Lektionen, Teilen und Missionen bleiben gleich. Ändert sich das Format, auch nur um ein Feld, kommt in `js/core/storage.js` ein Schritt zu `MIGRATIONS` dazu und in `tests/storage.test.js` ein Beispiel bei `SAVES`. Ein Test schlägt fehl, wenn das vergessen geht. Vor der Umwandlung legt das Spiel eine Kopie im Browser ab.
 - Eine Lektion darf nur Tasten verlangen, die schon gelernt wurden. Das prüfen die Tests.
 
 ## Neue Mission

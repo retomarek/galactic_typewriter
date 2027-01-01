@@ -1,7 +1,8 @@
 // Spielstände und Spieler im localStorage. Alles bleibt im Browser.
 //
-// Ändert sich die Struktur des Spielstands: hinten eine Funktion an MIGRATIONS anhängen, bestehende nie ändern.
-// MIGRATIONS[n] macht aus Version n die Version n+1. Neue Felder brauchen nur einen Standardwert in normalize().
+// Ändert sich die Struktur des Spielstands: hinten eine Funktion an MIGRATIONS anhängen, bestehende nie ändern,
+// und in tests/storage.test.js den neuen Stand bei SAVES ergänzen (der Test schlägt sonst fehl).
+// MIGRATIONS[n] macht aus Version n die Version n+1. Neue Felder brauchen zudem einen Standardwert in normalize().
 import { PARTS, partById } from '../data/parts.js';
 
 const PLAYERS_KEY = 'galacticTyper.players';

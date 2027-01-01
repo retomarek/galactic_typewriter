@@ -60,7 +60,7 @@ function intro(){
   const keys = lesson.useNumpad ? [] : lesson.newKeys.filter(k => k!==' ' && k!=='Shift');
   const marks = Object.fromEntries(lesson.newKeys.map(k => [k,'new']));
   root().innerHTML = `${head()}
-    <div class="panel">
+    <div class="panel intro"><div class="intro-side">
       ${keys.length?`<div class="intro-keys">${keys.map(k => {
         const f = FINGER_MAP[k];
         return `<div class="intro-key-card" style="--f:${FINGER_COLORS_CSS[f]||'#fff'}"><div class="intro-key-letter">${keyLabel(k)}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
@@ -72,8 +72,9 @@ function intro(){
         ${p?.stars>=2?'<button class="btn btn-secondary" data-action="start" data-mode="blind"><i class="i i-blind"></i> Blindflug</button>':''}
       </div>
       <p class="hint">3 Sterne gibt es ab 95 % Genauigkeit, 2 Sterne ab 85 %, bestanden ist ab ${lesson.minAcc} %.</p>
-      ${keyboardHtml(lesson,game.player.spelling,marks)}
+      </div>
       ${renderHandDiagram(lesson)}
+      ${keyboardHtml(lesson,game.player.spelling,marks)}
     </div>`;
 }
 
@@ -134,9 +135,11 @@ function drawFinger(){
   if(round.done) return;
   const f = fingerOf(round.next);
   const name = f==='thumb' ? 'Daumen' : FINGER_LABELS[f] || 'mit Shift';
-  const shift = round.next!==round.next.toLowerCase() ? ' + Shift mit der anderen Hand' : '';
-  $('#below').innerHTML = `<div class="blind-finger"><p>${name}${shift}</p>
-    <div class="hands-wrap">${renderHandSVG('left',f==='thumb'?['thumb']:[f],false)}${renderHandSVG('right',f==='thumb'?['thumb']:[f],false)}</div></div>`;
+  const capital = round.next!==round.next.toLowerCase();
+  // Shift drückt der kleine Finger der anderen Hand
+  const active = capital ? [f, f?.[0]==='l' ? 'rp' : 'lp'] : [f];
+  $('#below').innerHTML = `<div class="blind-finger"><p>${name}${capital?' + Shift mit der anderen Hand':''}</p>
+    <div class="hands-wrap">${renderHandSVG('left',active)}${renderHandSVG('right',active)}</div></div>`;
 }
 
 document.addEventListener('keydown', e => {

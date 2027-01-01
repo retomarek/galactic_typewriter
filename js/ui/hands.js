@@ -1,139 +1,51 @@
-import { FINGER_MAP, FINGER_COLORS_CSS as colors } from '../data/keyboard.js';
+// Hände als Astronautenhandschuhe. Der passende Finger ist farbig, darüber schwebt die Taste, die er tippt.
+import { FINGER_MAP, FINGER_COLORS_CSS as COLORS, NUMPAD_ROWS, NUMPAD_FINGER_MAP } from '../data/keyboard.js';
 
-export function renderHandSVG(side, highlightFingers, showKeys=true){
-  const isLeft = side==='left';
-  const dim = '#fafbf8';
-  function fc(code){
-    if(code==='thumb') return highlightFingers && highlightFingers.includes('thumb') ? '#ff4b12' : '#fafbf8';
-    if(!highlightFingers) return colors[code];
-    return highlightFingers.includes(code) ? colors[code] : dim;
-  }
-  const W=160, H=220, fw=24, rx=12; // finger width, radius
-  // Finger positions: [code, x, tipY, baseY]
-  // Left hand: pinky(left) → index(right), thumb goes right-down
-  // Right hand: index(left) → pinky(right), thumb goes left-down
-  const leftFingers = [
-    ['lp', 12, 68, 125],  // pinky
-    ['lr', 39, 42, 125],  // ring
-    ['lm', 66, 26, 125],  // middle
-    ['li', 93, 38, 125],  // index
-  ];
-  const rightFingers = [
-    ['ri', 43, 38, 125],  // index
-    ['rm', 70, 26, 125],  // middle
-    ['rr', 97, 42, 125],  // ring
-    ['rp',124, 68, 125],  // pinky
-  ];
-  const fingers = isLeft ? leftFingers : rightFingers;
+const INK = '#17191c', GLOVE = '#fafbf8', SHADE = '#d3d7d0', ORANGE = '#ff4b12';
+// Linke Hand von oben, die rechte ist gespiegelt: [Finger, Ansatz x/y, Spitze x/y, Breite]
+const FINGERS = [['p',66,196,34,120,31],['r',94,180,76,74,34],['m',125,176,124,54,35],['i',155,182,172,76,34]];
+const THUMB = 'M158 246 Q196 236 222 198';
+const PALM = 'M68 202 L94 190 L125 186 L153 192 L164 240 L146 276 H86 L68 244Z';
+const CAP = 34;   // Tastenhöhe
 
-  // Key labels per finger (each line separate)
-  const leftLabels = {
-    lp:['Q','A','Y'], lr:['W','S','X'], lm:['E','D','C'], li:['R T','F G','V B']
-  };
-  const rightLabels = {
-    ri:['Z U','H J','N M'], rm:['I','K',','], rr:['O','L','.'], rp:['P Ü','Ö Ä','−']
-  };
-  const labels = isLeft ? leftLabels : rightLabels;
+const stroke = (d, color, w, cap='round') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+const part = ([,x,y,tx,ty], from, to=1) => `M${x+(tx-x)*from} ${y+(ty-y)*from} L${x+(tx-x)*to} ${y+(ty-y)*to}`;
 
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="150" height="206">`;
-
-  // Palm
-  if(isLeft){
-    // Palm with thumb bump on right side
-    svg+=`<path d="M16,125 C6,125 2,135 2,150 L2,180 C2,200 14,210 32,210 L118,210 C130,210 136,200 136,185 L136,125 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>`;
-    // Thumb: from right-mid of palm, going right and slightly down
-    svg+=`<path d="M126,155 C130,148 140,140 152,138 C160,137 164,142 164,150 C164,158 158,166 148,168 C138,170 130,168 126,165 Z" fill="${fc('thumb')}" stroke="#17191c" stroke-width="2"/>`;
-  } else {
-    // Palm with thumb bump on left side
-    svg+=`<path d="M24,125 C24,125 ${W-2},125 ${W-2},125 L${W-2},185 C${W-2},200 ${W-12},210 ${W-30},210 L42,210 C28,210 24,200 24,180 L24,150 C24,135 24,125 24,125 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>`;
-    // Thumb: from left-mid of palm, going left and slightly down
-    svg+=`<path d="M34,155 C30,148 20,140 8,138 C0,137 -4,142 -4,150 C-4,158 2,166 12,168 C22,170 30,168 34,165 Z" fill="${fc('thumb')}" stroke="#17191c" stroke-width="2"/>`;
-  }
-
-  // Fingers + labels
-  fingers.forEach(([code, x, tipY, baseY])=>{
-    const h = baseY - tipY;
-    svg+=`<rect x="${x}" y="${tipY}" width="${fw}" height="${h}" rx="${rx}" fill="${fc(code)}" stroke="#17191c" stroke-width="2"/>`;
-    // Labels: vertically stacked, centered on finger
-    const cx = x + fw/2;
-    const lines = showKeys ? labels[code] || [] : [];
-    const startY = tipY + 16;
-    const lineH = 13;
-    lines.forEach((txt,i)=>{
-      svg+=`<text x="${cx}" y="${startY + i*lineH}" text-anchor="middle" fill="#17191c" font-size="10" font-weight="800" font-family="Archivo,sans-serif">${txt}</text>`;
-    });
-  });
-
-  // L / R label on palm
-  const labelX = isLeft ? 72 : 88;
-  svg+=`<text x="${labelX}" y="185" text-anchor="middle" fill="#17191c" font-weight="900" font-size="32" font-family="Archivo,sans-serif">${isLeft?'L':'R'}</text>`;
-  svg+=`</svg>`;
-  return svg;
+// active: Liste der farbigen Finger ('li', 'rp', 'thumb' …), null = alle. keys: {Finger: ['f','r']}
+export function renderHandSVG(side, active, keys={}, top=20){
+  const s = side[0], on = f => active?.includes(f==='thumb' ? f : s+f);
+  const shape = (color, more) => FINGERS.map(f => stroke(part(f,0),color,f[5]+more)).join('')+stroke(THUMB,color,38+more)
+    +`<path d="${PALM}" fill="${color}" stroke="${color}" stroke-width="${34+more}" stroke-linejoin="round"/>`;
+  const cuff = `<rect x="58" y="282" width="116" height="40" rx="9" fill="${ORANGE}" stroke="${INK}" stroke-width="4"/><path d="M58 300 H174" stroke="${INK}" stroke-width="4"/>`;
+  const fingers = FINGERS.map(f => {
+    const color = COLORS[s+f[0]], lit = on(f[0]);
+    return (lit ? stroke(part(f,.22),color,f[5]) : stroke(part(f,.66),active ? SHADE : color,f[5]))
+      +[.34,.6].map(t => { const [,x,y,tx,ty,w] = f, px = x+(tx-x)*t, py = y+(ty-y)*t, l = Math.hypot(tx-x,ty-y), nx = (ty-y)/l*w*.3, ny = -(tx-x)/l*w*.3;
+        return stroke(`M${px-nx} ${py-ny} Q${px+(tx-x)/l*4} ${py+(ty-y)/l*4} ${px+nx} ${py+ny}`,INK,2.5); }).join('');
+  }).join('');
+  const thumb = (on('thumb') ? stroke('M184 236 Q206 222 222 198',ORANGE,38) : '')+stroke('M190 217 Q199 222 204 232',INK,2.5);
+  const mirror = side==='right' ? 'transform="translate(256 0) scale(-1 1)"' : '', mx = x => side==='right' ? 256-x : x;
+  const caps = FINGERS.flatMap(([f,,,tx,ty,w]) => (keys[s+f]||[]).map((k,i,all) => {
+    const label = k==='Shift' ? '⇧' : k==='ß' ? k : k.toUpperCase(), y = ty-w/2-12-CAP-(all.length-1-i)*(CAP+8), x = mx(tx)-CAP/2;
+    return `<rect x="${x}" y="${y+5}" width="${CAP}" height="${CAP}" rx="7" fill="${INK}"/><rect x="${x}" y="${y}" width="${CAP}" height="${CAP}" rx="7" fill="${COLORS[s+f]}" stroke="${INK}" stroke-width="3"/>
+      <text x="${x+CAP/2}" y="${y+CAP/2+7}" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}">${label}</text>`;
+  })).join('');
+  return `<svg viewBox="0 ${top} 256 ${326-top}" aria-hidden="true"><g ${mirror}>${cuff}${shape(INK,8)}${shape(GLOVE,0)}${fingers}${thumb}
+    <path d="M84 214 Q114 200 146 214" fill="none" stroke="${SHADE}" stroke-width="5" stroke-linecap="round"/></g>
+    <circle cx="${mx(115)}" cy="246" r="19" fill="${INK}"/><text x="${mx(115)}" y="253" text-anchor="middle" font-size="20" font-weight="800" fill="${GLOVE}">${side==='left'?'L':'R'}</text>${caps}</svg>`;
 }
 
 export function renderHandDiagram(lesson){
-  const isNumpad = !!lesson.useNumpad;
-
-  if(isNumpad){
-    const W=160, H=220, fw=24, rx=12;
-    return `<div class="hands-wrap">
-      <div class="hand-diagram">
-        <div class="hand-label">Rechte Hand – Nummernblock</div>
-        <svg viewBox="0 0 ${W} ${H}" width="150" height="206">
-          <!-- Palm -->
-          <path d="M24,125 C24,125 ${W-2},125 ${W-2},125 L${W-2},185 C${W-2},200 ${W-12},210 ${W-30},210 L42,210 C28,210 24,200 24,180 L24,150 C24,135 24,125 24,125 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>
-          <!-- Thumb (dimmed, from left side of palm) -->
-          <path d="M34,155 C30,148 20,140 8,138 C0,137 -4,142 -4,150 C-4,158 2,166 12,168 C22,170 30,168 34,165 Z" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>
-          <!-- Index (ri) - 7,4,1 -->
-          <rect x="43" y="38" width="${fw}" height="87" rx="${rx}" fill="${colors.ri}" stroke="#17191c" stroke-width="2"/>
-          <!-- Middle (rm) - 8,5●,2,0 -->
-          <rect x="70" y="26" width="${fw}" height="99" rx="${rx}" fill="${colors.rm}" stroke="#17191c" stroke-width="2"/>
-          <!-- Ring (rr) - 9,6,3,. -->
-          <rect x="97" y="42" width="${fw}" height="83" rx="${rx}" fill="${colors.rr}" stroke="#17191c" stroke-width="2"/>
-          <!-- Pinky (dimmed) -->
-          <rect x="124" y="68" width="${fw}" height="57" rx="${rx}" fill="#fafbf8" stroke="#17191c" stroke-width="2"/>
-          <!-- R label -->
-          <text x="88" y="185" text-anchor="middle" fill="#17191c" font-weight="900" font-size="32" font-family="Archivo,sans-serif">R</text>
-          <!-- Numpad labels on fingers -->
-          <text x="55" y="58" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">7</text>
-          <text x="55" y="72" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">4</text>
-          <text x="55" y="86" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">1</text>
-          <text x="82" y="46" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">8</text>
-          <text x="82" y="60" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">5 ●</text>
-          <text x="82" y="74" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">2</text>
-          <text x="82" y="88" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">0</text>
-          <text x="109" y="62" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">9</text>
-          <text x="109" y="76" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">6</text>
-          <text x="109" y="90" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">3</text>
-          <text x="109" y="104" text-anchor="middle" fill="#17191c" font-size="11" font-weight="800" font-family="Archivo,sans-serif">.</text>
-        </svg>
-      </div>
-    </div>`;
+  const keys = {};
+  const add = (f, k) => { (keys[f] ||= []).push(k); };
+  if(lesson.useNumpad) NUMPAD_ROWS.flat().forEach(k => add(NUMPAD_FINGER_MAP[k],k));
+  else for(const k of lesson.newKeys||[]){
+    if(k==='Shift'){ add('lp',k); add('rp',k); }
+    else if(FINGER_MAP[k.toLowerCase()]) add(FINGER_MAP[k.toLowerCase()],k);
   }
-
-  // Determine which fingers to highlight based on newKeys
-  let hlLeft=null, hlRight=null;
-  if(lesson.newKeys && lesson.newKeys.length>0){
-    hlLeft=[]; hlRight=[];
-    lesson.newKeys.forEach(k=>{
-      if(k===' '){ hlLeft.push('thumb'); hlRight.push('thumb'); return; }
-      const f = FINGER_MAP[k.toLowerCase()];
-      if(f && f.startsWith('l') && !hlLeft.includes(f)) hlLeft.push(f);
-      if(f && f.startsWith('r') && !hlRight.includes(f)) hlRight.push(f);
-    });
-    // If no keys for a hand, show all dimmed → pass empty array
-  } else {
-    hlLeft=null; hlRight=null; // null = show all colored
-  }
-
-  return `<div class="hands-wrap">
-    <div class="hand-diagram">
-      <div class="hand-label">Linke Hand</div>
-      ${renderHandSVG('left', hlLeft)}
-    </div>
-    <div class="hand-diagram">
-      <div class="hand-label">Rechte Hand</div>
-      ${renderHandSVG('right', hlRight)}
-    </div>
-  </div>`;
+  const active = [...Object.keys(keys), ...(lesson.newKeys?.includes(' ') ? ['thumb'] : [])];
+  // Platz für die höchste Tastenreihe, bei beiden Händen gleich, damit sie auf einer Linie liegen
+  const top = Math.min(20, ...FINGERS.flatMap(([f,,,,ty,w]) => ['l','r'].map(s => keys[s+f] ? ty-w/2-16-keys[s+f].length*(CAP+8) : 20)));
+  const hand = (side, label) => `<figure class="hand-diagram">${renderHandSVG(side, active.length ? active : null, keys, top)}<figcaption>${label}</figcaption></figure>`;
+  return `<div class="hands-wrap">${lesson.useNumpad ? '' : hand('left','Linke Hand')}${hand('right','Rechte Hand')}</div>`;
 }

@@ -1,4 +1,5 @@
 // Startanimation: Countdown, Abheben, Reise, Ankunft
+import { fitCanvas } from '../ui/canvas.js';
 import { drawRocket } from './rocket.js';
 
 const EVENTS = [
@@ -15,8 +16,7 @@ export const LaunchAnimator = {
   start(mission, cb){
     this.canvas = document.getElementById('play-canvas');
     this.ctx = this.canvas.getContext('2d');
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    Object.assign(this, fitCanvas(this.canvas));
     this.mission = mission;
     this.callback = cb;
     this.phase = -1; // countdown phase
@@ -29,8 +29,8 @@ export const LaunchAnimator = {
     this.stars = [];
     for(let i=0;i<120;i++){
       this.stars.push({
-        x: Math.random()*this.canvas.width,
-        y: Math.random()*this.canvas.height,
+        x: Math.random()*this.W,
+        y: Math.random()*this.H,
         z: Math.random()*3+0.5,
         speed: Math.random()*2+1
       });
@@ -40,7 +40,7 @@ export const LaunchAnimator = {
   },
 
   runCountdown(){
-    this.drawLiftoff(0, this.canvas.width, this.canvas.height);
+    this.drawLiftoff(0, this.W, this.H);
     const ls = document.getElementById('launch-status');
     const steps = [
       [0,'Systeme prüfen ...'],
@@ -73,8 +73,8 @@ export const LaunchAnimator = {
     const progress = Math.min(elapsed / dur, 1);
 
     const c = this.ctx;
-    const W = this.canvas.width;
-    const H = this.canvas.height;
+    const W = this.W;
+    const H = this.H;
     c.clearRect(0,0,W,H);
 
     if(this.phase===0) this.drawLiftoff(progress, W, H);
