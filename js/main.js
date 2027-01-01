@@ -21,5 +21,3 @@ addEventListener('storage', e => {
 initGame();
 starfield();
 show(game.test ? 'map' : 'home');
-// Der Browser soll den Spielstand nicht von selbst aufräumen
-navigator.storage?.persist?.();

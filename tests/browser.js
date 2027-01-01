@@ -186,6 +186,24 @@ const sharpS = () => step('ß-Variante', async () => {
     await shot(q,'40-scharfes-s');
 });
 
+const persist = () => step('Dauerhafter Speicher: nach einem Nein nochmals wählbar', async () => {
+    const q = await open();
+    // Browser-Antwort nachstellen: zuerst Nein, dann Ja
+    await q.addInitScript(() => {
+      let yes = false; window.allow = () => { yes = true; };
+      let stored = false;
+      navigator.storage.persist = async () => stored = yes;
+      navigator.storage.persisted = async () => stored;
+    });
+    await q.reload();
+    assert.match(await q.textContent('.home-foot'), /Auf dem Server wird nichts gespeichert/);
+    await q.click('[data-action=persist]');
+    await q.waitForSelector('#persist-help', {state:'visible'});
+    await shot(q,'53-speicher-nein');
+    await q.evaluate(() => window.allow());
+    await q.click('[data-action=persist]');
+    await q.waitForSelector('#persist', {state:'hidden'});
+});
 const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async () => {
     const p = await withSave({version:2, credits:500, tickets:3, lessonProgress:{1:{stars:3,completed:true}}});
     const q = await p.context().newPage();
@@ -220,7 +238,7 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
     await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
 });
 
-const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), hints(), typer(), sharpS(),
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), persist(), hints(), typer(), sharpS(),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');

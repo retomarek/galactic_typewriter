@@ -88,10 +88,12 @@ Ab 90 % im Test darfst du einmal pro Lektion Space Typer spielen: Tippe die Wör
 
 - **Mehrere Kinder** können am selben Computer spielen, jedes mit eigenem Spielstand.
 - **Schreibweise:** pro Kind «ss» (Schweiz) oder «ß» (Deutschland, Österreich).
-- **Der Spielstand liegt nur im Browser.** Wer die Browserdaten löscht, verliert ihn. Darum ab und zu auf der Startseite unter ⚙️ «Spielstand sichern» wählen. Mit «Spielstand laden» kommt er zurück, auch auf einem anderen Computer.
+- **Auf dem Server wird nichts gespeichert.** Name und Spielstand liegen nur im Browser auf deinem Computer. Wer die Browserdaten löscht, verliert ihn. Darum ab und zu auf der Startseite unter ⚙️ «Spielstand sichern» wählen. Mit «Spielstand laden» kommt er zurück, auch auf einem anderen Computer.
+- **Frage des Browsers:** Manche Browser, zum Beispiel Firefox, fragen beim Start, ob die Seite Daten dauerhaft speichern darf. Mit «Erlauben» löscht der Browser den Spielstand nicht von selbst, wenn der Speicher knapp wird. Auch mit «Nein» kann man normal spielen.
+- **Nein gedrückt?** Auf der Startseite ganz unten «Spielstand dauerhaft behalten» wählen. Fragt der Browser nicht mehr, links neben der Adresse auf das Symbol klicken, den dauerhaften Speicher erlauben und den Knopf nochmals drücken.
 - **Alte Spielstände** (`spielstand.json` aus der früheren Version) lassen sich genauso laden. Sterne, Credits und Erfolge bleiben erhalten, nicht mehr benötigte Teile werden in Credits erstattet.
 - **Alles ansehen:** Mit `?test=1` am Ende der Adresse ist alles offen. Dabei wird nichts gespeichert.
-- **Datenschutz:** Das Spiel sendet keine Daten und lädt nichts von Dritten. Die Seite selbst kommt von GitHub Pages.
+- **Datenschutz:** Das Spiel sendet keine Daten, speichert nichts auf einem Server und lädt nichts von Dritten. Die Seite selbst kommt von GitHub Pages.
 
 ## Für Entwickler
 

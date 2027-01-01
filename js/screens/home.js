@@ -1,6 +1,7 @@
 import { game, selectPlayer, save } from '../core/game.js';
 import * as storage from '../core/storage.js';
 import { totalStars } from '../core/economy.js';
+import { askPersist, showPersist } from '../ui/persist.js';
 import { $, esc, addScreen, onAction, show, refresh, toast } from '../ui/dom.js';
 
 const AVATARS = ['🧑‍🚀','👽','🤖','🦊','🐙','🦄','🐼','🦖'];
@@ -46,14 +47,21 @@ addScreen('home', {render(){
     <div class="home-foot">
       <button class="btn btn-secondary btn-sm" data-action="import">📂 Spielstand laden</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <p>Dein Spielstand bleibt in diesem Browser. Löschst du die Browserdaten, ist er weg. Sichere ihn darum ab und zu!</p>
+      <p>🔒 <b>Auf dem Server wird nichts gespeichert.</b> Name und Spielstand bleiben nur in diesem Browser. Löschst du die Browserdaten, ist alles weg. Sichere deinen Spielstand darum ab und zu!</p>
+      <div id="persist" hidden>
+        <p>Dein Browser darf den Spielstand löschen, wenn der Speicher knapp wird.</p>
+        <button class="btn btn-secondary btn-sm" data-action="persist">Spielstand dauerhaft behalten</button>
+        <p id="persist-help" hidden>Der Browser hat noch nicht zugestimmt. Hast du vorher Nein gewählt? Klicke links neben der Adresse auf das Symbol, erlaube dort den dauerhaften Speicher und versuche es nochmals. Gibt es dort nichts zu erlauben, entscheidet dein Browser selbst: Spiel weiter und versuche es später wieder.</p>
+      </div>
     </div>`;
+  showPersist();
   $('#new-player')?.addEventListener('submit', e => {
     e.preventDefault();
     const d = new FormData(e.target), name = d.get('name').trim();
     if(!name) return;
     const p = storage.addPlayer(game.players, {name, avatar:d.get('avatar'), spelling:d.get('spelling')});
     creating = false;
+    askPersist();
     selectPlayer(p.id);
     show('map');
   });
@@ -61,7 +69,7 @@ addScreen('home', {render(){
 }, leave(){ creating = false; }});
 
 const find = id => game.players.list.find(p => p.id===id);
-onAction('play', ({id}) => { selectPlayer(id); game.player ? show('map') : refresh(); });
+onAction('play', ({id}) => { askPersist(); selectPlayer(id); game.player ? show('map') : refresh(); });
 onAction('new-player', () => { creating = true; refresh(); $('#new-player input').focus(); });
 onAction('cancel-new', () => { creating = false; refresh(); });
 onAction('spelling', ({id}) => { storage.updatePlayer(game.players, id, {spelling:find(id).spelling==='de'?'ch':'de'});
