@@ -69,6 +69,20 @@ test('Lektion: Credits für Verbesserung, Ticket, Durchfallen', () => {
   assert.equal(s.tickets, E.MAX_TICKETS);
 });
 
+test('die leichteste Lektion immer wieder: kein Ticket und keine Credits', () => {
+  const s = S.newSave(), run = (id,accuracy) => { s.tickets = 0; const r = E.finishLesson(s,LESSONS[id-1],{accuracy,wpm:10}); return [r.ticket,r.tooEasy]; };
+  assert.deepEqual(run(1,100), [true,false]);
+  assert.deepEqual(run(1,100), [true,false], 'am Anfang darf man wiederholen');
+  run(2,80); run(3,100);
+  assert.deepEqual(run(1,100), [true,false], 'eine der letzten drei');
+  run(4,100); const before = s.credits;
+  assert.deepEqual([run(1,100), s.credits], [[false,true],before]);
+  run(5,100); run(6,100);
+  assert.deepEqual(run(2,80), [true,false], 'noch nicht perfekt: Üben lohnt sich');
+  for(const l of LESSONS) s.lessonProgress[l.id] = {stars:3,completed:true};
+  assert.ok(E.givesTicket(s,E.nextLesson(s)), 'auch am Schluss kommt man zu Tickets');
+});
+
 test('Tasten-Training: Lohn nur, wenn eine knifflige Taste danach sitzt', () => {
   const s = S.newSave(), start = s.credits; s.keyStats = {s:[10,3], d:[20,0]};
   const clean = {hits:{s:8,d:8}, errorMap:{}}, messy = {hits:{s:2}, errorMap:{s:6}};

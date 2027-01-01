@@ -338,6 +338,13 @@ const guide = () => step('Übung zeigt die nächste Taste und den Finger, der Te
     await at(2,'test'); assert.equal(await q.locator('.keyboard:visible, .hand:visible').count(), 0, 'im Test keine Tastatur und keine Hände'); await shot(q,'58-test');
     assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), '');
 });
+const tooEasy = () => step('Perfekte alte Lektion gibt kein Ticket und sagt warum', async () => {
+    const q = await withSave({version:4, credits:100, tickets:0, lessonProgress:Object.fromEntries([1,2,3,4,5].map(i => [i,{stars:3,completed:true,accuracy:100}]))});
+    await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:1,mode:'test'})); await type(q);
+    await q.waitForSelector('#cheer'); await q.keyboard.press('Enter');
+    assert.match(await q.textContent('.rewards'), /schon perfekt/); await shot(q,'64-zu-leicht');
+    const s = await state(q); assert.deepEqual([s.tickets, s.credits], [0,100]);
+});
 const oneLine = () => step('Kurze Lektionen stehen auf einer Zeile', async () => {
     const q = await open(undefined,'?test=1');
     for(const id of [1,2,3,4,5,6,7,8,9,10,11,12]) for(const mode of ['practice','test']){
@@ -468,7 +475,7 @@ const results = await Promise.allSettled([journey(), realFlight(), saves(), oldS
   ...['meteors','telescope','sunstorm','asteroid','mars','signal'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
-results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine()]));
+results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy()]));
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');
 await browser.close();

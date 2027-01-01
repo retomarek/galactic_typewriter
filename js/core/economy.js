@@ -7,6 +7,7 @@ import { SPEED_RUNS } from './storage.js';
 
 export const MAX_TICKETS = 5;
 export const FREE_RETRIES = 2;
+export const RECENT_LESSONS = 3;
 export const MASTERED_CREDITS = 20;   // pro kniffliger Taste, die nach dem Training sitzt
 export const PRAISE_SPEED_ACC = 85;
 
@@ -21,15 +22,22 @@ export function isLessonUnlocked(s, id){
   return id===1 || !!s.lessonProgress[id-1]?.completed || !!s.lessonProgress[id]?.completed;
 }
 export function nextLesson(s){
-  return LESSONS.find(l => isLessonUnlocked(s,l.id) && !s.lessonProgress[l.id]?.completed) || LESSONS.find(l => (s.lessonProgress[l.id]?.stars||0)<3) || LESSONS[0];
+  return LESSONS.find(l => isLessonUnlocked(s,l.id) && !s.lessonProgress[l.id]?.completed) || LESSONS.find(l => (s.lessonProgress[l.id]?.stars||0)<3) || LESSONS.at(-1);
 }
 export function totalStars(s){
   return Object.values(s.lessonProgress).reduce((n,p) => n+(p.stars||0), 0);
 }
 
-// Verbucht einen Test. Bezahlt wird nur die Verbesserung: Leichte Lektionen zu wiederholen bringt ein Ticket, aber keine Credits.
+// Was man schon perfekt kann (3 Sterne), gibt kein Ticket mehr, ausser bei den letzten paar Lektionen.
+// Sonst wäre die leichteste Lektion der bequemste Weg zu Flügen.
+export function givesTicket(s, lesson){
+  const reached = Math.max(0, ...LESSONS.filter(l => s.lessonProgress[l.id]?.completed).map(l => l.id));
+  return (s.lessonProgress[lesson.id]?.stars||0)<3 || lesson.id>reached-RECENT_LESSONS;
+}
+
+// Verbucht einen Test. Bezahlt wird nur die Verbesserung.
 export function finishLesson(s, lesson, {accuracy, wpm, apm=0}){
-  const prev = s.lessonProgress[lesson.id];
+  const prev = s.lessonProgress[lesson.id], earns = givesTicket(s,lesson);
   const stars = starsFor(lesson, accuracy), passed = stars>0;
   let credits = passed ? Math.max(0, lessonCredits(lesson,stars)-lessonCredits(lesson,prev?.stars||0)) : 0;
   const entry = {gameHighscore:0, ...prev};
@@ -42,9 +50,9 @@ export function finishLesson(s, lesson, {accuracy, wpm, apm=0}){
   entry.completed = passed || !!prev?.completed;
   s.lessonProgress[lesson.id] = entry;
   s.credits += credits;
-  const ticket = passed && s.tickets<MAX_TICKETS;
+  const ticket = passed && earns && s.tickets<MAX_TICKETS;
   if(ticket) s.tickets++;
-  return {stars, passed, credits, ticket, better};
+  return {stars, passed, credits, ticket, tooEasy:passed && !earns, better};
 }
 
 // Verbucht ein Tasten-Training. Lohn gibt es für jede Taste, die vorher knifflig war und jetzt sitzt.

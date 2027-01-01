@@ -37,7 +37,7 @@ addScreen('mission', {render(){
   const open = rest.filter(m => E.isMissionUnlocked(s,m.id)), locked = rest.filter(m => !open.includes(m));
   const wall = (list, title) => list.length ? `${title?`<h2 class="sub-title wall-title">${title}</h2>`:''}<div class="mission-grid">${list.map(m => card(m,s,goal)).join('')}</div>` : '';
   $('#screen-mission').innerHTML = `<h1 class="screen-title">Missionen</h1>
-    <p class="hint">Ein Flug kostet 1 Ticket. Du hast ${s.tickets}. Ein Ticket bekommst du für jeden bestandenen Test.</p>
+    <p class="hint">Ein Flug kostet 1 Ticket. Du hast ${s.tickets}. Ein Ticket bekommst du für einen bestandenen Test.</p>
     ${goal?card(goal,s,goal):''}${wall(open,goal?'Nochmal fliegen':'')}${wall(locked,'Später')}`;
 }});
 

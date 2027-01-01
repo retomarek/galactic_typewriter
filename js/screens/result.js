@@ -72,7 +72,7 @@ function countUp(el){
 
 addScreen('result', {render(info){
   last = info || last;
-  const {lesson, mode, round, credits, stars=0, passed, ticket} = last;
+  const {lesson, mode, round, credits, stars=0, passed, ticket, tooEasy} = last;
   const s = game.state, training = mode==='training', p = s.lessonProgress[lesson.id];
   const ok = training || passed, acc = round.accuracy;
   const stat = (v,l) => `<div class="result-stat"><div class="result-stat-val">${v}</div><div class="result-stat-lbl">${l}</div></div>`;
@@ -95,9 +95,10 @@ addScreen('result', {render(info){
     ${training ? scale(acc,[[92,'sicher ab <b>92</b>',true]],`${acc} % genau. Sicher bist du ab 92 %.`) : lessonScale(acc,lesson.minAcc)}
     <div class="rewards">
       ${credits?`<span class="chip chip-credits">+<span data-count="${credits}">${credits}</span> Credits</span>`:''}
-      ${passed && !credits?`<span class="chip chip-note">${p.stars===3?'Du hast hier schon alle Sterne. Neue Credits gibt es in anderen Lektionen.':`Neue Credits gibt es hier erst ab ${p.stars+1} Sternen.`}</span>`:''}
+      ${tooEasy?'<span class="chip chip-note">Diese Lektion kannst du schon perfekt. Credits und Tickets gibt es bei neueren Lektionen.</span>':''}
+      ${passed && !credits && !tooEasy?`<span class="chip chip-note">${p.stars===3?'Du hast hier schon alle Sterne. Neue Credits gibt es in anderen Lektionen.':`Neue Credits gibt es hier erst ab ${p.stars+1} Sternen.`}</span>`:''}
       ${ticket?'<span class="chip">+1 Flugticket</span>':''}
-      ${passed && !ticket?`<span class="chip chip-note">Du hast schon ${MAX_TICKETS} Tickets. Zeit für einen Flug!</span>`:''}
+      ${passed && !ticket && !tooEasy?`<span class="chip chip-note">Du hast schon ${MAX_TICKETS} Tickets. Zeit für einen Flug!</span>`:''}
       ${last.better && gains(last.better,lesson).length?`<span class="chip chip-better">Besser als vorher: ${gains(last.better,lesson).join(', ')}</span>`:''}
     </div>
     <div class="result-feedback">${feedback(last).map(l => `<p>${l}</p>`).join('')}</div>

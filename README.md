@@ -37,7 +37,7 @@ Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. In der Übung
 | ⭐⭐⭐ | ab 95 % | 200 |
 
 - In den Test-Lektionen am Ende jeder Stufe gibt es die Hälfte mehr.
-- Holst du später mehr Sterne, bekommst du den Unterschied. Wiederholen ohne neue Sterne gibt keine Credits, aber ein Flugticket.
+- Holst du später mehr Sterne, bekommst du den Unterschied. Wiederholen ohne neue Sterne gibt keine Credits.
 - Hast du dich verbessert, sagt dir das Spiel, worin: mehr Sterne, genauer oder schneller als beim letzten Mal. Eine Zeitgrenze zum Bestehen gibt es nicht.
 - **Genau ist wichtiger als schnell.** Auch ein korrigierter Fehler zählt als Fehler.
 - Nach dem Test siehst du, was du noch üben solltest.
@@ -60,7 +60,7 @@ Deine Rakete hat drei Plätze: **Aufsatz, Tank und Triebwerk.** Jedes Teil kaufs
 
 ### 4. Missionen fliegen
 
-Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis. Neue Missionen öffnen sich der Reihe nach, sobald du genug Lektionen geschafft hast.
+Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test. Nur Lektionen, in denen du schon drei Sterne hast, geben keins mehr, ausser es ist eine deiner letzten drei. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis. Neue Missionen öffnen sich der Reihe nach, sobald du genug Lektionen geschafft hast.
 
 | Mission | Öffnet nach Lektion | Das brauchst du mindestens | Credits | Rekord-Bonus |
 |---|---|---|---|---|
