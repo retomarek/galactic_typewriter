@@ -3,7 +3,7 @@ import { game, save } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { FINGER_MAP, FINGER_LABELS, FINGER_COLORS_CSS, NUMPAD_FINGER_MAP, SIGN_FINGERS, strokeOf } from '../data/keyboard.js';
 import { localizeLesson } from '../core/spelling.js';
-import { TypingRound, updateKeyStats, weakKeys, trainingText } from '../core/typing.js';
+import { TypingRound, updateKeyStats, weakKeys, trainingText, practiceLines } from '../core/typing.js';
 import { finishLesson, finishTraining, isLessonUnlocked } from '../core/economy.js';
 import { $, esc, addScreen, onAction, show } from '../ui/dom.js';
 import { keyboardHtml, keyLabel } from '../ui/keyboard.js';
@@ -13,6 +13,8 @@ let lesson = null;     // in der Schreibweise des Spielers
 let mode = null;       // 'intro' | 'practice' | 'test' | 'training'
 let phase = null;      // 'check' | 'type' | 'done'
 let round = null;
+let lines = [];        // [[von, bis], …]: gezeigt wird nur die Zeile, in der man gerade ist
+let review = false;    // letzte Zeile der Übung wiederholt alle Buchstaben
 let checked = null;    // Fingercheck: schon gedrückte Heimtasten
 let clock = null, markTimer = null, endTimer = null;
 
@@ -102,13 +104,17 @@ function intro(){
 // ── Runde ─────────────────────────────────────
 function start(m){
   stopTimers(); mode = m; phase = 'check'; checked = new Set();
-  const text = m==='practice' ? lesson.practiceText : m==='training' ? trainingText(lesson.training,lesson.id,game.player.spelling) : lesson.testText;
+  const practice = m==='practice' ? practiceLines(lesson,game.player.spelling) : null;
+  const text = practice ? practice.lines.join(' ') : m==='training' ? trainingText(lesson.training,lesson.id,game.player.spelling) : lesson.testText;
   round = new TypingRound(text);
+  // Das Leerzeichen zwischen zwei Zeilen gehört zur oberen
+  lines = practice?.lines.length===2 ? [[0,practice.lines[0].length+1],[practice.lines[0].length+1,text.length]] : [[0,text.length]];
+  review = !!practice?.review;
   root().innerHTML = `${head()}
     <div class="lesson-meter"><div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress" style="width:0"></div></div>
       <div class="stats-bar">
         <span class="stat-item"><span class="stat-val" id="acc">100 %</span> <span class="stat-lbl">genau</span></span>
-        ${m!=='practice'?'<span class="stat-item"><span class="stat-val" id="time">0 s</span></span>':''}
+        ${m!=='practice'?'<span class="stat-item"><span class="stat-val" id="time">0 s</span></span>':lines.length>1?'<span class="stat-item" id="line-note"></span>':''}
       </div></div>
     <div class="lesson-stage">
       <div class="typing-display" id="display" aria-label="Zu tippender Text"></div>
@@ -140,9 +146,11 @@ function drawCheck(wrong){
 }
 
 function drawText(){
-  const typed = round.typed;
-  $('#display').innerHTML = `<div class="typing-lines">${[...round.target].map((ch,i) =>
+  const typed = round.typed, at = Math.max(0,round.done ? lines.length-1 : lines.findIndex(([,to]) => typed.length<to)), [from,to] = lines[at];
+  $('#display').innerHTML = `<div class="typing-lines ${at?'':'first'}">${[...round.target].slice(from,to).map((ch,n) => [ch,from+n]).map(([ch,i]) =>
     `<span class="char ${i<typed.length ? (typed[i]===ch?'char-correct':'char-wrong') : i===typed.length?'char-cursor':'char-pending'}">${esc(ch)}</span>`).join('')}</div>`;
+  const note = $('#line-note');
+  if(note) note.textContent = at && review ? 'Zeile 2 von 2: Wiederholung mit allen Buchstaben' : `Zeile ${at+1} von ${lines.length}`;
   $('#progress').style.width = `${typed.length/round.target.length*100}%`;
   $('#acc').textContent = `${round.accuracy} %`;
 }

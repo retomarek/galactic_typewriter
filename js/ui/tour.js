@@ -10,7 +10,7 @@ const STEPS = [
   {id:'parts', when:[`${L}.intro`], light:[`${L}.phase-indicator`], info:true, title:'Jede Lektion hat drei Teile', text:'Erklärung, Übung und Test. Hier siehst du, wo du gerade bist.'},
   {id:'start', when:[`${L}.intro`], light:[`${L}.intro [data-mode=practice]`], title:'Jetzt wird geübt', text:'Klicke auf «Üben» oder drücke Enter.'},
   {id:'check', when:[PRACTICE,`${L}.finger-check`], light:[`${L}.finger-check`,PRACTICE], title:'Finger auf F und J', text:'Lege die Zeigefinger auf F und J und drücke beide Tasten einmal. So beginnt jede Runde.'},
-  {id:'type', when:[PRACTICE,`${L}.char-cursor:nth-child(-n+4)`], light:[`${L}.typing-lines`,PRACTICE], title:'Jetzt tippen!', text:'Das dunkle Zeichen ist dran. Unten siehst du die Taste und den Finger dazu. Tippe so weiter bis zum Ende. Vertippt? Mit ⌫ löschst du.'},
+  {id:'type', when:[PRACTICE,`${L}.typing-lines.first .char-cursor:nth-child(-n+4)`], light:[`${L}.typing-lines`,PRACTICE], title:'Jetzt tippen!', text:'Das dunkle Zeichen ist dran. Unten siehst du die Taste und den Finger dazu. Tippe so weiter bis zum Ende. Vertippt? Mit ⌫ löschst du.'},
   {id:'test', when:[`${L}.done-box .btn-green[data-mode=test]`], light:[`${L}.done-box`], title:'Die Übung ist geschafft', text:'Jetzt kommt der Test. Klicke auf «Test starten» oder drücke Enter.'},
   {id:'more', when:[`${L}.done-box .btn-green[data-mode=practice]`], light:[`${L}.done-box`], title:'Noch eine Runde', text:'Das ist am Anfang ganz normal. Übe gleich nochmals, langsam und genau.'},
   {id:'test-check', when:[TEST,`${L}.finger-check`], light:[`${L}.finger-check`], title:'Der Test geht ohne Hilfe', text:'Tastatur und Hände sind jetzt weg. Drücke wieder F und J und tippe dann den ganzen Text. Genau ist wichtiger als schnell.'},

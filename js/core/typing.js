@@ -83,6 +83,58 @@ export function gameWords(lessonId, variant){
   return words.concat(words.filter(w => fresh.some(k => w.toLowerCase().includes(k))));
 }
 
+// ── Zweite Zeile der Übung ────────────────────
+// Nach diesen Lektionen wiederholt sie alle Buchstaben, die man bis dahin gelernt hat. Sonst kommen Wörter mit den neuen Tasten.
+export const REVIEW_LESSONS = [4,7,10,13,16,20,24,27];
+const LINE = 54;   // so lang darf die zweite Zeile werden, damit sie auf einer Zeile bleibt
+const isLetter = k => /^\p{L}$/u.test(k);
+const shuffle = (list, rnd) => list.map(v => [rnd(),v]).sort((a,b) => a[0]-b[0]).map(([,v]) => v);
+
+// Alles Tippbare aus Wortschatz und bisherigen Lektionen. Sobald es geht (Lektion 5), nur echte Wörter statt Silben wie «fgf».
+const SHORT = 'ja da öl öd so wo zu im in am an es er du ob um ab'.split(' ');   // sonst sind zwei Buchstaben meist nur eine Silbe
+const isDrill = w => w.length<3 && !SHORT.includes(w.toLowerCase()) || !/[aeiouäöüy]/i.test(w) || /^(.)(.)\1$|^(.)\3+$/i.test(w) || /[^\p{L}]/u.test(w);
+function practiceWords(lessonId, variant){
+  const known = learnedKeys(lessonId,variant);
+  const texts = LESSONS.filter(l => l.id<=lessonId).map(l => localizeLesson(l,variant)).flatMap(l => `${l.practiceText} ${l.testText}`.split(/[^\p{L}]+/u));
+  return [...new Set([...wordsFor(lessonId,variant), ...texts])].filter(w => w.length>1 && canType(w,known) && !/\d/.test(w) && (lessonId<5 || !isDrill(w)));
+}
+
+// Wählt immer das Wort, das am meisten fehlende Buchstaben bringt, bis alle vorkommen
+export function reviewText(lessonId, variant='ch', rnd=Math.random){
+  const missing = new Set([...learnedKeys(lessonId,variant)].filter(isLetter)), out = [];
+  let pool = shuffle(practiceWords(lessonId,variant),rnd);
+  // Sind Grossbuchstaben dran, zählen sie mit
+  const fresh = w => new Set([...w.toLowerCase()].filter(c => missing.has(c))).size, gain = w => fresh(w) && fresh(w)+(/\p{Lu}/u.test(w)?.4:0);
+  while(missing.size){
+    const word = pool.reduce((a,b) => gain(b)/(b.length+1)>gain(a)/(a.length+1) ? b : a);
+    if(!gain(word)) break;
+    out.push(word); pool = pool.filter(w => w!==word);
+    for(const c of word.toLowerCase()) missing.delete(c);
+  }
+  for(const w of pool) if([...out,w].join(' ').length<=LINE-6) out.push(w);
+  return shuffle(out,rnd).join(' ');
+}
+// Wörter mit den neuen Tasten, für jede Taste abwechselnd
+function newKeysText(lesson, variant, rnd){
+  const keys = lesson.newKeys.filter(isLetter), out = [], words = practiceWords(lesson.id,variant);
+  const lists = keys.map(k => shuffle(words.filter(w => w.toLowerCase().includes(k)),rnd));
+  for(let i=0; lists.some(l => l.length); i++){
+    const word = lists[i%lists.length].pop();
+    if(!word || out.includes(word)) continue;
+    if([...out,word].join(' ').length>LINE) break;
+    out.push(word);
+  }
+  // Zu einer seltenen Taste gibt es wenige Wörter: mit anderen auffüllen
+  for(const w of shuffle(words,rnd)) if(!out.includes(w) && [...out,w].join(' ').length<=LINE-6) out.push(w);
+  return shuffle(out,rnd).join(' ');
+}
+// Die Zeilen einer Übung: der feste Text und je nach Lektion eine zweite Zeile
+export function practiceLines(lesson, variant='ch', rnd=Math.random){
+  const review = REVIEW_LESSONS.includes(lesson.id);
+  const more = review ? reviewText(lesson.id,variant,rnd) : lesson.newKeys.some(isLetter) ? newKeysText(lesson,variant,rnd) : '';
+  return {lines:more ? [lesson.practiceText,more] : [lesson.practiceText], review};
+}
+
 // Kurzer Übungstext: erst die Problemtasten allein, dann in Wörtern
 export function trainingText(keys, lessonId, variant='ch', rnd=Math.random){
   const learned = learnedKeys(lessonId, variant);

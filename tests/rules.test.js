@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../js/core/economy.js';
 import * as S from '../js/core/storage.js';
-import { TypingRound, learnedKeys, learnedLetters, canType, updateKeyStats, weakKeys, trainingText, gameWords } from '../js/core/typing.js';
+import { TypingRound, learnedKeys, learnedLetters, canType, updateKeyStats, weakKeys, trainingText, gameWords, practiceLines, reviewText, REVIEW_LESSONS } from '../js/core/typing.js';
 import { localizeLesson, spell } from '../js/core/spelling.js';
 import { speedText } from '../js/games/typed/text.js';
 import { LESSONS } from '../js/data/lessons.js';
@@ -200,6 +200,18 @@ test('neue Buchstaben werden wirklich geübt, und der Wortschatz kennt alle', ()
     for(const k of l.newKeys.filter(k => /^\p{L}$/u.test(k))) assert.ok(count(l.practiceText,k)>=3 && count(l.testText,k)>=2, `${variant} L${l.id}: «${k}» kommt zu selten vor`);
   }
   for(const k of 'abcdefghijklmnopqrstuvwxyzäöü') assert.ok(WORD_POOL.filter(w => w.toLowerCase().includes(k)).length>=3, `Wortschatz: «${k}»`);
+});
+
+test('Übung: zweite Zeile mit den neuen Tasten, ab und zu alle Buchstaben', () => {
+  for(const variant of ['ch','de']) for(const base of LESSONS) for(let i=0; i<20; i++){
+    const l = localizeLesson(base,variant), keys = learnedKeys(l.id,variant), {lines,review} = practiceLines(l,variant), letters = [...keys].filter(k => /^\p{L}$/u.test(k));
+    const name = `${variant} L${l.id}: ${lines[1]}`;
+    if(!review && !l.newKeys.some(k => /^\p{L}$/u.test(k))){ assert.equal(lines.length,1,name); continue; }
+    assert.ok(canType(lines[1],keys) && lines[1].length>=20 && lines[1].length<=63, name);
+    for(const k of review ? letters : l.newKeys.filter(k => letters.includes(k))) assert.ok(lines[1].toLowerCase().includes(k), `${name} ohne «${k}»`);
+  }
+  assert.ok(REVIEW_LESSONS.every((id,i) => !i || id-REVIEW_LESSONS[i-1]<=4));
+  assert.ok(new Set(Array.from({length:10},() => reviewText(20))).size>5, 'jedes Mal neu gemischt');
 });
 
 test('ß-Variante', () => {

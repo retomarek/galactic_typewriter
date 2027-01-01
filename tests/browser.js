@@ -39,12 +39,15 @@ const text = p => p.locator('#display').evaluate(d => [...d.querySelectorAll('.c
 async function type(p, wrong=0){
   for(const k of await p.locator('.finger-check kbd').allTextContents()) await p.keyboard.press(k.toLowerCase());
   await p.waitForSelector('.char-cursor');
-  const t = await text(p);
-  for(let i=0; i<t.length; i++){
-    const k = i<wrong ? 'q' : t[i];
-    // Playwright kennt nur US-Tasten, Umlaute und ß gehen als Ereignis
-    if(/[^ -~]/.test(k)) await p.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);
-    else await p.keyboard.press(k===' ' ? 'Space' : k);
+  // Eine Übung kann zwei Zeilen haben, sichtbar ist immer nur die aktuelle
+  for(let done=0; await p.locator('.char-cursor').count();){
+    const t = await text(p);
+    for(const c of t){
+      const k = done++<wrong ? 'q' : c;
+      // Playwright kennt nur US-Tasten, Umlaute und ß gehen als Ereignis
+      if(/[^ -~]/.test(k)) await p.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);
+      else await p.keyboard.press(k===' ' ? 'Space' : k);
+    }
   }
 }
 const state = p => p.evaluate(async () => (await import('./js/core/game.js')).game.state);
@@ -345,6 +348,17 @@ const guide = () => step('Übung zeigt die nächste Taste und den Finger, der Te
     await at(2,'test'); assert.equal(await q.locator('.keyboard:visible, .hand:visible').count(), 0, 'im Test keine Tastatur und keine Hände'); await shot(q,'58-test');
     assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), '');
 });
+const secondLine = () => step('Übung hat eine zweite Zeile, ab und zu mit allen Buchstaben', async () => {
+    const q = await open({width:911,height:512},'?test=1');
+    for(const [id,want] of [[10,/Zeile 2 von 2: Wiederholung/],[8,/^Zeile 2 von 2$/]]){
+      await q.evaluate(async id => (await import('./js/ui/dom.js')).show('lesson',{id,mode:'practice'}), id);
+      await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+      const first = await text(q); assert.equal(await q.textContent('#line-note'), 'Zeile 1 von 2');
+      for(const c of first) await q.keyboard.press(c===' ' ? 'Space' : c);
+      assert.match(await q.textContent('#line-note'), want); assert.notEqual(await text(q), first);
+      assert.equal(await q.locator('.typing-lines').evaluate(e => new Set([...e.children].map(c => c.offsetTop)).size), 1, 'zweite Zeile bleibt auf einer Zeile');
+    }
+});
 const tooEasy = () => step('Perfekte alte Lektion gibt kein Ticket und sagt warum', async () => {
     const q = await withSave({version:4, credits:100, tickets:0, lessonProgress:Object.fromEntries([1,2,3,4,5].map(i => [i,{stars:3,completed:true,accuracy:100}]))});
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:1,mode:'test'})); await type(q);
@@ -482,7 +496,7 @@ const results = await Promise.allSettled([journey(), realFlight(), saves(), oldS
   ...['meteors','telescope','sunstorm','asteroid','mars','signal','home'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
-results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy()]));
+results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy(), secondLine()]));
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');
 await browser.close();
