@@ -71,15 +71,15 @@ export class FlightGame {
   // ── Oberfläche ──────────────────────────────
   buildUI(){
     $('#play-ui').innerHTML = `
+      <div id="fly-coach" role="status"></div>
+      <div id="fly-deck"><button id="fly-exit" class="btn btn-secondary btn-sm" data-action="go" data-to="mission">Abbrechen</button>
+      <div id="fly-controls">${LABELS.map(([k,l,n]) => `<button class="fly-btn" data-k="${k}" aria-label="${n}">${l}</button>`).join('')}</div>
       <div id="fly-hud">
         <div><small>Tempo</small><b id="hud-speed"></b></div>
         <div><small id="hud-dist-label"></small><b id="hud-dist"></b></div>
-        <div><small>Tank</small><b id="hud-fuel"></b></div>
+        <div class="hud-tank"><small>Tank</small><b id="hud-fuel"></b></div>
         <div><small>Zeit</small><b id="hud-time"></b></div>
-      </div>
-      <div id="fly-coach" role="status"></div>
-      <div id="fly-controls">${LABELS.map(([k,l,n]) => `<button class="fly-btn" data-k="${k}" aria-label="${n}">${l}</button>`).join('')}</div>
-      <button id="fly-exit" class="btn btn-secondary btn-sm" data-action="go" data-to="mission">Abbrechen</button>`;
+      </div></div>`;
     document.querySelectorAll('.fly-btn').forEach(b => {
       const set = on => { if(!this.briefing) this.sim.keys[b.dataset.k] = on; b.classList.toggle('down',on); };
       b.onpointerdown = e => { e.preventDefault(); set(true); };
@@ -125,6 +125,7 @@ export class FlightGame {
     $('#hud-dist-label').textContent = s.type==='dock' ? 'Abstand' : 'Höhe';
     $('#hud-dist').textContent = `${Math.round(s.type==='dock' ? Math.max(0,s.dist-15) : s.alt)} m`;
     $('#hud-fuel').textContent = `${s.fuelPct} %`;
+    $('#hud-fuel').parentNode.style.setProperty('--fuel', s.fuelPct/100);
     $('#hud-fuel').className = s.fuelPct<20 ? 'bad' : '';
     $('#hud-time').textContent = clock(s.elapsed);
   }

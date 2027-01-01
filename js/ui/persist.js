@@ -17,7 +17,7 @@ export async function showPersist(){
 
 onAction('persist', async () => {
   const ok = await askPersist();
-  if(ok) toast('✅ Dein Browser behält den Spielstand jetzt dauerhaft.');
+  if(ok) toast('Dein Browser behält den Spielstand jetzt dauerhaft.');
   const help = $('#persist-help');
   if(help) help.hidden = ok;
   showPersist();

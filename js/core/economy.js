@@ -88,7 +88,7 @@ export function missionNeeds(s, mission){
 export const isReady = (s, mission) => missionNeeds(s,mission).every(n => n.ok);
 export const missingCost = (s, mission) => missionNeeds(s,mission).filter(n => n.state==='buy').reduce((sum,n) => sum+n.part.price, 0);
 
-// «Passend einbauen»: baut alles ein, was man schon hat
+// «Umbauen»: baut alles ein, was man schon hat
 export function mountFor(s, mission){
   missionNeeds(s,mission).filter(n => n.state==='mount').forEach(n => mountPart(s,n.part.id));
   return isReady(s,mission);

@@ -1,5 +1,5 @@
 // Alle Zeichnungen des Spiels als SVG: Planeten, Figuren, Raketenteile und die Plakate der Missionen.
-// Flächig, ohne Verläufe. Farben stehen hier, damit die Bilder zusammenpassen.
+// Flächig, ohne Verläufe. Die Klassen (float, near, spin, flame, marks) bewegt css/motion.css. Farben stehen hier, damit die Bilder zusammenpassen.
 const INK = '#17191c', PAPER = '#eef0eb', ORANGE = '#ff4b12', YELLOW = '#ffc21a', BLUE = '#2f5bea', GREY = '#b5bab3';
 let uid = 0;
 
@@ -21,9 +21,9 @@ export function planet(id){
     circle(60,40,19,light)+circle(60,40,10,dark)+rect(0,72,100,7,dark),
     path('M10 20 L46 32 L38 58 L14 56Z M58 44 L92 50 L78 82 L54 74Z',light),
   ][id%5];
-  const ring = id%4===3 ? `<ellipse cx="50" cy="50" rx="49" ry="12" fill="none" stroke="${INK}" stroke-width="4" transform="rotate(-18 50 50)" ` : '';
+  const ring = id%4===3 ? `<ellipse cx="50" cy="50" rx="49" ry="12" fill="none" stroke="${PAPER}" stroke-width="4" transform="rotate(-18 50 50)" ` : '';
   return svg(100,100,`<clipPath id="${clip}"><circle cx="50" cy="50" r="36"/></clipPath>
-    ${ring && ring+'/>'}${circle(50,50,36,base)}<g clip-path="url(#${clip})">${marks}${path('M50 10 A40 40 0 0 1 50 90 A52 52 0 0 0 74 50 A52 52 0 0 0 50 10Z',dark,'opacity=".55"')}</g>
+    ${ring && ring+'/>'}${circle(50,50,36,base)}<g clip-path="url(#${clip})"><g class="marks">${marks}<g transform="translate(100 0)">${marks}</g></g>${path('M50 10 A40 40 0 0 1 50 90 A52 52 0 0 0 74 50 A52 52 0 0 0 50 10Z',dark,'opacity=".55"')}</g>
     ${ring && ring+'stroke-dasharray="78 200" stroke-dashoffset="-6"/>'}`,'planet');
 }
 
@@ -40,6 +40,7 @@ const FACES = {
   '🦖':['#8a6a4f', path('M32 36 H62 Q72 36 72 48 V54 H54 L70 60 V66 H44 Q32 66 32 54Z','#1f9a68')+circle(46,45,4.5,'#fff')+circle(47,45,2.2,INK)+path('M56 54 l3 5 l3 -5z M64 54 l3 5 l3 -5z','#fff')],
 };
 export const AVATARS = Object.keys(FACES);   // Im Spielstand steht das Zeichen, gezeigt wird die Zeichnung
+export const avatarColor = id => (FACES[id] || FACES[AVATARS[0]])[0];
 export function avatar(id){
   const [suit, face] = FACES[id] || FACES[AVATARS[0]], clip = `a${++uid}`;
   return svg(100,100,`${rect(22,74,56,26,suit,12)}${circle(50,50,40,suit)}<clipPath id="${clip}"><circle cx="50" cy="52" r="30"/></clipPath>
@@ -54,7 +55,7 @@ const TOPS = {
   heat_lander:path('M44 22 H76 L90 62 H30Z',PAPER)+circle(60,44,9,INK)+circle(60,44,6,'#7accd8')+path('M18 62 H102 Q94 86 60 88 Q26 86 18 62Z',ORANGE)+path('M24 72 H96 L92 78 H28Z','#c9330a')+rect(46,87,28,13,GREY),
 };
 const tank = (w, stripes) => { const x = 60-w/2; return rect(x,0,w,100,PAPER)+rect(x+w*.72,0,w*.28,100,'#d3d7d0')+stripes.map(y => rect(x,y,w,8,INK)).join('')+rect(x,40,w,20,ORANGE); };
-const engine = (w, bells) => path(`M${60-w/2} 0 H${60+w/2} L${60+w/2-5} 34 H${60-w/2+5}Z`,'#4a5057')+bells.map(x => path(`M${x-7} 34 H${x+7} L${x+15} 66 H${x-15}Z`,INK)+path(`M${x-11} 68 H${x+11} L${x} 98Z`,ORANGE)+path(`M${x-5} 68 H${x+5} L${x} 84Z`,YELLOW)).join('');
+const engine = (w, bells) => path(`M${60-w/2} 0 H${60+w/2} L${60+w/2-5} 34 H${60-w/2+5}Z`,'#4a5057')+bells.map(x => path(`M${x-7} 34 H${x+7} L${x+15} 66 H${x-15}Z`,INK)+`<g class="flame">${path(`M${x-11} 68 H${x+11} L${x} 98Z`,ORANGE)+path(`M${x-5} 68 H${x+5} L${x} 84Z`,YELLOW)}</g>`).join('');
 const fins = w => path(`M${60-w/2} 0 L${60-w/2-20} 46 H${60-w/2+6}Z M${60+w/2} 0 L${60+w/2+20} 46 H${60+w/2-6}Z`,ORANGE);
 const PARTS = {...TOPS,
   tank_small:tank(44,[14]), tank_medium:tank(60,[12,80]), tank_large:tank(76,[10,24,82]),
@@ -73,22 +74,37 @@ const S = [[40,30],[90,70,1.5],[150,24,2.5],[230,46],[300,22,1.5],[352,60,2.5],[
 const crater = (x, y, w, c) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.3}" fill="${c}"/>`;
 const flame = path('M-7 22 H7 L0 56Z',YELLOW);
 
+// [Hintergrund, Landschaft, Hauptsache]. Die Hauptsache liegt vorn und schwebt auf den grossen Plakaten.
 const SCENES = {
-  satellite:['#ffc21a', circle(200,420,260,BLUE)+path('M70 210 Q120 176 180 190 T270 178 L300 240 H60Z','#6cc287')+at(210,92,1.05,satellite,-16)],
-  orbit:['#2f5bea', stars(S)+circle(60,330,190,'#7accd8')+circle(60,330,176,PAPER)+at(226,98,1.05,station,-8)],
-  telescope:['#17191c', stars(S)+circle(318,62,26,'#d8577f')+`<ellipse cx="318" cy="62" rx="46" ry="9" fill="none" stroke="#f08bb0" stroke-width="4" transform="rotate(-20 318 62)"/>`+at(170,118,1.15,telescope,-14)],
-  moon:['#ff4b12', circle(322,58,28,BLUE)+path('M302 50 Q318 40 330 52 T348 62 Q340 82 318 84Z','#6cc287')+circle(190,560,400,'#d9dcd6')+crater(80,196,30,GREY)+crater(300,190,38,GREY)+crater(210,210,20,GREY)+at(160,132,1,lander(YELLOW))],
-  farside:['#3a4150', stars(S)+circle(220,520,370,'#8d95a3')+crater(90,200,34,'#6b7382')+crater(210,182,26,'#6b7382')+crater(330,196,30,'#6b7382')+at(262,126,.8,lander(YELLOW))+line('M110 172 V112',PAPER,4)+path('M112 112 H152 L142 124 L152 136 H112Z',ORANGE)],
-  asteroid:['#2b8c9e', stars(S)+path('M60 236 L84 168 L140 132 L214 142 L286 128 L340 176 L352 236Z','#8a6a4f')+path('M214 142 L286 128 L340 176 L352 236 H250Z','#644a35')+crater(150,176,24,'#644a35')+crater(212,206,18,'#4b3626')+at(196,100,.85,lander(YELLOW))+path('M350 24 l14 8 l-4 14 l-16 2 l-6 -14z','#8a6a4f')],
-  mars:['#f6c69a', circle(310,64,24,'#fff3e0')+path('M0 168 L60 120 L104 150 L150 104 L214 168Z','#d9643d')+path('M230 170 L300 118 L346 146 L400 110 V180Z','#d9643d')+rect(0,160,400,60,'#b93a20')+crater(90,192,34,'#8f2a16')+crater(318,196,26,'#8f2a16')+at(208,118,1,flame+lander(PAPER))+path('M-26 2 H26 L18 14 H-18Z',ORANGE,'transform="translate(208 118)"')],
-  europa:['#1d3b5c', stars(S)+circle(318,66,62,'#e39a5b')+`<path d="M258 50 H378 M256 70 H380 M264 92 H372" stroke="#b8643a" stroke-width="8"/>`+circle(340,82,9,'#c9330a')+path('M0 168 L70 150 L150 166 L240 148 L320 164 L400 150 V220 H0Z','#dff1f7')+line('M30 220 L90 182 L170 190 L240 168 M90 182 L110 156 M170 190 L210 220 M260 220 L330 184 L400 190','#7accd8',4)+at(140,122,.9,lander(ORANGE))],
-  saturn:['#0f4c45', stars(S)+circle(232,112,70,YELLOW)+`<path d="M168 88 H296 M163 116 H301 M172 142 H292" stroke="#d99a00" stroke-width="9"/>`+`<ellipse cx="232" cy="112" rx="136" ry="27" fill="none" stroke="${PAPER}" stroke-width="11" stroke-dasharray="1000" transform="rotate(-14 232 112)" clip-path="none"/>`+path('M166 102 A70 70 0 0 1 297 84 L297 84 L168 117Z',YELLOW)+at(78,62,.5,station,-14)],
+  satellite:['#ffc21a', circle(200,420,260,BLUE)+path('M70 210 Q120 176 180 190 T270 178 L300 240 H60Z','#6cc287'), at(210,92,1.05,satellite,-16)],
+  orbit:['#2f5bea', stars(S)+circle(60,330,190,'#7accd8')+circle(60,330,176,PAPER), at(226,98,1.05,station,-8)],
+  telescope:['#17191c', stars(S)+circle(318,62,26,'#d8577f')+`<ellipse cx="318" cy="62" rx="46" ry="9" fill="none" stroke="#f08bb0" stroke-width="4" transform="rotate(-20 318 62)"/>`, at(170,118,1.15,telescope,-14)],
+  moon:['#ff4b12', circle(322,58,28,BLUE)+path('M302 50 Q318 40 330 52 T348 62 Q340 82 318 84Z','#6cc287')+circle(190,560,400,'#d9dcd6')+crater(80,196,30,GREY)+crater(300,190,38,GREY)+crater(210,210,20,GREY), at(160,132,1,lander(YELLOW))],
+  farside:['#3a4150', stars(S)+circle(220,520,370,'#8d95a3')+crater(90,200,34,'#6b7382')+crater(210,182,26,'#6b7382')+crater(330,196,30,'#6b7382')+line('M110 172 V112',PAPER,4)+path('M112 112 H152 L142 124 L152 136 H112Z',ORANGE), at(262,126,.8,lander(YELLOW))],
+  asteroid:['#2b8c9e', stars(S)+path('M60 236 L84 168 L140 132 L214 142 L286 128 L340 176 L352 236Z','#8a6a4f')+path('M214 142 L286 128 L340 176 L352 236 H250Z','#644a35')+crater(150,176,24,'#644a35')+crater(212,206,18,'#4b3626')+path('M350 24 l14 8 l-4 14 l-16 2 l-6 -14z','#8a6a4f'), at(196,100,.85,lander(YELLOW))],
+  mars:['#f6c69a', circle(310,64,24,'#fff3e0')+path('M0 168 L60 120 L104 150 L150 104 L214 168Z','#d9643d')+path('M230 170 L300 118 L346 146 L400 110 V180Z','#d9643d')+rect(0,160,400,60,'#b93a20')+crater(90,192,34,'#8f2a16')+crater(318,196,26,'#8f2a16'), at(208,118,1,flame+lander(PAPER)+path('M-26 2 H26 L18 14 H-18Z',ORANGE))],
+  europa:['#1d3b5c', stars(S)+circle(318,66,62,'#e39a5b')+`<path d="M258 50 H378 M256 70 H380 M264 92 H372" stroke="#b8643a" stroke-width="8"/>`+circle(340,82,9,'#c9330a')+path('M0 168 L70 150 L150 166 L240 148 L320 164 L400 150 V220 H0Z','#dff1f7')+line('M30 220 L90 182 L170 190 L240 168 M90 182 L110 156 M170 190 L210 220 M260 220 L330 184 L400 190','#7accd8',4), at(140,122,.9,lander(ORANGE))],
+  saturn:['#0f4c45', stars(S)+`<g transform="translate(232 112) rotate(-14)"><ellipse rx="136" ry="27" fill="none" stroke="${PAPER}" stroke-width="11"/>${circle(0,0,70,YELLOW)}<path d="M-65 -26 H65 M-70 2 H70 M-62 32 H62" stroke="#d99a00" stroke-width="9"/><path d="M-136 0 A136 27 0 0 0 136 0" fill="none" stroke="${PAPER}" stroke-width="11"/></g>`, at(78,62,.5,station,-14)],
 };
-export const poster = id => { const [bg, body] = SCENES[id]; return svg(400,220,rect(0,0,400,220,bg)+body,'poster',true); };
+export const poster = id => { const [bg, body, main] = SCENES[id]; return svg(400,220,rect(0,0,400,220,bg)+body+main,'poster',true); };
+// Grosses Plakat in zwei Ebenen: So verschiebt der Browser nur fertige Bilder, statt dauernd neu zu zeichnen
+export const livePoster = id => { const [bg, body, main] = SCENES[id]; return svg(400,220,rect(0,0,400,220,bg)+body,'poster',true)+`<div class="near">${svg(400,220,main,'poster float',true)}</div>`; };
 
-// Startseite
-export const hero = () => svg(700,900,`${rect(0,0,700,900,INK)}
-  ${stars([[80,90,3],[190,210],[300,70,2],[420,160,3],[610,90],[90,380],[640,330,3],[250,330],[560,230],[40,560,3],[150,640]])}
-  ${circle(520,900,430,ORANGE)}${circle(400,690,46,'#c9330a')}${circle(560,780,80,'#c9330a')}${circle(610,600,30,'#c9330a')}${circle(300,850,34,'#c9330a')}
-  ${circle(560,170,62,YELLOW)}${circle(584,156,62,INK,'opacity=".14"')}
-  <g class="hero-rocket"><g transform="translate(190 210) rotate(14) scale(1.9)">${PARTS.payload_capsule}<g transform="translate(0 100)">${PARTS.tank_medium}</g><g transform="translate(0 200)">${PARTS.engine_medium}</g></g></g>`,'hero-art',true);
+// Kleine Rakete auf der Karte: «Hier bist du»
+export const miniRocket = () => svg(40,60,`<g class="flame">${path('M14 44 H26 L20 60Z',YELLOW)}</g>${path('M12 28 L3 46 L13 42Z M28 28 L37 46 L27 42Z',ORANGE)}${path('M20 2 C28 12 30 26 28 44 H12 C10 26 12 12 20 2Z',PAPER)}${path('M20 2 C24 7 27 13 28 20 H12 C13 13 16 7 20 2Z',ORANGE)}${circle(20,28,4.5,INK)}`,'mini-rocket');
+
+// Stern auf der Ergebnisseite, als Aufkleber mit dickem Rand
+const STAR = 'M50 6 L63 35 L95 39 L71 61 L78 93 L50 77 L22 93 L29 61 L5 39 L37 35Z';
+export const starArt = on => svg(100,106,on
+  ? path(STAR,INK,`stroke="${INK}" stroke-width="9" stroke-linejoin="round" transform="translate(0 6)"`)+path(STAR,ORANGE,`stroke="${INK}" stroke-width="7" stroke-linejoin="round"`)+path('M50 6 L50 77 L22 93 L29 61 L5 39 L37 35Z','#ff8a5c','opacity=".75"')
+  : path(STAR,'none',`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-dasharray="7 8" opacity=".55"`),`star-art ${on?'on':'off'}`);
+
+// Startseite: Blick durchs Fenster. Der Planet dreht sich, darum liegen die Krater rundherum.
+const ring = [[0,330,46],[38,210,80],[66,350,34],[105,300,58],[140,180,40],[170,345,50],[205,260,76],[240,360,30],[268,190,52],[300,320,64],[332,370,28]];
+export const hero = () => `<div class="hero-art">
+  ${svg(700,900,rect(0,0,700,900,INK)+stars([[80,90,3],[190,210],[300,70,2],[420,160,3],[610,90],[90,380],[640,330,3],[250,330],[560,230],[40,560,3],[150,640],[360,250,1.5],[480,60,1.5],[130,290,1.5],[60,720],[30,200,1.5],[670,200,1.5]]),'',true)}
+  <div class="mid">${svg(700,900,`${circle(560,170,62,YELLOW)}${circle(584,156,62,INK,'opacity=".14"')}<ellipse cx="560" cy="170" rx="104" ry="20" fill="none" stroke="${PAPER}" stroke-width="7" stroke-dasharray="262 200" stroke-dashoffset="-2" transform="rotate(-16 560 170)"/>`,'',true)}</div>
+  <div class="ground">${svg(700,900,circle(520,900,430,ORANGE),'',true)}
+    <div class="spin">${svg(860,860,ring.map(([a,d,r]) => circle(Math.round(430+Math.cos(a*Math.PI/180)*d),Math.round(430+Math.sin(a*Math.PI/180)*d),r,'#c9330a')).join(''))}</div>
+    ${svg(700,900,path('M520 470 A430 430 0 0 1 950 900 H880 A400 400 0 0 0 520 470Z',INK,'opacity=".22"'),'',true)}</div>
+  <div class="near"><div class="hero-rocket">${svg(700,900,`<g transform="translate(190 210) rotate(14) scale(1.9)">${PARTS.payload_capsule}<g transform="translate(0 100)">${PARTS.tank_medium}</g><g transform="translate(0 200)">${PARTS.engine_medium}</g></g>`,'',true)}</div></div></div>`;

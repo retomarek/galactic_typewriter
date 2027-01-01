@@ -20,12 +20,24 @@
   --font:'Archivo','Segoe UI',system-ui,sans-serif;
   --mono:'Martian Mono','Consolas',monospace;
   --nav:4rem;
+  /* Material: Licht kommt von oben. Gehäuse, Vertiefung, Displayglas */
+  --case:linear-gradient(#f7f8f4,#e6e9e2);
+  --raise:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(23,25,28,.1),0 1px 0 #a5aba3,0 .25rem .375rem -.125rem rgba(23,25,28,.18),0 1rem 1.75rem -.875rem rgba(23,25,28,.3);
+  --sunk:inset 0 .125rem .3125rem rgba(23,25,28,.28),0 1px 0 #fff;
+  --glass:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 3px),linear-gradient(#22262a,#14161a);
+  --glass-edge:inset 0 .1875rem .5rem #000,inset 0 0 0 1px #000,0 1px 0 #fff;
+  --grille:radial-gradient(circle,#6f766e 32%,transparent 38%) 0 0/.5rem .5rem;
+  --screw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10.800' r='9' fill='%23fff'/%3E%3Ccircle cx='10' cy='10' r='9' fill='%238d928c'/%3E%3Ccircle cx='10' cy='10' r='7.500' fill='%23b5bab3'/%3E%3Cpath d='M5 13.500L15 6.500' stroke='%2350565a' stroke-width='2.200'/%3E%3C/svg%3E");
+  --spring:cubic-bezier(.3,1.6,.5,1);
+  --out:cubic-bezier(.2,.8,.2,1);
 }
+@supports (animation-timing-function:linear(0,1)){:root{--spring:linear(0,.22 6%,.86 16%,1.13 24%,1.09 31%,.98 44%,.99 52%,1.01 62%,1);}}
 *{box-sizing:border-box;margin:0;padding:0;}
 /* Alles ist in rem gemessen und wächst mit dem Bildschirm mit: 16px auf dem Laptop, rund 20px bei Full HD, 27px bei 2560x1440.
    Die Höhe zählt mit, damit Text und Tastatur immer zusammen sichtbar bleiben. */
 html{font-size:clamp(100%,min(1.15vw,1.9vh),250%);background:var(--ground);scroll-padding-top:calc(var(--nav) + 1rem);}
-body{min-height:100vh;overflow-x:hidden;font:500 1.0625rem/1.5 var(--font);color:var(--ink);background:var(--ground);}
+body{min-height:100vh;overflow-x:hidden;font:500 1.0625rem/1.5 var(--font);color:var(--ink);background:radial-gradient(circle,rgba(23,25,28,.055) 1px,transparent 1.5px) 0 0/.75rem .75rem var(--ground);}
+main{overflow-x:clip;}
 button,input{font:inherit;color:inherit;}
 svg{display:block;}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;}
@@ -39,46 +51,56 @@ h1,h2,h3{font-weight:800;line-height:1.1;text-wrap:balance;}
 .hint{color:var(--muted);max-width:62ch;}
 .btn-line{display:flex;gap:.625rem;flex-wrap:wrap;align-items:center;}
 
-/* ── KNÖPFE: Tastenkappen ────────────────── */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.625rem 1.25rem .75rem;border:1px solid var(--line);border-radius:.5625rem;cursor:pointer;
-  background:var(--key);color:var(--ink);font-weight:700;line-height:1.2;box-shadow:0 .25rem 0 var(--edge,#a5aba3);transition:transform .07s,box-shadow .07s;}
-.btn:hover{background:#fff;}
-.btn:active{transform:translateY(.25rem);box-shadow:0 0 0 var(--edge,#a5aba3);}
-.btn-primary,.btn-green,.btn-orange{background:var(--orange);border-color:#d93a08;--edge:#a92c05;}
-.btn-primary:hover,.btn-green:hover,.btn-orange:hover{background:#ff6433;}
+/* ── KNÖPFE: Tastenkappen mit Druckpunkt ──── */
+.btn{--edge:#9da39b;--face:linear-gradient(#fff,#f1f3ee);display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.625rem 1.25rem .75rem;border:none;border-radius:.5625rem;cursor:pointer;
+  background:var(--face);color:var(--ink);font-weight:700;line-height:1.2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(23,25,28,.13),0 .3125rem 0 var(--edge),0 .375rem 0 rgba(23,25,28,.35),0 .625rem .625rem -.125rem rgba(23,25,28,.25);transition:transform .07s,box-shadow .07s;}
+.btn:hover{transform:translateY(-.0625rem);--face:#fff;}
+.btn:active{transform:translateY(.25rem);box-shadow:inset 0 1px .1875rem rgba(23,25,28,.25),inset 0 0 0 1px rgba(23,25,28,.13),0 .0625rem 0 var(--edge);}
+.btn-primary,.btn-green,.btn-orange{--face:linear-gradient(#ff6a38,#ff4b12 45%);--edge:#a92c05;}
+.btn-primary:hover,.btn-green:hover,.btn-orange:hover{--face:linear-gradient(#ff8257,#ff6433 45%);}
 .btn-sm{min-height:2.625rem;padding:.5rem 1rem .5625rem;}
-.btn-xs{min-height:2.375rem;padding:.3125rem .75rem .4375rem;font-size:1rem;}
-.btn:disabled{background:transparent;border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default;transform:none;}
-kbd{display:inline-block;min-width:1.9em;padding:.12em .5em .2em;border:1px solid var(--line);border-radius:.375rem;background:var(--key);color:var(--ink);
-  box-shadow:0 2px 0 #a5aba3;font:700 .95em/1.35 'Segoe UI',Arial,sans-serif;text-align:center;}
+.btn-xs{min-height:2.25rem;padding:.3125rem .75rem .4375rem;font-size:1rem;}
+.btn:disabled{background:none;color:var(--muted);box-shadow:inset 0 0 0 2px #a5aba3;cursor:default;transform:none;}
+kbd{display:inline-block;min-width:1.9em;padding:.12em .5em .2em;border:1px solid var(--line);border-radius:.375rem;background:linear-gradient(#fff,#f1f3ee);color:var(--ink);
+  box-shadow:0 2px 0 #9da39b;font:700 .95em/1.35 'Segoe UI',Arial,sans-serif;text-align:center;}
 
-/* ── KOPFZEILE ───────────────────────────── */
-#navbar{position:fixed;inset:0 0 auto;z-index:100;height:var(--nav);display:flex;align-items:center;gap:1.375rem;padding:0 1.75rem;background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap;}
+/* Gehäuse mit vier Schrauben */
+.case{background:var(--screw) .5rem .5rem/.75rem no-repeat,var(--screw) right .5rem top .5rem/.75rem no-repeat,var(--screw) .5rem calc(100% - .5rem)/.75rem no-repeat,var(--screw) right .5rem bottom .5rem/.75rem no-repeat,var(--case);border-radius:1rem;box-shadow:var(--raise);}
+/* Kontrolllampe */
+.lamp{display:inline-block;flex:none;width:.75rem;height:.75rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 45%),var(--lamp,#737a73);box-shadow:0 0 0 .1875rem #c3c8c0,0 0 0 .25rem rgba(23,25,28,.3);}
+.stamp{position:absolute;padding:.125rem .625rem .1875rem;border:.1875rem solid currentColor;border-radius:.375rem;background:var(--key);color:var(--green);font-weight:900;font-stretch:112%;font-size:1rem;line-height:1.3;transform:rotate(-7deg);}
+
+/* ── KOPFZEILE: Bedienleiste mit einrastenden Tasten ── */
+#navbar{position:fixed;inset:0 0 auto;z-index:100;height:var(--nav);display:flex;align-items:center;gap:1.25rem;padding:0 1.5rem;background:var(--case);box-shadow:inset 0 -1px 0 rgba(23,25,28,.14),0 .1875rem 0 #a5aba3,0 .25rem 0 rgba(23,25,28,.3),0 .75rem 1rem -.25rem rgba(23,25,28,.22);white-space:nowrap;}
 #navbar[hidden],.nav-player[hidden]{display:none;}
-.nav-logo{background:none;border:none;cursor:pointer;font-weight:900;font-stretch:118%;font-size:1.1rem;letter-spacing:-.02em;}
-.nav-btns{order:-1;display:flex;gap:.25rem;height:100%;margin-right:auto;}
-.nav-logo{order:-2;}
-.nav-btns .btn{height:100%;min-height:0;padding:0 .875rem;background:none;border:none;border-radius:0;box-shadow:none;transform:none;font-weight:600;}
-.nav-btns .btn:hover{background:var(--ground);}
-.nav-btns .btn[aria-current]{font-weight:800;box-shadow:inset 0 -.3125rem 0 var(--orange);}
-.nav-wallet{display:flex;gap:1.125rem;font-weight:500;font-variant-numeric:tabular-nums;}
+.nav-logo{order:-2;background:none;border:none;cursor:pointer;font-weight:900;font-stretch:120%;font-size:1.1rem;letter-spacing:-.03em;}
+.nav-btns{order:-1;display:flex;gap:.1875rem;margin-right:auto;padding:.25rem .25rem .375rem;background:#a5aba3;border-radius:.6875rem;box-shadow:var(--sunk);}
+.nav-btns .btn{position:relative;min-height:0;height:2.375rem;padding:0 .9375rem .125rem;border-radius:.5rem;box-shadow:inset 0 1px 0 #fff,0 .1875rem 0 #6f766e;}
+.nav-btns .btn:hover{transform:none;}
+.nav-btns .btn[aria-current]{transform:translateY(.1875rem);background:linear-gradient(#dfe2db,#eceee8);box-shadow:inset 0 .125rem .25rem rgba(23,25,28,.25);}
+.nav-btns .btn::after{content:'';position:absolute;left:50%;bottom:.1875rem;width:1.25rem;height:.1875rem;margin-left:-.625rem;border-radius:1rem;background:#c3c8c0;}
+.nav-btns .btn[aria-current]::after{background:var(--orange);}
+.nav-wallet{display:flex;gap:.5rem;font-weight:500;}
+.nav-wallet>span{display:flex;align-items:center;gap:.4375rem;height:2.375rem;padding:0 .75rem;border-radius:.4375rem;background:var(--glass);box-shadow:var(--glass-edge);color:var(--on-dark);}
+.nav-wallet b{display:inline-block;font:700 1rem/1 var(--mono);color:var(--yellow);} .nav-wallet .i{color:var(--yellow);}
 .nav-player{display:flex;align-items:center;gap:.5rem;background:none;border:none;cursor:pointer;font-weight:700;max-width:11.25rem;}
 .nav-player span{overflow:hidden;text-overflow:ellipsis;}
-.nav-player svg{width:2.375rem;flex:none;}
-.nav-player:hover span{text-decoration:underline;}
+.nav-player svg{width:2.5rem;flex:none;transition:transform .35s var(--spring);}
+.nav-player:hover span{text-decoration:underline;} .nav-player:hover svg{transform:rotate(-10deg) scale(1.12);}
 
 /* ── KLEINTEILE ──────────────────────────── */
 .chip{display:inline-flex;align-items:center;gap:.375rem;font-weight:800;}
 .rewards .chip,.fly-result .chip{background:var(--yellow);border-radius:.4375rem;padding:.3125rem .75rem;color:var(--ink);}
-.banner,.note{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:.875rem 1.125rem;margin:1rem 0;background:var(--yellow);border-radius:var(--radius);}
-.note{background:var(--panel);}
+.banner,.note{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:.875rem 1.25rem;margin:1rem 0;background:linear-gradient(#ffcd45,var(--yellow));border-radius:var(--radius);box-shadow:var(--raise);}
+.note{background:var(--case);}
 .warn-note{background:#ffd3c4;}
 .banner .btn,.note .btn{flex:none;}
-#toast{position:fixed;left:50%;bottom:1.75rem;z-index:999;transform:translate(-50%,10rem);visibility:hidden;background:var(--ink);color:var(--on-dark);border-radius:var(--radius);padding:.875rem 1.375rem;font-weight:700;pointer-events:none;transition:transform .25s,visibility .25s;}
+#toast{position:fixed;left:50%;bottom:1.75rem;z-index:999;transform:translate(-50%,10rem);visibility:hidden;background:var(--glass);box-shadow:inset 0 0 0 1px #000,0 0 0 .375rem var(--panel),0 .625rem 0 .125rem #a5aba3,0 1.25rem 2rem rgba(23,25,28,.45);color:var(--on-dark);border-radius:var(--radius);padding:.875rem 1.375rem;font-weight:700;pointer-events:none;transition:transform .5s var(--spring),visibility .25s;}
 #toast.show{transform:translate(-50%,0);visibility:visible;}
 .confetti-piece{position:fixed;z-index:998;width:.5625rem;height:1rem;pointer-events:none;animation:fall 2s ease-in forwards;}
 @keyframes fall{80%{opacity:1;}to{transform:translateY(105vh) rotate(640deg);opacity:0;}}
 noscript{display:block;padding:2.5rem;}
 
-@media (max-width:1180px){#navbar{gap:.875rem;padding:0 1rem;}.nav-btns .btn{padding:0 .5625rem;}.nav-logo{font-size:.95rem;}.nav-player{max-width:6.875rem;}}
+@media (max-width:1180px){#navbar{gap:.625rem;padding:0 .75rem;}.nav-btns .btn{padding:0 .5rem .125rem;}.nav-logo{font-size:.9rem;}.nav-player{max-width:6rem;}.nav-player svg{width:2rem;}.nav-wallet{gap:.25rem;}.nav-wallet>span{padding:0 .5rem;gap:.3125rem;}.nav-wallet .i{display:none;}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;}.confetti-piece{display:none;}}

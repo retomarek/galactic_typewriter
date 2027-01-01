@@ -49,7 +49,7 @@ function head(){
   return `<header class="lesson-header">
     <h1 class="lesson-title">${lesson.training?'':`Lektion ${lesson.id}: `}${lesson.title}</h1>
     <p class="lesson-subtitle">${esc(lesson.subtitle)}</p>
-    ${at>=0?`<div class="phase-indicator" aria-label="Schritt ${at+1} von 3">${steps.map((_,i) => `<span class="phase-dot ${i===at?'active':i<at?'done':''}"></span>`).join('')}</div>`:''}
+    ${at>=0?`<div class="phase-indicator" aria-label="Schritt ${at+1} von 3">${steps.map((m,i) => `<span class="phase-dot ${i===at?'active':i<at?'done':''}">${['Erklärung','Übung','Test'][i]}</span>`).join('')}</div>`:''}
   </header>`;
 }
 
@@ -60,7 +60,7 @@ function intro(){
   const keys = lesson.useNumpad ? [] : lesson.newKeys.filter(k => k!==' ' && k!=='Shift');
   const marks = Object.fromEntries(lesson.newKeys.map(k => [k,'new']));
   root().innerHTML = `${head()}
-    <div class="panel intro"><div class="intro-side">
+    <div class="panel intro case"><div class="intro-side">
       ${keys.length?`<div class="intro-keys">${keys.map(k => {
         const f = FINGER_MAP[k];
         return `<div class="intro-key-card" style="--f:${FINGER_COLORS_CSS[f]||'#fff'}"><div class="intro-key-letter">${keyLabel(k)}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
@@ -84,9 +84,9 @@ function start(m){
   const text = m==='practice' ? lesson.practiceText : m==='training' ? trainingText(lesson.training,lesson.id,game.player.spelling) : lesson.testText;
   round = new TypingRound(text);
   root().innerHTML = `${head()}
-    <div class="panel">
+    <div class="panel console case">
       <div class="phase-title-bar">
-        <span class="phase-label">${MODES[m].label}</span>
+        <span class="phase-label">${m==='blind'?'':'<span class="lamp" aria-hidden="true"></span>'}${MODES[m].label}</span>
         <div class="stats-bar">
           <div class="stat-item"><span class="stat-val" id="acc">100 %</span><span class="stat-lbl">Genau</span></div>
           ${m!=='practice'?'<div class="stat-item"><span class="stat-val" id="time">0 s</span><span class="stat-lbl">Zeit</span></div>':''}
@@ -96,10 +96,10 @@ function start(m){
       <div class="typing-display" id="display" aria-label="Zu tippender Text"></div>
       <p class="caps-warning" id="caps" hidden>Die Feststelltaste ist an. Drücke sie einmal, dann schreibst du wieder klein.</p>
       <div id="below"></div>
-      ${m==='practice'?'<p class="hint">Vertippt? Mit ⌫ löschst du. Oder tippe einfach weiter.</p>':''}
       <div class="btn-line lesson-tools">
         <button class="btn btn-secondary btn-sm" data-action="restart"><i class="i i-again"></i> ${MODES[m].again} (Esc)</button>
         <button class="btn btn-secondary btn-sm" data-action="go" data-to="map"><i class="i i-map"></i> Zur Karte</button>
+        ${m==='practice'?'<p class="hint">Vertippt? Mit <kbd>⌫</kbd> löschst du. Oder tippe einfach weiter.</p>':''}
       </div>
     </div>`;
   drawCheck();

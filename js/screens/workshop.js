@@ -13,7 +13,7 @@ addScreen('workshop', {render(){
     <div class="workshop">
       <div class="rocket-preview">${SLOTS.map(slot => {
         const p = partById(mounted[slot.id]);
-        return `<div class="rocket-slot ${p?'filled':''}">${p?partArt(p.id):`<span>${slot.name} fehlt</span>`}</div>`;
+        return `<div class="rocket-slot ${p?'filled':''}" data-slot="${slot.id}">${p?`${partArt(p.id)}<span class="callout"><small>${slot.name}</small>${p.name}</span>`:`<span>${slot.name} fehlt</span>`}</div>`;
       }).join('')}</div>
       <div class="workshop-parts">${SLOTS.map(slot => {
         const mine = PARTS.filter(p => p.slot===slot.id && E.owns(s,p.id));
@@ -23,18 +23,21 @@ addScreen('workshop', {render(){
       }).join('')}</div>
       <div class="workshop-missions"><h2 class="sub-title">Wohin passt sie?</h2>${open.map(m => {
         const needs = E.missionNeeds(s,m), ready = needs.every(n => n.ok), buy = needs.filter(n => n.state==='buy');
-        return `<div class="mission-check ${ready?'can':''}"><span>${m.name}</span>${ready ? `<button class="btn btn-green btn-xs" data-action="go" data-to="mission">Bereit </button>`
+        return `<div class="mission-check ${ready?'can':''}"><span class="lamp" aria-hidden="true"></span><span>${m.name}</span>${ready ? `<button class="btn btn-secondary btn-xs" data-action="go" data-to="mission">Bereit</button>`
           : buy.length ? `<small>Fehlt: ${buy.map(n => n.part.name).join(', ')}</small>`
-          : `<button class="btn btn-orange btn-xs" data-action="mount-for" data-id="${m.id}">Passend einbauen</button>`}</div>`;
+          : `<button class="btn btn-secondary btn-xs" data-action="mount-for" data-id="${m.id}">Umbauen</button>`}</div>`;
       }).join('')}</div>
     </div>`;
 }});
 
-onAction('mount', ({id}) => { if(E.mountPart(game.state,id)){ save(); refresh(); } });
+onAction('mount', ({id}) => { if(E.mountPart(game.state,id)){ save(); refresh(); snap([partById(id).slot]); } });
+// Neue Teile rasten in der Zeichnung ein
+const snap = slots => slots.forEach(s => $(`.rocket-slot[data-slot="${s}"]`)?.classList.add('snap'));
 onAction('mount-for', ({id}) => {
-  const m = missionById(id);
+  const m = missionById(id), before = {...game.state.parts.mounted};
   E.mountFor(game.state,m);
   save();
   refresh();
+  snap(SLOTS.map(x => x.id).filter(x => before[x]!==game.state.parts.mounted[x]));
   toast(`Deine Rakete passt jetzt für: ${m.name}`);
 });

@@ -2,19 +2,19 @@ import { game, selectPlayer, save } from '../core/game.js';
 import * as storage from '../core/storage.js';
 import { totalStars } from '../core/economy.js';
 import { askPersist, showPersist } from '../ui/persist.js';
-import { AVATARS, avatar, hero } from '../ui/art.js';
-import { $, esc, addScreen, onAction, show, refresh, toast } from '../ui/dom.js';
+import { AVATARS, avatar, avatarColor, hero } from '../ui/art.js';
+import { $, esc, addScreen, onAction, show, refresh, currentScreen, toast } from '../ui/dom.js';
 
 let creating = false;
 let editing = null;   // id des Spielers, der gerade geändert wird
 
 function playerCard(p){
   const s = storage.loadSave(p.id);
-  return `<div class="player-card">
+  return `<div class="player-card" style="--suit:${avatarColor(p.avatar)}">
     <button class="player-main" data-action="play" data-id="${p.id}">
       <span class="player-avatar">${avatar(p.avatar)}</span>
       <b>${esc(p.name)}</b>
-      <span><i class="i i-star"></i> ${totalStars(s)} · ${s.credits} Credits</span>
+      <span class="player-stats"><span><i class="i i-star"></i> ${totalStars(s)}</span><span>${s.credits} Credits</span></span>
     </button>
     <details class="player-menu"><summary aria-label="Mehr zu ${esc(p.name)}"><i class="i i-gear"></i></summary><div>
       <button data-action="edit-player" data-id="${p.id}"><i class="i i-wrench"></i> Name und Figur ändern</button>
@@ -41,7 +41,7 @@ addScreen('home', {render(){
   const edited = find(editing), open = creating || edited || !list.length;
   $('#screen-home').innerHTML = `
     <div class="home-main">
-    <h1 class="home-logo">Galactic Typer</h1>
+    <h1 class="home-logo" aria-label="Galactic Typer"><span aria-hidden="true">Galactic</span><span class="logo-keys" aria-hidden="true">${[...'Typer'].map((c,i) => `<span data-key="${c.toLowerCase()}" style="--n:${i}">${c}</span>`).join('')}</span></h1>
     <p class="home-sub">Lerne tippen, baue deine Rakete und flieg bis zum Saturn.</p>
     ${open ? form(edited) : `<h2 class="sub-title">Wer spielt?</h2>
       <div class="players">${list.map(playerCard).join('')}
@@ -60,7 +60,7 @@ addScreen('home', {render(){
         <p id="persist-help" hidden>Der Browser hat noch nicht zugestimmt. Hast du vorher Nein gewählt? Klicke links neben der Adresse auf das Symbol, erlaube dort den dauerhaften Speicher und versuche es nochmals. Gibt es dort nichts zu erlauben, entscheidet dein Browser selbst: Spiel weiter und versuche es später wieder.</p>
       </div>
     </div>
-    </div>${hero()}`;
+    </div><div class="hero-window parallax">${hero()}</div>`;
   showPersist();
   $('#new-player')?.addEventListener('submit', e => {
     e.preventDefault();
@@ -83,6 +83,11 @@ addScreen('home', {render(){
   });
   $('#import-file').addEventListener('change', importFile);
 }, leave(){ creating = false; editing = null; }});
+
+// Das Logo besteht aus Tasten: Sie gehen mit, wenn man sie auf der echten Tastatur drückt
+for(const type of ['keydown','keyup']) document.addEventListener(type, e => {
+  if(currentScreen()==='home' && e.key?.length===1) $(`.logo-keys [data-key="${CSS.escape(e.key.toLowerCase())}"]`)?.classList.toggle('down', type==='keydown');
+});
 
 const find = id => game.players.list.find(p => p.id===id);
 onAction('play', ({id}) => { askPersist(); selectPlayer(id); game.player ? show('map') : refresh(); });

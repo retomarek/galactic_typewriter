@@ -29,7 +29,7 @@ const step = async (name, fn) => {
 const shot = async (p, name) => {
   const over = await p.evaluate(() => document.documentElement.scrollWidth-innerWidth);
   if(over>0) problems.push(`${name}: ${over} px zu breit`);
-  if(SHOTS) await p.screenshot({path:`tests/shots/${name}.png`, fullPage:!/flug|start|space/.test(name)});
+  if(SHOTS) await p.screenshot({path:`tests/shots/${name}.png`, fullPage:!/flug|start|space/.test(name), animations:'disabled'});
 };
 if(SHOTS) await mkdir('tests/shots',{recursive:true});
 

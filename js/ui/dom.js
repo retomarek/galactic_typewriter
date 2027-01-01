@@ -20,6 +20,7 @@ export const addScreen = (name, screen) => { screens[name] = screen; };
 export const currentScreen = () => current;
 
 export function show(name, arg){
+  const from = ORDER.indexOf(current), to = ORDER.indexOf(name);
   if(current) screens[current].leave?.();
   document.activeElement?.blur();   // sonst schluckt der alte Knopf das nächste Enter
   document.querySelectorAll('.confetti-piece').forEach(c => c.remove());
@@ -33,14 +34,46 @@ export function show(name, arg){
   screens[name].render(arg);
   updateWallet();
   window.scrollTo(0,0);
+  enter($(`#screen-${name}`), from<0 || to<0 ? 0 : Math.sign(to-from));
 }
-export const refresh = () => { screens[current].render(); updateWallet(); };
+export const refresh = () => { endEnter(); screens[current].render(); updateWallet(); };
+
+// Auftritt: nur eine CSS-Klasse auf dem schon fertigen Bildschirm. Der Inhalt kommt aus der Richtung, in der man sich
+// in der Kopfzeile bewegt. View Transitions gehen hier nicht: sie würden erst nach show() rendern.
+const ORDER = ['home','map','shop','workshop','mission'];
+let enterTimer;
+function endEnter(){ clearTimeout(enterTimer); document.querySelectorAll('.enter').forEach(s => s.classList.remove('enter')); }
+function enter(screen, dir){
+  endEnter();
+  screen.style.setProperty('--dir', dir);
+  screen.classList.add('enter');
+  enterTimer = setTimeout(endEnter, 1800);
+}
+
+// Parallaxe: Bilder mit der Klasse «parallax» folgen der Maus ein wenig. Auf den Tippseiten gibt es keine.
+let mouse = null;
+document.addEventListener('pointermove', e => {
+  if(mouse===null) requestAnimationFrame(() => {
+    const [x, y] = mouse; mouse = null;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.screen.active .parallax').forEach(el => { el.style.setProperty('--mx',x); el.style.setProperty('--my',y); });
+  });
+  mouse = [(e.clientX/innerWidth*2-1).toFixed(3), (e.clientY/innerHeight*2-1).toFixed(3)];
+});
 
 export function updateWallet(){
   $('#nav-player').hidden = game.test;
   if(game.player) $('#nav-player').innerHTML = `${avatar(game.player.avatar)}<span>${esc(game.player.name)}</span>`;
-  $('#nav-credits').textContent = game.state.credits.toLocaleString('de-CH');
-  $('#nav-tickets').textContent = game.state.tickets;
+  setCount($('#nav-credits'), game.state.credits.toLocaleString('de-CH'));
+  setCount($('#nav-tickets'), game.state.tickets);
+  $('#nav-tickets-word').textContent = game.state.tickets===1 ? 'Ticket' : 'Tickets';
+}
+// Ändert sich die Zahl, springt sie kurz
+function setCount(el, value){
+  const old = el.textContent;
+  el.textContent = value;
+  if(old===el.textContent || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.animate([{transform:'translateY(-60%)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'});
 }
 
 let toastTimer;

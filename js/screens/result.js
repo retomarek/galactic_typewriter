@@ -3,6 +3,7 @@ import { FINGER_MAP, NUMPAD_FINGER_MAP, FINGER_LABELS } from '../data/keyboard.j
 import { isLessonUnlocked, MAX_TICKETS, BLIND_MIN_ACC, BLIND_CREDITS, TRAINING_MIN_ACC, nextMission, missingCost, isMissionUnlocked } from '../core/economy.js';
 import { LESSONS } from '../data/lessons.js';
 import { $, esc, addScreen, onAction, show, confetti } from '../ui/dom.js';
+import { planet, starArt } from '../ui/art.js';
 import { heatmapHtml, keyLabel } from '../ui/keyboard.js';
 
 const GAME_MIN_ACC = 90;
@@ -30,6 +31,23 @@ export function feedback({lesson, mode, round, stars}){
   return lines;
 }
 
+// Zeiger-Instrument: Genauigkeit von 50 bis 100 %, mit den Grenzen für 1, 2 und 3 Sterne
+function gauge(acc, min){
+  const angle = v => (Math.max(50,Math.min(100,v))-75)*3.6, at = (v,r) => { const a = (angle(v)-90)*Math.PI/180; return `${(100+Math.cos(a)*r).toFixed(1)} ${(104+Math.sin(a)*r).toFixed(1)}`; };
+  const arc = (a,b,color) => `<path d="M${at(a,78)} A78 78 0 0 1 ${at(b,78)}" fill="none" stroke="${color}" stroke-width="15"/>`;
+  return `<svg class="gauge" viewBox="0 0 200 122" role="img" aria-label="${acc} % genau">${arc(50,min,'#b5bab3')}${arc(min,85,'#ffc21a')}${arc(85,95,'#ff8a3c')}${arc(95,100,'#1f9a68')}
+    ${Array.from({length:11},(_,i) => `<path d="M${at(50+i*5,66)} L${at(50+i*5,i%2?62:58)}" stroke="#17191c" stroke-width="2"/>`).join('')}
+    ${[min,85,95].map(v => { const [x,y] = at(v,94).split(' '); return `<text x="${x}" y="${+y+4}" text-anchor="middle">${v}</text>`; }).join('')}
+    <g class="needle" style="--a:${angle(acc)}deg"><path d="M97 104 L99.300 40 H100.700 L103 104Z" fill="#b8250c"/></g><circle cx="100" cy="104" r="10" fill="#17191c"/><circle cx="100" cy="104" r="3.500" fill="#b5bab3"/></svg>`;
+}
+
+// Credits zählen hoch. Der richtige Wert steht schon im Markup.
+function countUp(el){
+  const end = +el.dataset.count, t0 = performance.now()+700;
+  const tick = t => { const p = Math.max(0,Math.min(1,(t-t0)/700)); el.textContent = Math.round(end*(1-(1-p)**3)); if(p<1 && el.isConnected) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
 addScreen('result', {render(info){
   last = info || last;
   const {lesson, mode, round, credits, stars=0, passed, ticket, blindBadge} = last;
@@ -43,18 +61,21 @@ addScreen('result', {render(info){
   const tip = !goal || !ok ? null : cost && s.credits>=cost ? ['shop','<i class="i i-shop"></i> Zum Shop',`Du kannst dir jetzt alles für «${goal.name}» kaufen!`]
     : !cost && s.tickets && isMissionUnlocked(s,goal.id) ? ['mission','<i class="i i-rocket"></i> Zur Mission',`«${goal.name}» ist bereit für dich!`] : null;
   $('#screen-result').innerHTML = `
+    <div class="result-hero ${ok?'won':'lost'} parallax"><div class="result-planet near">${planet(training?3:lesson.id)}</div>
     <h1 class="result-title">${title}</h1>
-    ${training?'':`<div class="result-stars" aria-label="${stars} von 3 Sternen">${'<i class="i i-star"></i>'.repeat(stars)}${'<i class="i i-star-o"></i>'.repeat(3-stars)}</div>`}
+    ${training?'':`<div class="result-stars" aria-label="${stars} von 3 Sternen">${[1,2,3].map(n => starArt(n<=stars)).join('')}</div>`}
     <div class="rewards">
-      ${credits?`<span class="chip chip-credits">+${credits} Credits</span>`:''}
+      ${credits?`<span class="chip chip-credits"><span>+<span data-count="${credits}">${credits}</span> Credits</span></span>`:''}
       ${ticket?'<span class="chip chip-ticket">+1 Flugticket</span>':''}
       ${passed && !ticket?`<span class="chip">Du hast schon ${MAX_TICKETS} Tickets. Zeit für einen Flug!</span>`:''}
       ${blindBadge?'<span class="chip"><i class="i i-blind"></i> Blindflug-Abzeichen!</span>':''}
-    </div>
-    <div class="result-feedback">${feedback(last).map(l => `<p>${l}</p>`).join('')}</div>
-    ${tip?`<div class="banner result-goal"><b>${tip[2]}</b><button class="btn btn-orange btn-sm" data-action="go" data-to="${tip[0]}">${tip[1]}</button></div>`:''}
-    <div class="result-stats">${stat(`${round.accuracy} %`,'genau')}${stat(round.errors,'Fehler')}${stat(`${Math.round(round.seconds())} s`,'Zeit')}
-      ${lesson.wpmVisible?stat(round.wpm(),'Wörter pro Minute'):''}</div>
+    </div></div>
+    <div class="result-body">
+    <div class="result-stats case">${gauge(round.accuracy,lesson.minAcc)}
+      <div class="result-counters">${stat(`${round.accuracy} %`,'genau')}${stat(round.errors,'Fehler')}${stat(`${Math.round(round.seconds())} s`,'Zeit')}
+      ${lesson.wpmVisible?stat(round.wpm(),'Wörter pro Minute'):''}</div></div>
+    <div class="result-side"><div class="result-feedback">${feedback(last).map(l => `<p>${l}</p>`).join('')}</div>
+    ${tip?`<div class="banner result-goal"><b>${tip[2]}</b><button class="btn btn-secondary btn-sm" data-action="go" data-to="${tip[0]}">${tip[1]}</button></div>`:''}
     <div class="btn-line">
       ${passed && next && isLessonUnlocked(s,next.id) && !s.lessonProgress[next.id]?.completed?`<button class="btn btn-green" data-action="lesson" data-id="${next.id}">Weiter zu Lektion ${next.id}</button>`:''}
       <button class="btn ${ok?'btn-secondary':'btn-green'}" data-action="again"><i class="i i-again"></i> Nochmal</button>
@@ -62,8 +83,9 @@ addScreen('result', {render(info){
       ${!training && round.accuracy>=GAME_MIN_ACC && !p?.gamePlayed?`<button class="btn btn-secondary" data-action="space-typer" data-id="${lesson.id}"><i class="i i-game"></i> Space Typer</button>`:''}
       <button class="btn btn-secondary" data-action="go" data-to="map"><i class="i i-map"></i> Karte</button>
     </div>
-    ${p?.gameHighscore?`<p class="hint"><i class="i i-trophy"></i> Space-Typer-Rekord: ${p.gameHighscore}</p>`:''}
+    ${p?.gameHighscore?`<p class="hint"><i class="i i-trophy"></i> Space-Typer-Rekord: ${p.gameHighscore}</p>`:''}</div></div>
     ${round.errors?`<div class="heatmap-wrap">${heatmapHtml(lesson,game.player.spelling,round.errorMap)}</div>`:''}`;
+  if(info && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('#screen-result').querySelectorAll('[data-count]').forEach(countUp);
   if(info && ok && !(mode==='blind' && round.accuracy<BLIND_MIN_ACC)) confetti();
 }});
 
