@@ -83,20 +83,22 @@ export function renderRadio(c, g){
 }
 
 // ── Wettflug ──────────────────────────────────
+const MARS = {sky:'#3a1a24', sun:'#f0b48a', hills:['#6d2a25','#9c3c26'], ground:['#c9532f','#a8401f'], storm:['#e08a52','#c76a3a','#8f3f22']};
 export function renderRace(c, g){
+  const look = g.mission.look || MARS;
   const s = g.sim, ground = g.floor-(g.H<600?50:100), unit = 15, px = g.W*.46, lane = ground-(g.H<600?70:130);
   g.x += (s.pos-g.x)*.12;
   const at = v => px+(v-g.x)*unit;
-  sky(c,g,'#3a1a24');
-  c.fillStyle = '#f0b48a'; c.beginPath(); c.arc(g.W*.8,ground-210,26,0,7); c.fill();
+  sky(c,g,look.sky);
+  c.fillStyle = look.sun; c.beginPath(); c.arc(g.W*.8,ground-210,26,0,7); c.fill();
   // Zwei Hügelketten, die hintere langsamer
-  for(const [speed,base,amp,color] of [[3,46,30,'#6d2a25'],[8,12,20,'#9c3c26']]){
+  for(const [speed,base,amp,color] of [[3,46,30,look.hills[0]],[8,12,20,look.hills[1]]]){
     c.fillStyle = color; c.beginPath(); c.moveTo(0,g.H);
     for(let i=0; i<=g.W+20; i+=20){ const q = (i+g.x*speed)/150; c.lineTo(i,ground-base-amp*(Math.sin(q)+.6*Math.sin(q*2.3+1))); }
     c.lineTo(g.W,g.H); c.fill();
   }
-  c.fillStyle = '#c9532f'; c.fillRect(0,ground,g.W,g.H-ground);
-  c.fillStyle = '#a8401f';
+  c.fillStyle = look.ground[0]; c.fillRect(0,ground,g.W,g.H-ground);
+  c.fillStyle = look.ground[1];
   for(let i=Math.floor(g.x/6)-10; i<g.x/6+14; i++){ const q = at(i*6+((i*i*7)%5)); c.beginPath(); c.ellipse(q,ground+26+((i*i*13)%70),18+((i*i)%3)*7,5,0,0,7); c.fill(); }
   // Ziel
   const goal = at(s.text.length);
@@ -111,7 +113,7 @@ export function renderRace(c, g){
   drawRocket(c,px+(s.pos-g.x)*unit*.2,lane+Math.sin(g.time/500)*3,.95,{angle:Math.PI/2,flame:s.started && !s.over});
   // Der Sturm: gestaffelte Wolkenwand von links
   const front = at(s.started ? s.storm : -14);
-  for(const [back,color,r] of [[0,'#e08a52',58],[46,'#c76a3a',66],[100,'#8f3f22',74]]){
+  for(const [back,color,r] of [[0,look.storm[0],58],[46,look.storm[1],66],[100,look.storm[2],74]]){
     c.fillStyle = color; c.beginPath(); c.rect(-40,-40,Math.max(0,front-back-r+40),g.H+80); c.fill();
     for(let y=-20,i=0; y<g.H+60; y+=r*.9,i++){ c.beginPath(); c.arc(front-back-r+Math.sin(g.time/700+i*1.7+back)*9,y,r*(.85+.2*Math.sin(i*2.1+back)),0,7); c.fill(); }
   }

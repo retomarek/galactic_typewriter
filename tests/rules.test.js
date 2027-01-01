@@ -140,17 +140,20 @@ test('stärkere Teile sind immer erlaubt', () => {
 test('jede Mission ist beim Öffnen auch mit nur 1 Stern pro Lektion bezahlbar', () => {
   const s = S.newSave(); let lessons = 0;
   for(const m of MISSIONS){
-    while(lessons<m.lesson || m===MISSIONS[0] && s.credits<E.missingCost(s,m)){   // für die erste Rakete darf man kurz sparen
+    while(lessons<m.lesson){
       assert.ok(lessons>=m.lesson || !E.isMissionUnlocked(s,m.id), `${m.id} zu früh offen`);
       E.finishLesson(s,LESSONS[lessons],{accuracy:LESSONS[lessons].minAcc}); lessons++;
     }
-    assert.ok(lessons<=Math.max(3,m.lesson));
     assert.ok(E.isMissionUnlocked(s,m.id), `${m.id} nach Lektion ${m.lesson} noch zu`);
     E.missionNeeds(s,m).filter(n => n.state==='buy').forEach(n => assert.ok(E.buyPart(s,n.part.id)));
     assert.ok(E.mountFor(s,m), m.id);
     s.tickets = 1; E.startFlight(s,m);
     E.finishFlight(s,m,{time:30, speed:1, fuelPct:10});
   }
+});
+
+test('zwischen zwei neuen Missionen liegen höchstens drei Lektionen, am Anfang zwei', () => {
+  MISSIONS.slice(1).forEach((m,i) => assert.ok(m.lesson-MISSIONS[i].lesson<=(m.lesson<=17?2:3), m.id));
 });
 
 test('Lektionen verlangen nur gelernte Tasten', () => {

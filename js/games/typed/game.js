@@ -18,7 +18,7 @@ const KINDS = {
     brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
   race: {
     render:renderRace, text:raceText, label:'Vorsprung', value:s => `${Math.max(0,Math.round(s.lead))}`, bad:s => s.started && s.lead<8,
-    tip:s => !s.started ? ['Hinter dir zieht ein Sandsturm auf','Tippe los, dann startet deine Rakete'] : s.lead<8 ? ['Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
+    tip:s => !s.started ? [`Hinter dir zieht ein ${s.cfg.chaser||'Sandsturm'} auf`,'Tippe los, dann startet deine Rakete'] : s.lead<8 ? ['Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
     steps:['Auf dem Mars zieht ein Sandsturm auf. Flieg ihm davon!','Deine Rakete fliegt so schnell, <b>wie du tippst</b>.','Bei einem Fehler bleibst du stehen, bis die richtige Taste kommt.','Beim nächsten Mal fliegt dein eigener Rekord neben dir mit.'],
     brief:'Ein ruhiger Takt ist schneller als Hetzen.'},
   asteroids: {
@@ -47,7 +47,7 @@ export class TypedGame {
     this.buildUI();
     this.resize();
     this.briefing = !!briefing;
-    if(briefing) showBriefing(mission, this.kind.steps, this.kind.brief, () => { this.briefing = false; });
+    if(briefing) showBriefing(mission, mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : this.kind.steps, this.kind.brief, () => { this.briefing = false; });
     this.last = performance.now();
     this.frame = requestAnimationFrame(t => this.tick(t));
   }

@@ -82,11 +82,18 @@ const S = [[40,30],[90,70,1.5],[150,24,2.5],[230,46],[300,22,1.5],[352,60,2.5],[
 const crater = (x, y, w, c) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.3}" fill="${c}"/>`;
 const flame = path('M-7 22 H7 L0 56Z',YELLOW);
 
+const rocketArt = path('M0 -44 C14 -30 18 -10 16 18 H-16 C-18 -10 -14 -30 0 -44Z',PAPER)+path('M0 -44 C6 -38 10 -31 13 -22 H-13 C-10 -31 -6 -38 0 -44Z',ORANGE)+circle(0,-8,7,INK)+path('M-16 4 L-28 24 L-14 18Z M16 4 L28 24 L14 18Z',ORANGE)+path('M-8 20 H8 L0 48Z',YELLOW);
+
 // [Hintergrund, Landschaft, Hauptsache]. Die Hauptsache liegt vorn und schwebt auf den grossen Plakaten.
 const SCENES = {
   satellite:[INK, stars(S)+circle(200,420,260,BLUE)+path('M70 210 Q120 176 180 190 T270 178 L300 240 H60Z','#6cc287'), at(210,92,1.05,satellite,-16)],
   orbit:[INK, stars(S)+circle(60,330,190,'#7accd8')+circle(60,330,176,PAPER), at(226,98,1.05,station,-8)],
   telescope:[INK, stars(S)+circle(318,62,26,'#d8577f')+`<ellipse cx="318" cy="62" rx="46" ry="9" fill="none" stroke="#f08bb0" stroke-width="4" transform="rotate(-20 318 62)"/>`, at(170,118,1.15,telescope,-14)],
+  meteors:[INK, stars(S)+circle(200,470,300,BLUE)+path('M70 226 Q110 184 180 196 T290 190 L330 226Z','#6cc287')+[[70,52,1],[300,40,.8],[338,120,1.1],[40,140,.7]].map(([x,y,k]) => at(x,y,k,path('M0 0 L64 -40 L10 -14Z',YELLOW)+path('M0 0 L44 -27 L8 -8Z',ORANGE)+path('M-16 -4 L-4 -14 L10 -10 L12 4 L0 14 L-14 8Z','#8a6a4f'))).join(''), at(190,108,1,rocketArt,40)],
+  sunstorm:[INK, stars(S)+circle(0,90,118,'#c9660a')+circle(-6,90,98,'#f5a021')+circle(-14,90,76,YELLOW)+line('M112 20 Q146 50 138 92 T112 168 M152 30 Q182 60 174 98 T152 160',YELLOW,5)+circle(260,560,372,'#8d95a3')+crater(220,206,26,'#6b7382')+crater(330,210,22,'#6b7382'), at(272,96,1,rocketArt,90)],
+  comet:[INK, stars(S)+path('M150 150 L400 10 V96Z','#7accd8')+path('M160 160 L400 50 V84Z',PAPER)+path('M40 226 L56 172 L104 138 L170 134 L220 168 L236 226Z','#8fa9b8')+path('M170 134 L220 168 L236 226 H170Z','#54697a')+crater(104,178,22,'#54697a')+crater(150,206,16,'#54697a'), at(124,104,.75,lander(YELLOW))],
+  signal:[INK, stars(S)+circle(346,186,70,'#7a5bd0')+circle(326,166,14,'#9c83e0')+line('M222 62 A40 40 0 0 1 262 102 M222 36 A66 66 0 0 1 288 102 M222 10 A92 92 0 0 1 314 102','#6cdc9c',5), at(168,126,1.05,rocketArt,-30)],
+  titan:[INK, rect(0,0,400,220,'#7d4a1c')+`<g transform="translate(300 60) rotate(-14)"><ellipse rx="74" ry="14" fill="none" stroke="#f2dca0" stroke-width="6"/>${circle(0,0,36,'#e6c067')}<path d="M-74 0 A74 14 0 0 0 74 0" fill="none" stroke="#f2dca0" stroke-width="6"/></g>`+path('M0 96 Q60 78 120 96 T240 96 T400 90 V120 H0Z','#a8662a')+path('M0 176 Q80 150 170 172 T400 160 V220 H0Z','#e8b35c')+path('M210 196 Q270 180 340 196 T400 200 V220 H190Z','#4b2f16'), at(132,126,1,lander(PAPER)+path('M-26 2 H26 L18 14 H-18Z',ORANGE))],
   moon:[INK, stars(S)+circle(322,58,28,BLUE)+path('M302 50 Q318 40 330 52 T348 62 Q340 82 318 84Z','#6cc287')+circle(190,560,400,'#d9dcd6')+crater(80,196,30,GREY)+crater(300,190,38,GREY)+crater(210,210,20,GREY), at(160,132,1,lander(YELLOW))],
   farside:[INK, stars(S)+circle(220,520,370,'#8d95a3')+crater(90,200,34,'#6b7382')+crater(210,182,26,'#6b7382')+crater(330,196,30,'#6b7382')+line('M110 172 V112',PAPER,4)+path('M112 112 H152 L142 124 L152 136 H112Z',ORANGE), at(262,126,.8,lander(YELLOW))],
   asteroid:[INK, stars(S)+path('M60 236 L84 168 L140 132 L214 142 L286 128 L340 176 L352 236Z','#8a6a4f')+path('M214 142 L286 128 L340 176 L352 236 H250Z','#644a35')+crater(150,176,24,'#644a35')+crater(212,206,18,'#4b3626')+path('M350 24 l14 8 l-4 14 l-16 2 l-6 -14z','#8a6a4f'), at(196,100,.85,lander(YELLOW))],

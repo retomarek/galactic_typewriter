@@ -97,7 +97,7 @@ export class FlightGame {
       'Ganz am Schluss dockt der Autopilot für dich an.',
     ] : [
       'Löse dich mit <b>↓</b> vom Mutterschiff.',
-      f.down ? 'Der Asteroid zieht nur schwach. Schiebe mit <b>↓</b> nach und bremse mit <b>↑</b>.' : `Du wirst nach unten gezogen${f.gravity>.007?', stärker als beim Mond':''}. Mit <b>↑</b> bremst du.`,
+      f.down ? 'Hier wirst du nur schwach angezogen. Schiebe mit <b>↓</b> nach und bremse mit <b>↑</b>.' : `Du wirst nach unten gezogen${f.gravity>.007?', stärker als beim Mond':''}. Mit <b>↑</b> bremst du.`,
       `Mit <b>←</b> und <b>→</b> steuerst du zum <b>grünen Landefeld</b>.${f.wind?' <b>Achtung, Wind!</b>':''}`,
       `Setze langsamer als <b>${LAND_MAX_SPEED}</b> auf. Je sanfter, desto mehr Credits!`,
       'Ab 40 % Treibstoff im Tank gibt es einen Bonus.',
@@ -155,6 +155,8 @@ export class FlightGame {
       x = (s.x+s.pad.x)/2; y = s.y/2;
     }
     c.x += (x-c.x)*f; c.y += (y-c.y)*f; c.zoom += (zoom-c.zoom)*f;
+    // Nach dem Ablösen schwenkt die Kamera zum Boden: die Fähre bleibt dabei unter dem Hinweis im Bild
+    if(s.released) c.y = Math.min(c.y, s.y+this.H*.26/c.zoom);
   }
   // Welt → Bildschirm; etwas nach unten gerückt, weil oben die Hilfe steht
   toScreen(x, y){ return {x:this.W/2+(x-this.cam.x)*this.cam.zoom, y:this.H*.54+(y-this.cam.y)*this.cam.zoom}; }

@@ -53,7 +53,7 @@ export class RaceSim extends LineSim {
     if(!this.started || this.over) return;
     this.elapsed += dt;
     this.storm += this.pace*5/60*STORM.share*dt;
-    if(this.lead<=0) this.fail('Der Sandsturm hat dich eingeholt','Bleib im Takt und schau auf den Text, nicht auf die Tasten.');
+    if(this.lead<=0) this.fail(`Der ${this.cfg.chaser||'Sandsturm'} hat dich eingeholt`,'Bleib im Takt und schau auf den Text, nicht auf die Tasten.');
   }
 }
 

@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RadioSim, RaceSim, AsteroidSim } from '../js/games/typed/sim.js';
 import { radioText, raceText, missionWords, typicalPace, reachedLesson } from '../js/games/typed/text.js';
+import { MISSIONS } from '../js/data/missions.js';
 import { learnedKeys, canType } from '../js/core/typing.js';
 
 const random = seed => () => { seed = (seed*1664525+1013904223)>>>0; return seed/4294967296; };
 const LENGTH = {radio:75, race:80};
-const make = (type, lesson, pace, rnd, variant='ch') => type==='asteroids'
-  ? new AsteroidSim({count:5,shields:3},{words:missionWords(lesson,variant),pace,rnd})
-  : type==='race' ? new RaceSim({},{text:raceText(LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(LENGTH.radio,lesson,variant,rnd),pace,rnd});
+const make = (type, lesson, pace, rnd, variant='ch', cfg={count:5,shields:3}) => type==='asteroids'
+  ? new AsteroidSim(cfg,{words:missionWords(lesson,variant),pace,rnd})
+  : type==='race' ? new RaceSim({},{text:raceText(cfg.chars||LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(cfg.chars||LENGTH.radio,lesson,variant,rnd),pace,rnd});
 
 // wpm: Tempo des Bots, miss: Anteil Fehlgriffe, react: Sekunden bis zum nächsten Ziel
 function play(s, {wpm, miss, react=.8, mash=false}, rnd){
@@ -29,21 +30,22 @@ function play(s, {wpm, miss, react=.8, mash=false}, rnd){
   }
   return s;
 }
-const rate = (type, lesson, pace, bot, n=150) => {
+const rate = (type, lesson, pace, bot, cfg, n=150) => {
   const rnd = random(11); let wins = 0, time = 0;
-  for(let i=0; i<n; i++){ const s = play(make(type,lesson,pace,rnd),bot,rnd); if(s.success){ wins++; time += s.elapsed; } }
+  for(let i=0; i<n; i++){ const s = play(make(type,lesson,pace,rnd,'ch',cfg),bot,rnd); if(s.success){ wins++; time += s.elapsed; } }
   return {wins:Math.round(wins/n*100), time:Math.round(time/wins)};
 };
 
-for(const [type,lesson] of [['radio',7],['asteroids',17],['race',20]]){
-  test(`${type}: schaffbar, aber nicht durch Drauflostippen`, t => {
+for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race'].includes(m.flight.type))){
+  const type = flight.type;
+  test(`${name}: schaffbar, aber nicht durch Drauflostippen`, t => {
     for(const pace of [8,12,25,45]) for(const l of [lesson,37]){
-      const normal = rate(type,l,pace,{wpm:pace,miss:.06}), slow = rate(type,l,pace,{wpm:pace*.8,miss:.12,react:1.3});
+      const normal = rate(type,l,pace,{wpm:pace,miss:.06},flight), slow = rate(type,l,pace,{wpm:pace*.8,miss:.12,react:1.3},flight);
       t.diagnostic(`Lektion ${l}, ${pace} W/min: normal ${normal.wins} % in ${normal.time} s, langsam ${slow.wins} % in ${slow.time} s`);
       assert.ok(normal.wins>=95, `normal nur ${normal.wins} %`);
       assert.ok(slow.wins>=70, `langsam nur ${slow.wins} %`);
     }
-    assert.ok(rate(type,lesson,12,{wpm:40,mash:true}).wins<=5, 'Drauflostippen');
+    assert.ok(rate(type,lesson,12,{wpm:40,mash:true},flight).wins<=5, 'Drauflostippen');
   });
 }
 

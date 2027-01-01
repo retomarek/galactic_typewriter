@@ -8,7 +8,7 @@ Für Kinder von 9 bis 14 Jahren. Gratis, ohne Werbung, ohne Anmeldung, ohne Trac
 
 Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und einen aktuellen Browser.
 
-*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly nine missions. Plain HTML/CSS/JS, no build step, no tracking.*
+*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly fourteen missions. Plain HTML/CSS/JS, no build step, no tracking.*
 
 ![Die Karte mit dem nächsten Ziel und den Lektionen](docs/karte.png)
 
@@ -65,13 +65,18 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test, au
 | Mission | Öffnet nach Lektion | Das brauchst du mindestens | Credits | Rekord-Bonus |
 |---|---|---|---|---|
 | Satellit einfangen | 1 | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
-| Fracht zur ISS | 4 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
+| Fracht zur ISS | 3 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
+| Meteorschauer | 5 | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
 | Weltraum-Teleskop | 7 | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
-| Mondlandung | 10 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
+| Mondlandung | 9 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
+| Sonnensturm | 11 | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 300 | 75 |
 | Mond-Rückseite | 13 | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
+| Komet | 15 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
 | Asteroid | 17 | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
 | Mars | 20 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
-| Eismond Europa | 27 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
+| Major Tom meldet sich | 23 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 400 | 90 |
+| Eismond Europa | 26 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
+| Saturnmond Titan | 29 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
 | Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 
 Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
@@ -89,13 +94,13 @@ Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 2. Steuere mit **←** und **→** zum grünen Landefeld. Ein Pfeil zeigt dir den Weg.
 3. Bremse mit **↑**. Setze langsamer als 1.5 auf.
 
-**Funkspruch (Weltraum-Teleskop):** Ein Bild kommt verrauscht an. Jede richtige Taste klärt ein Stück, jeder Fehler schwächt das Signal. Genau ist hier wichtiger als schnell.
+**Funkspruch (Weltraum-Teleskop, Major Tom meldet sich):** Ein Bild kommt verrauscht an. Jede richtige Taste klärt ein Stück, jeder Fehler schwächt das Signal. Genau ist hier wichtiger als schnell.
 
-**Asteroidenfeld (Asteroid):** Tippe das Wort auf einem Brocken, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
+**Asteroidenfeld (Meteorschauer, Asteroid):** Tippe das Wort auf einem Brocken, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
 
-**Wettflug (Mars):** Ein Sandsturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
+**Wettflug (Sonnensturm, Mars):** Ein Sturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
 
-Bei diesen drei Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % sogar 50 % mehr.
+Bei diesen Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % sogar 50 % mehr.
 
 ### 5. Space Typer
 
