@@ -26,7 +26,7 @@ Oben auf der Karte steht immer **«Dein Ziel»**: Dort siehst du, was du als Nä
 
 ### 1. Lektionen tippen
 
-Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test zählt. Bestehst du ihn, öffnet sich die nächste Lektion. Mit **Esc** startest du eine Übung oder einen Test neu.
+Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. In der Übung zeigen Tastatur und Hände, welche Taste als Nächstes kommt und welcher Finger sie drückt. Im Test fällt diese Hilfe weg. Nur der Test zählt. Bestehst du ihn, öffnet sich die nächste Lektion. Mit **Esc** startest du eine Übung oder einen Test neu.
 
 | Sterne | So genau musst du tippen | Credits |
 |---|---|---|

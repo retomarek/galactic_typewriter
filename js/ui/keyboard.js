@@ -1,4 +1,4 @@
-import { FINGER_MAP, KEYBOARD_ROWS, NUMPAD_ROWS, NUMPAD_FINGER_MAP, NUMBER_ROW } from '../data/keyboard.js';
+import { FINGER_MAP, KEYBOARD_ROWS, NUMPAD_ROWS, NUMPAD_FINGER_MAP, NUMBER_ROW, SIGN_FINGERS } from '../data/keyboard.js';
 import { LESSONS } from '../data/lessons.js';
 
 export const keyLabel = k => k==='ß' ? k : k.toUpperCase();
@@ -6,6 +6,7 @@ export const keyLabel = k => k==='ß' ? k : k.toUpperCase();
 function rows(lesson, variant){
   if(lesson.useNumpad) return NUMPAD_ROWS.map(r => r.map(k => k==='.' && variant==='de' ? ',' : k));
   const sharp = variant==='de' && lesson.id>=19;
+  if(variant!=='de' && lesson.id>=31) return [[...NUMBER_ROW,'?'], [...KEYBOARD_ROWS[0],'!'], ...KEYBOARD_ROWS.slice(1)];
   return sharp || lesson.id>=29 ? [[...NUMBER_ROW, ...(sharp?['ß']:[])], ...KEYBOARD_ROWS] : KEYBOARD_ROWS;
 }
 // Der Reihenversatz steht im CSS: mit Zahlenreihe rückt alles eine halbe Taste nach rechts
@@ -22,14 +23,15 @@ function knownKeys(lesson){
   return known;
 }
 
-// marks: {taste: 'new' | 'ok' | 'bad'}
+// marks: {taste: 'new' | 'ok' | 'bad'}. Shift heisst beide Shift-Tasten, ShiftL und ShiftR nur eine.
 export function keyboardHtml(lesson, variant, marks={}){
-  const fingers = lesson.useNumpad ? NUMPAD_FINGER_MAP : FINGER_MAP;
+  const fingers = lesson.useNumpad ? NUMPAD_FINGER_MAP : {...FINGER_MAP, ...SIGN_FINGERS};
   const home = lesson.useNumpad ? ['5'] : ['f','j'], known = knownKeys(lesson);
   const key = (k, label=k, cls='') => `<div class="key ${fingers[k]?`finger-${fingers[k]}`:''} ${lesson.useNumpad || known.has(k.toLowerCase())?'key-known':''} ${marks[k]?`mark-${marks[k]}`:''} ${home.includes(k)?'key-home':''} ${cls}">${label==='ß'?'<i>ß</i>':label}</div>`;
+  const shift = side => `<div class="key key-wide ${known.has('shift')?'key-known':''} ${marks[side]||marks.Shift?`mark-${marks[side]||marks.Shift}`:''}">Shift</div>`;
   const list = rows(lesson,variant);
   let html = list.map((r,i) => `<div class="key-row ${rowClass(list,i)}">${r.map(k => key(k,k,lesson.useNumpad && k==='0'?'key-zero':'')).join('')}</div>`).join('');
-  if(!lesson.useNumpad) html += `<div class="key-row row-space">${key('Shift','Shift','key-wide')}${key(' ','Leertaste','key-space')}${key('Shift','Shift','key-wide')}</div>`;
+  if(!lesson.useNumpad) html += `<div class="key-row row-space">${shift('ShiftL')}${key(' ','Leertaste','key-space')}${shift('ShiftR')}</div>`;
   return `<div class="keyboard ${lesson.useNumpad?'numpad':''} ${list.length===4 && !lesson.useNumpad?'has-num':''}" aria-hidden="true">${html}</div>`;
 }
 

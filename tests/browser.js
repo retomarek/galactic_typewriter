@@ -321,6 +321,27 @@ const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async (
     assert.equal(await r.isVisible('#nav-player'), false);
     assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), before);
 });
+const guide = () => step('Übung zeigt die nächste Taste und den Finger, Test und Blindflug nicht', async () => {
+    const q = await open(undefined,'?test=1');
+    const at = async (id,mode,spelling='ch') => {
+      await q.evaluate(async ([id,mode,spelling]) => { (await import('./js/core/game.js')).game.player.spelling = spelling; (await import('./js/ui/dom.js')).show('lesson',{id,mode}); }, [id,mode,spelling]);
+      await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
+    };
+    const marks = () => q.evaluate(() => [...document.querySelectorAll('.key')].filter(k => k.classList.contains('mark-new')).map(k => k.textContent).join());
+    const fingers = () => q.evaluate(() => [...document.querySelectorAll('.finger.on')].map(f => f.dataset.f).join());
+    const key = k => q.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);
+    await at(2,'practice'); assert.deepEqual([await marks(), await fingers()], ['d','lm']);
+    await key('d'); await q.waitForTimeout(200); assert.equal(await marks(), 'd', 'Doppelbuchstabe bleibt markiert');
+    for(const k of 'dd') await key(k); await q.waitForTimeout(200); assert.deepEqual([await marks(), await fingers()], ['Leertaste','thumb,thumb']);
+    await at(26,'practice'); for(const k of 'der ') await key(k); await q.waitForTimeout(200);
+    assert.deepEqual([await marks(), await fingers()], ['m,Shift','lp,ri'], 'Grossbuchstabe mit Shift der anderen Hand');
+    await shot(q,'53-naechste-taste');
+    for(const [spelling,want] of [['ch','!,Shift'],['de','1,Shift']]){
+      await at(31,'practice',spelling); for(const k of 'Hallo Erde') await key(k); await q.waitForTimeout(200);
+      assert.equal(await marks(), want); if(spelling==='ch') await shot(q,'54-satzzeichen');
+    }
+    for(const mode of ['test','blind']){ await at(2,mode); if(mode==='test') assert.equal(await fingers(), ''); assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), ''); }
+});
 const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, schwache Übung', async () => {
     const q = await open({width:1366,height:720},'?test=1');
     const go = arg => q.evaluate(async a => (await import('./js/ui/dom.js')).show('lesson',a), arg);
@@ -360,7 +381,7 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
   }));
 });
 
-const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), sharpS(),
+const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), sharpS(),
   ...['telescope','asteroid','mars'].map(typed),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);

@@ -44,3 +44,13 @@ export const NUMPAD_FINGER_MAP = {
 
 // Zahlenreihe: erst gezeigt, wenn eine Lektion sie braucht
 export const NUMBER_ROW = ['1','2','3','4','5','6','7','8','9','0'];
+
+// Auf der Schweizer Tastatur liegen ? und ! auf eigenen Tasten (rechts von 0 und von Ü), auf der deutschen auf ß und 1
+export const SIGN_FINGERS = {'?':'rp','!':'rp'};
+const GERMAN_SIGNS = {'!':'1','?':'ß'};
+
+// Welche Taste ein Zeichen braucht und ob Shift dazugehört
+export function strokeOf(ch, variant){
+  if(ch==='!' || ch==='?') return {key:variant==='de' ? GERMAN_SIGNS[ch] : ch, shift:true};
+  return {key:ch.toLowerCase(), shift:ch!==ch.toLowerCase()};
+}
