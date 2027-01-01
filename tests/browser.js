@@ -211,7 +211,11 @@ const backButton = () => step('Zurück-Knopf des Browsers', async () => {
 const typer = () => step('Space Typer läuft', async () => {
     const q = await open(undefined,'?test=1');
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('play',{lessonId:10}));
-    await q.waitForTimeout(3500); await shot(q,'30-space-typer');
+    const ships = () => q.evaluate(async () => (await import('./js/games/space-typer.js')).SpaceTyper.ships.length);
+    await q.waitForTimeout(2600); assert.equal(await ships(), 0, 'vor F und J kommt kein Schiff'); await shot(q,'30-space-typer-start');
+    await q.keyboard.press('x'); await q.keyboard.press('f'); assert.match(await q.textContent('#typer-check h2'), /noch J/);
+    await q.keyboard.press('j'); await q.waitForSelector('#typer-check',{state:'detached'});
+    await q.waitForTimeout(3000); assert.ok(await ships()>0); await shot(q,'30-space-typer');
   });
 const menu = () => step('Menü markiert den sichtbaren Bereich, Space Typer kommt nach jedem guten Test', async () => {
     const q = await open({width:1366,height:768},'?test=1');

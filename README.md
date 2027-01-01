@@ -104,7 +104,7 @@ Bei diesen Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % soga
 
 ### 5. Space Typer
 
-Nach jedem bestandenen Test darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
+Nach jedem bestandenen Test darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen. Die Schiffe kommen erst, wenn du F und J gedrückt hast.
 
 ## Für Eltern und Lehrpersonen
 

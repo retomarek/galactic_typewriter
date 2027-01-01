@@ -22,6 +22,7 @@ export const SpaceTyper = {
   W:0, H:0,
   rocketAngle:0, // 0 zeigt nach oben
   targetAngle:0,
+  check:null,    // Fingercheck: schon gedrückte Heimtasten, null = das Spiel läuft
   hit:0,         // > 0: gerade ist ein Schiff unten angekommen, die Linie leuchtet
 
   start(lessonId, onQuit){
@@ -46,6 +47,7 @@ export const SpaceTyper = {
       if(e.key==='Escape' || (this.gameOver && e.key==='Enter')){ this.quit(); return; }
       if(this.gameOver || e.ctrlKey || e.metaKey) return;
       const key = e.key;
+      if(this.check){ e.preventDefault(); if(!e.repeat) this.pressHome(key.toLowerCase()); return; }
       if(!/^[a-zA-ZäöüßÄÖÜ0-9,.\-!?:; ]$/.test(key)) return;
       e.preventDefault();
       this.handleTyping(key);
@@ -59,10 +61,32 @@ export const SpaceTyper = {
         <span id="typer-lesson">Tippe die Wörter, bevor die Schiffe unten sind!</span>
         <button class="btn btn-secondary btn-sm" data-action="quit-typer">Beenden (Esc)</button>
       </div>`;
+    this.check = new Set();
+    this.showCheck();
     this.hudKey = '';
     this.updateHUD();
     this.lastTime = performance.now();
     this.tick();
+  },
+
+  // Zuerst die Finger auf F und J, wie in der Lektion: Erst dann kommen die Schiffe
+  showCheck(){
+    const left = ['f','j'].filter(k => !this.check.has(k)).map(k => k.toUpperCase());
+    let el = document.getElementById('typer-check');
+    if(!el){
+      el = Object.assign(document.createElement('div'),{id:'typer-check', className:'typer-result finger-check'});
+      el.setAttribute('role','status');
+      document.getElementById('play-ui').append(el);
+    }
+    el.innerHTML = `<h2>${!left.length ? "Los geht's!" : left.length===1 ? `Gut! Drücke jetzt noch ${left[0]}` : 'Drücke F und J, dann geht es los'}</h2>
+      <div>${['f','j'].map(k => `<kbd class="${this.check.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
+      <p>Lege die Zeigefinger auf F und J. Dort spürst du kleine Noppen. Die Schiffe warten, bis du bereit bist.</p>`;
+  },
+  pressHome(key){
+    if(this.check.size===2 || key!=='f' && key!=='j') return;
+    this.check.add(key);
+    this.showCheck();
+    if(this.check.size===2) this.startTimer = setTimeout(() => { document.getElementById('typer-check')?.remove(); this.check = null; }, 500);
   },
 
   quit(){
@@ -74,6 +98,7 @@ export const SpaceTyper = {
 
   stop(){
     this.active = false;
+    clearTimeout(this.startTimer);
     if(this.animId) cancelAnimationFrame(this.animId);
     this.animId = null;
     if(this._onKey) window.removeEventListener('keydown',this._onKey);
@@ -202,6 +227,7 @@ export const SpaceTyper = {
   update(dt){
     if(this.gameOver) return;
     this.stars.forEach(s => { s.y += s.sp*dt/16; if(s.y>this.H){ s.y = 0; s.x = Math.random()*this.W; } });
+    if(this.check) return;
     this.hit = Math.max(0,this.hit-dt);
     this.spawnTimer -= dt;
     if(this.spawnTimer<=0){ this.spawnShip(); this.spawnTimer = this.spawnInterval; }
