@@ -62,12 +62,25 @@ test('Lektion: Credits für Verbesserung, Ticket, Blindflug, Durchfallen', () =>
   s.lessonProgress[3].gameHighscore = 500;
   assert.equal(run(90).credits, 50);
   assert.equal(run(100).credits, 70);
-  assert.equal(run(100).credits, E.REPEAT_CREDITS);
-  assert.equal(run(90,true).credits, E.REPEAT_CREDITS+E.BLIND_CREDITS);
-  assert.equal(run(90,true).credits, E.REPEAT_CREDITS);
+  assert.deepEqual([run(100).credits, run(80).credits], [0,0], 'Wiederholen ohne neue Sterne gibt nichts');
+  assert.equal(run(90,true).credits, E.BLIND_CREDITS);
+  assert.equal(run(90,true).credits, 0);
   assert.equal(run(30).credits, 0);
   assert.deepEqual([s.lessonProgress[3].stars, s.lessonProgress[3].completed, s.lessonProgress[3].gameHighscore, s.lessonProgress[3].blind], [3,true,500,true]);
   assert.equal(s.tickets, E.MAX_TICKETS);
+});
+
+test('Tasten-Training: Lohn nur, wenn eine knifflige Taste danach sitzt', () => {
+  const s = S.newSave(), start = s.credits; s.keyStats = {s:[10,3], d:[20,0]};
+  const clean = {hits:{s:8,d:8}, errorMap:{}}, messy = {hits:{s:2}, errorMap:{s:6}};
+  assert.deepEqual(E.finishTraining(s,['d'],clean), {credits:0, mastered:[], still:[]}, 'sichere Taste bringt nichts');
+  s.keyStats.s = [10,3];
+  assert.deepEqual(E.finishTraining(s,['s'],messy).still, ['s']);
+  let rounds = 0, r;
+  do { r = E.finishTraining(s,['s'],clean); rounds++; } while(!r.mastered.length && rounds<20);
+  assert.ok(rounds<=6, `${rounds} Runden`);
+  assert.equal(s.credits, start+E.MASTERED_CREDITS);
+  assert.equal(E.finishTraining(s,['s'],clean).credits, 0, 'nur einmal');
 });
 
 test('Tickets: ein Flug kostet eins, danach zwei Gratis-Versuche, nach Erfolg keine', () => {

@@ -47,9 +47,11 @@ export function updateKeyStats(stats, round){
     stats[c] = [hit*.7+sum(round.hits), miss*.7+sum(round.errorMap)].map(n => Math.round(n*100)/100);
   }
 }
+// Knifflig: mehrmals daneben und mindestens jeder zwölfte Anschlag falsch
+export const isWeak = ([hit,miss]=[0,0]) => miss>=1.5 && miss/(hit+miss)>=.08;
 export function weakKeys(stats, max=3){
   return Object.entries(stats)
-    .filter(([,[hit,miss]]) => miss>=1.5 && miss/(hit+miss)>=.08)
+    .filter(([,stat]) => isWeak(stat))
     .sort((a,b) => b[1][1]/(b[1][0]+b[1][1]) - a[1][1]/(a[1][0]+a[1][1]))
     .slice(0,max).map(([c]) => c);
 }

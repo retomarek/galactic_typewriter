@@ -2,13 +2,13 @@
 import { PARTS, partById } from '../data/parts.js';
 import { MISSIONS, RECORD_STEP } from '../data/missions.js';
 import { LESSONS } from '../data/lessons.js';
+import { isWeak, updateKeyStats } from './typing.js';
 
 export const MAX_TICKETS = 5;
 export const FREE_RETRIES = 2;
-export const REPEAT_CREDITS = 20;
+export const MASTERED_CREDITS = 20;   // pro kniffliger Taste, die nach dem Training sitzt
 export const BLIND_CREDITS = 50;
 export const BLIND_MIN_ACC = 85;
-export const TRAINING_MIN_ACC = 70;
 
 // ── Lektionen ─────────────────────────────────
 export function starsFor(lesson, accuracy){
@@ -27,11 +27,11 @@ export function totalStars(s){
   return Object.values(s.lessonProgress).reduce((n,p) => n+(p.stars||0), 0);
 }
 
-// Verbucht einen Test. Bezahlt wird die Verbesserung, Wiederholen gibt einen kleinen Trainingslohn.
+// Verbucht einen Test. Bezahlt wird nur die Verbesserung: Leichte Lektionen zu wiederholen bringt ein Ticket, aber keine Credits.
 export function finishLesson(s, lesson, {accuracy, wpm, blind}){
   const prev = s.lessonProgress[lesson.id];
   const stars = starsFor(lesson, accuracy), passed = stars>0;
-  let credits = passed ? Math.max(REPEAT_CREDITS, lessonCredits(lesson,stars)-lessonCredits(lesson,prev?.stars||0)) : 0;
+  let credits = passed ? Math.max(0, lessonCredits(lesson,stars)-lessonCredits(lesson,prev?.stars||0)) : 0;
   const entry = {gameHighscore:0, ...prev};
   if(!prev || stars>prev.stars) Object.assign(entry, {stars, accuracy, wpm});
   entry.completed = passed || !!prev?.completed;
@@ -44,11 +44,13 @@ export function finishLesson(s, lesson, {accuracy, wpm, blind}){
   return {stars, passed, credits, ticket, blindBadge};
 }
 
-// Tasten-Training: kleiner Lohn, aber nicht fürs Danebentippen
-export function finishTraining(s, accuracy){
-  const credits = accuracy>=TRAINING_MIN_ACC ? REPEAT_CREDITS : 0;
+// Verbucht ein Tasten-Training. Lohn gibt es für jede Taste, die vorher knifflig war und jetzt sitzt.
+export function finishTraining(s, keys, round){
+  const weak = keys.filter(k => isWeak(s.keyStats[k]));
+  updateKeyStats(s.keyStats, round);
+  const mastered = weak.filter(k => !isWeak(s.keyStats[k])), credits = mastered.length*MASTERED_CREDITS;
   s.credits += credits;
-  return credits;
+  return {credits, mastered, still:weak.filter(k => !mastered.includes(k))};
 }
 
 // ── Teile ─────────────────────────────────────

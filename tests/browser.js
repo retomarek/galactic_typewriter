@@ -101,7 +101,7 @@ async function journey(){
     await shot(p,'08-durchgefallen');
     await p.click('.nav-btns >> text=Lektionen');
     assert.ok(await p.isDisabled('[data-action=lesson][data-id="3"]'));
-    await p.click('text=Kurz trainieren');
+    await p.click('text=Diese Tasten trainieren');
     await type(p);
     await p.waitForSelector('text=Training fertig');
   });
@@ -340,7 +340,24 @@ const guide = () => step('Übung zeigt die nächste Taste und den Finger, Test u
       await at(31,'practice',spelling); for(const k of 'Hallo Erde') await key(k); await q.waitForTimeout(200);
       assert.equal(await marks(), want); if(spelling==='ch') await shot(q,'54-satzzeichen');
     }
-    for(const mode of ['test','blind']){ await at(2,mode); if(mode==='test') assert.equal(await fingers(), ''); assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), ''); }
+    for(const mode of ['test','blind']){ await at(2,mode); if(mode==='test'){ assert.equal(await q.locator('.keyboard, .hand').count(), 0, 'im Test keine Tastatur und keine Hände'); await shot(q,'58-test'); } assert.equal(await marks(), ''); await key('d'); await q.waitForTimeout(50); assert.equal(await marks(), ''); }
+});
+const trainer = () => step('Tasten-Training, neue Tasten in der Übersicht, kein Geld fürs Wiederholen', async () => {
+    const q = await withSave({version:3, credits:100, tickets:0, lessonProgress:{1:{stars:3,completed:true},2:{stars:3,completed:true}}, keyStats:{k:[4,2],d:[20,0]}});
+    assert.match(await q.textContent('.trainer'), /K/);
+    assert.deepEqual(await q.locator('.lesson-planet[data-id="1"] .planet-keys kbd').allTextContents(), ['F','J']);
+    await shot(q,'55-karte-training');
+    await q.click('[data-action=training]'); await type(q); await q.waitForSelector('#screen-result.active');
+    await shot(q,'56-training-ergebnis');
+    assert.match(await q.textContent('.result-feedback'), /sitzt jetzt|Noch nicht ganz sicher/);
+    await q.evaluate(async () => (await import('./js/ui/dom.js')).show('lesson',{id:2,mode:'test'}));
+    const before = (await state(q)).credits;
+    await type(q,3); await q.waitForSelector('#screen-result.active');
+    assert.match(await q.textContent('.rewards'), /schon alle Sterne/);
+    const s = await state(q); assert.deepEqual([s.credits, s.tickets], [before,1]);
+    await shot(q,'57-wiederholt');
+    await q.click('[data-action=train-round]');
+    assert.match(await q.textContent('#screen-lesson h1'), /Tasten-Training/);
 });
 const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, schwache Übung', async () => {
     const q = await open({width:1366,height:720},'?test=1');
@@ -381,7 +398,7 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
   }));
 });
 
-const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), sharpS(),
+const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), sharpS(),
   ...['telescope','asteroid','mars'].map(typed),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);

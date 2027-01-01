@@ -2,12 +2,12 @@
 import { game } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { MISSIONS } from '../data/missions.js';
-import { MAX_TICKETS, FREE_RETRIES, BLIND_CREDITS, nextLesson } from '../core/economy.js';
+import { MAX_TICKETS, FREE_RETRIES, BLIND_CREDITS, MASTERED_CREDITS, nextLesson } from '../core/economy.js';
 import { partArt, poster, starArt } from '../ui/art.js';
 import { $, addScreen } from '../ui/dom.js';
 
 const STEPS = [
-  ['Lektion tippen','Drücke F und J, schon geht es los. Zuerst übst du, dann kommt der Test.','<div class="help-keys"><kbd>F</kbd><kbd>J</kbd></div>'],
+  ['Lektion tippen','Drücke F und J, schon geht es los. Zuerst übst du mit Hilfe, dann kommt der Test ohne.','<div class="help-keys"><kbd>F</kbd><kbd>J</kbd></div>'],
   ['Belohnung holen','Für jeden bestandenen Test gibt es Sterne, Credits und ein Ticket.',`<div class="help-stars">${starArt(true).repeat(3)}</div>`],
   ['Rakete bauen','Mit den Credits kaufst du im Shop Teile für deine Rakete.',`<div class="help-rocket">${['payload_capsule','tank_small','engine_small'].map(partArt).join('')}</div>`],
   ['Mission fliegen','Ein Ticket, ein Flug: So kommst du Schritt für Schritt bis zum Saturn.',`<div class="help-poster">${poster('saturn')}</div>`],
@@ -22,13 +22,13 @@ const KINDS = [
 ];
 
 const topics = () => [
-  ['Sterne','Je genauer du tippst, desto mehr Sterne bekommst du, höchstens drei pro Lektion. Genau ist wichtiger als schnell. Du kannst jede Lektion wiederholen und dich verbessern.'],
+  ['Sterne','Je genauer du tippst, desto mehr Sterne bekommst du, höchstens drei pro Lektion. Genau ist wichtiger als schnell. Du kannst jede Lektion wiederholen. Credits gibt es dabei nur, wenn du mehr Sterne holst als vorher.'],
   ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
   ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
   ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
   ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem Test mit mindestens 90 % darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
-  ['Blindflug',`Hier verschwindet die Tastatur vom Bildschirm, damit du nicht mehr hinschaust. Er öffnet sich, sobald du in einer Lektion 2 Sterne hast. Beim ersten Mal gibt es ${BLIND_CREDITS} Credits extra.`],
-  ['Knifflige Tasten','Das Spiel merkt sich, wo du dich oft vertippst. Auf der Seite «Lektionen» kannst du genau diese Tasten kurz trainieren.'],
+  ['Blindflug',`Leg ein Tuch über deine Hände und tippe, ohne hinzuschauen. Der Bildschirm zeigt dir nur, welcher Finger dran ist. Er öffnet sich, sobald du in einer Lektion 2 Sterne hast. Beim ersten Mal gibt es ${BLIND_CREDITS} Credits extra.`],
+  ['Knifflige Tasten',`Das Spiel merkt sich, wo du dich oft vertippst. Auf der Seite «Lektionen» und nach jedem Test kannst du genau diese Tasten trainieren. Sitzt eine knifflige Taste danach, gibt es ${MASTERED_CREDITS} Credits.`],
   ['Spielstand sichern','Alles bleibt nur in diesem Browser. Klicke oben rechts auf deinen Namen, dann auf die drei Punkte und auf «Spielstand sichern». So hast du eine Kopie als Datei.'],
 ];
 

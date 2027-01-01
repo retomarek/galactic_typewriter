@@ -2,6 +2,7 @@ import { game, save } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
 import { localizeLesson } from '../core/spelling.js';
 import { keyLabel } from '../ui/keyboard.js';
+import { FINGER_MAP, SIGN_FINGERS } from '../data/keyboard.js';
 import { storageBroken } from '../core/storage.js';
 import { weakKeys } from '../core/typing.js';
 import * as E from '../core/economy.js';
@@ -42,6 +43,15 @@ function trip(s, goal){
     <span class="trip-fly">${miniRocket(90)}</span></span>${tripSaturn()}</button>`;
 }
 
+// Die neuen Tasten einer Lektion, in der Farbe ihres Fingers wie auf der Tastatur
+function newKeys(l){
+  const comma = game.player.spelling==='de' ? ',' : '.';
+  const keys = l.newKeys.includes('0') ? ['0–9'] : l.id===30 ? [comma] : l.newKeys;
+  if(!keys.length) return '';
+  const label = k => k===' ' ? 'Leertaste' : k.length>1 ? k : keyLabel(k);
+  return `<span class="planet-keys" aria-label="Neue Tasten: ${keys.map(label).join(' ')}" title="Neue Tasten">${keys.map(k => `<kbd class="${l.useNumpad?'':`finger-${FINGER_MAP[k]||SIGN_FINGERS[k]||'none'}`}">${label(k)}</kbd>`).join('')}</span>`;
+}
+
 const stars = n => starIcon(true).repeat(n)+starIcon(false).repeat(3-n);
 function lessonRow(l, s, next){
   const p = s.lessonProgress[l.id], got = p?.stars||0, open = E.isLessonUnlocked(s,l.id);
@@ -50,7 +60,7 @@ function lessonRow(l, s, next){
   return `<button class="lesson-planet ${open?'':'locked'} ${l.id===next?'next':''} ${got===3?'perfect':''}" data-action="lesson" data-id="${l.id}" ${open?'':'disabled'}${open && got<3?` title="Hier gibt es noch bis ${left} Credits"`:''}>
     <span class="planet-icon">${open ? planet(l.id,true) : ''}${l.id===next?miniRocket():''}</span>
     <span class="planet-no">${String(l.id).padStart(2,'0')}</span>
-    <span class="planet-name">${l.title}</span>
+    <span class="planet-name"><span>${l.title}</span>${newKeys(l)}</span>
     ${!open ? '' : l.id===next && !got ? '<span class="planet-next">Als Nächstes</span>'
       : `<span class="planet-stars" aria-label="${got} von 3 Sternen">${p?.blind?'<i class="i i-blind" title="Blindflug geschafft"></i>':''}${stars(got)}</span>`}
     <span class="planet-credits">${note}</span>
@@ -70,8 +80,9 @@ addScreen('map', {render(){
     <header class="map-head"><h1 class="screen-title">Hallo ${esc(game.player.name)}!</h1><p class="map-stars"><b>${E.totalStars(s)}</b> von <b>${LESSONS.length*3}</b> Sternen</p></header>
     ${storageBroken()?'<div class="note warn-note"><p><b>Dein Browser kann gerade nicht speichern.</b> Sichere deinen Spielstand als Datei, bevor du das Fenster schliesst.</p><button class="btn btn-orange btn-sm" data-action="remind-save">Jetzt sichern</button></div>':''}
     ${note}${goalBanner(s)}
-    ${weak.length?`<div class="note"><p><b>Deine kniffligen Tasten:</b> ${weak.map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' ')}</p>
-      <button class="btn btn-secondary btn-sm" data-action="training">Kurz trainieren</button></div>`:''}
+    ${weak.length?`<div class="note trainer"><p><b>Tasten-Training:</b> Hier vertippst du dich oft: ${weak.map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' ')} Für jede Taste, die danach sitzt, gibt es ${E.MASTERED_CREDITS} Credits.</p>
+      <button class="btn btn-secondary btn-sm" data-action="training">Diese Tasten trainieren</button></div>`
+      : Object.keys(s.keyStats).length?'<div class="note trainer"><p><b>Tasten-Training:</b> Im Moment hast du keine kniffligen Tasten. Vertippst du dich bei einer Taste öfter, kannst du sie hier üben.</p></div>':''}
     ${remind?`<div class="note"><p>Sichere deinen Spielstand als Datei, damit er nicht verloren geht.</p>
       <div class="btn-line"><button class="btn btn-secondary btn-sm" data-action="remind-save">Jetzt sichern</button><button class="btn btn-secondary btn-sm" data-action="remind-later">Später</button></div></div>`:''}
     <div class="stages">${stages.map((stage,n) => {

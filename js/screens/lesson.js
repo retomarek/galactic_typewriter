@@ -32,7 +32,8 @@ addScreen('lesson', {
   render(arg){
     if(arg?.training){
       const open = LESSONS.filter(l => isLessonUnlocked(game.state,l.id)).length;
-      const keys = weakKeys(game.state.keyStats);
+      // entweder bestimmte Tasten (vom Ergebnis her) oder die kniffligsten
+      const keys = Array.isArray(arg.training) ? arg.training : weakKeys(game.state.keyStats);
       lesson = {...localizeLesson(LESSONS[open-1],game.player.spelling), useNumpad:false, title:'Tasten-Training', training:keys,
         subtitle:`Heute üben wir: ${keys.map(keyLabel).join(', ')}`};
       start('training');
@@ -115,7 +116,7 @@ function start(m){
       <div class="typing-display" id="display" aria-label="Zu tippender Text"></div>
       <p class="caps-warning" id="caps" hidden>Die Feststelltaste ist an. Drücke sie einmal, dann schreibst du wieder klein.</p>
     </div>
-    ${deck('')}
+    ${m==='test'?'':deck('')}
     <div class="btn-line lesson-tools">
       <button class="btn btn-quiet" data-action="restart">${MODES[m].again} (Esc)</button>
       <button class="btn btn-quiet" data-action="go" data-to="map">Zur Karte</button>
@@ -134,7 +135,8 @@ function drawCheck(wrong){
     <div>${keys.map(k => `<kbd class="${checked.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
     <p>${lesson.useNumpad?'Nimm den Mittelfinger. Auf der 5 spürst du eine kleine Noppe, so findest du sie ohne hinzuschauen.':'Nimm die beiden Zeigefinger. Auf F und J spürst du kleine Noppen, so findest du sie ohne hinzuschauen.'}</p>
     ${lesson.useNumpad?'<p class="small">Passiert nichts? Drücke einmal die Taste <b>Num</b>. Kein Nummernblock? Nimm die Zahlen oben auf der Tastatur.</p>':''}</div>`;
-  $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip"><i class="i i-blind"></i> Im Blindflug ist die Tastatur weg. Leg ein Tuch über deine Hände, wenn du magst!<br>
+  if(mode==='test') return;   // im Test sind Tastatur und Hände weg
+  $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip"><i class="i i-blind"></i> Leg ein Tuch über deine Hände! Der Bildschirm zeigt dir nur, welcher Finger dran ist.<br>
     Ab ${BLIND_MIN_ACC} % bekommst du beim ersten Mal ein Abzeichen und ${BLIND_CREDITS} Credits.</div>` : keyboardHtml(lesson,game.player.spelling,marks);
   setHands(root(), handStates(marks));
 }
@@ -149,12 +151,12 @@ function drawText(){
 }
 // Tastatur und Hände antworten zusammen
 function drawKeyboard(marks){
-  if(mode==='blind') return;
+  if(mode==='blind' || mode==='test') return;
   $('#below').innerHTML = keyboardHtml(lesson,game.player.spelling,marks);
   setHands(root(), handStates(marks));
 }
 
-// Beim Üben zeigen Tastatur und Hände, was als Nächstes kommt. Im Test muss man es selbst wissen.
+// Beim Üben zeigen Tastatur und Hände, was als Nächstes kommt. Im Test fehlen sie ganz.
 const GUIDED = ['practice','training'];
 const guide = () => GUIDED.includes(mode) && !round.done ? strokeMarks(round.next,'new') : {};
 
@@ -202,11 +204,11 @@ function press(key){
   const ok = round.press(key);
   if(mode!=='practice') clock ||= setInterval(() => { const t = $('#time'); if(t) t.textContent = `${Math.round(round.seconds())} s`; }, 500);
   drawText();
-  // Im Test sieht man nur die gedrückte Taste. Beim Üben geht es gleich zur nächsten, ausser sie ist dieselbe: dann blinkt sie kurz.
+  // Beim Üben geht es gleich zur nächsten, ausser sie ist dieselbe: dann blinkt sie kurz.
   const pressed = strokeMarks(key,ok?'ok':'bad'), next = guide(), same = Object.keys(next).some(k => pressed[k]);
-  drawKeyboard(ok && !round.done && GUIDED.includes(mode) && !same ? next : {...next, ...pressed});
+  drawKeyboard(ok && !round.done && !same ? next : {...next, ...pressed});
   clearTimeout(markTimer);
-  markTimer = setTimeout(() => { if(phase==='type') drawKeyboard(guide()); }, !ok ? 900 : GUIDED.includes(mode) ? 120 : 300);
+  markTimer = setTimeout(() => { if(phase==='type') drawKeyboard(guide()); }, ok ? 120 : 900);
   if(round.done) finish();
 }
 
@@ -217,19 +219,19 @@ function finish(){
   phase = 'done';
   stopTimers();
   const s = game.state;
-  updateKeyStats(s.keyStats, round);
+  if(mode!=='training') updateKeyStats(s.keyStats, round);
   if(mode==='practice'){
     save();
     setHands(root());
     const ready = round.accuracy>=lesson.minAcc, btn = (m,cls,label) => `<button class="btn ${cls}" data-action="start" data-mode="${m}">${label}</button>`;
-    $('#below').innerHTML = ready ? `<div class="done-box"><h2>Gut geübt! ${round.accuracy} % genau</h2><p>Du bist bereit für den Test. Dort zeigt dir das Bild nicht mehr, welche Taste kommt.</p>
+    $('#below').innerHTML = ready ? `<div class="done-box"><h2>Gut geübt! ${round.accuracy} % genau</h2><p>Du bist bereit für den Test. Dort sind Tastatur und Hände auf dem Bildschirm weg.</p>
         <div class="btn-line">${btn('test','btn-green','Test starten (Enter)')}</div></div>`
       : `<div class="done-box"><h2>Das war noch schwierig: ${round.accuracy} % genau</h2><p>Tippe langsam und genau. Für den Test brauchst du ${lesson.minAcc} %.</p>
         <div class="btn-line">${btn('practice','btn-green','Nochmal üben (Enter)')}${btn('test','btn-secondary','Trotzdem zum Test')}</div></div>`;
     return;
   }
   const info = {lesson, mode, round};
-  if(mode==='training')info.credits = finishTraining(s,round.accuracy);
+  if(mode==='training') Object.assign(info, finishTraining(s,lesson.training,round));
   else Object.assign(info, finishLesson(s,lesson,{accuracy:round.accuracy, wpm:round.wpm(), blind:mode==='blind'}));
   save();
   endTimer = setTimeout(() => show('result',info), 500);

@@ -119,6 +119,10 @@
 .planet{width:100%;}
 .planet-no{font:400 .875rem/1 var(--mono);color:var(--ink-2);}
 .planet-name{font-weight:500;hyphens:auto;}
+.planet-keys{display:inline-flex;flex-wrap:wrap;gap:.1875rem;vertical-align:middle;}
+.planet-name>span:first-child{margin-right:.625rem;}
+.planet-keys kbd{display:grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .25rem;border:1px solid color-mix(in srgb,var(--f,var(--line-2)) 55%,var(--ink));border-radius:.1875rem;background:color-mix(in srgb,var(--f,#fff) 45%,#fff);font:500 .8125rem/1 var(--mono);color:var(--ink);hyphens:none;}
+.locked .planet-keys kbd{background:none;border-color:var(--line-2);color:var(--ink-2);}
 .planet-stars{display:flex;align-items:center;gap:.125rem;color:var(--ink-2);}
 .planet-stars .i{margin-right:.375rem;}
 .planet-next{font-size:.875rem;font-weight:500;color:var(--signal-text);white-space:nowrap;}
