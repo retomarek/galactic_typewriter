@@ -60,7 +60,7 @@ const TOPS = {
   payload_capsule:path('M60 6 C78 24 88 52 90 100 H30 C32 52 42 24 60 6Z',HULL)+path('M60 6 C69 15 76 27 81 42 H39 C44 27 51 15 60 6Z',ORANGE)+circle(60,68,12,INK)+circle(60,68,8,'#7accd8'),
   // Die Landefähre steckt beim Start in einer Hülle, durch das Fenster sieht man sie
   lander_module:path('M60 4 C80 18 92 38 92 58 V100 H28 V58 C28 38 40 18 60 4Z',HULL)+path('M60 4 C71 12 80 21 85.5 32 H34.5 C40 21 49 12 60 4Z',ORANGE)+rect(37,38,46,54,INK,8)+at(60,66,.42,`<g transform="translate(-60 -56)">${path('M44 24 H76 L88 50 V74 H32 V50Z',YELLOW)+circle(60,44,9,INK)+rect(32,60,56,6,'#d99a00')+line('M34 74 L20 98 M86 74 L100 98 M12 99 H28 M92 99 H108',STEEL,4)+rect(50,74,20,26,GREY)+line('M60 24 V8 M52 8 H68',STEEL,3)}</g>`),
-  heat_lander:rect(50,16,20,8,STEEL,2)+path('M44 22 H76 L94 76 H26Z',HULL)+circle(60,50,12,INK)+circle(60,50,8,'#7accd8')+path('M18 76 H102 Q98 100 60 100 Q22 100 18 76Z',ORANGE)+path('M18 76 H102 L100.5 83 H19.5Z','#c9330a'),
+  heat_lander:rect(50,16,20,8,STEEL,2)+path('M44 22 H76 L95 80 H25Z',HULL)+circle(60,52,12,INK)+circle(60,52,8,'#7accd8')+path('M18 80 H102 L99 95 Q98 100 92 100 H28 Q22 100 21 95Z',ORANGE)+path('M18 80 H102 L101 86 H19Z','#c9330a'),
 };
 const tank = (w, stripes) => { const x = 60-w/2; return rect(x,0,w,100,HULL)+rect(x+w*.72,0,w*.28,100,'#d9dce3')+stripes.map(y => rect(x,y,w,8,INK)).join('')+rect(x,40,w,20,ORANGE); };
 const engine = (w, bells) => path(`M${60-w/2} 0 H${60+w/2} L${60+w/2-5} 34 H${60-w/2+5}Z`,STEEL)+bells.map(x => path(`M${x-7} 34 H${x+7} L${x+15} 66 H${x-15}Z`,STEEL_DARK)+`<g class="flame">${path(`M${x-11} 68 H${x+11} L${x} 98Z`,ORANGE)+path(`M${x-5} 68 H${x+5} L${x} 84Z`,YELLOW)}</g>`).join('');
