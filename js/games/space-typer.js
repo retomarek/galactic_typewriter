@@ -3,6 +3,9 @@ import { game, save } from '../core/game.js';
 import { fitCanvas } from '../ui/canvas.js';
 import { drawRocket } from './rocket.js';
 import { gameWords } from '../core/typing.js';
+import { typicalPace } from './typed/text.js';
+import { FingerCheck } from './finger-check.js';
+import { typerLevel } from './typer-level.js';
 
 // Farben wie im übrigen Spiel (css/base.css): Nacht, Papier, Signal. Die Schiffe tragen die Farben der Zeichnungen.
 const NIGHT = '#0d1230', PAPER = '#f5f6f8', INK = '#0f1424', DONE = '#8b92a5', DIM = '#aab1c8', SIGNAL = '#ff6a3d', STEEL = '#8b92a5';
@@ -18,11 +21,11 @@ export const SpaceTyper = {
   ships:[], lasers:[], explosions:[], stars:[],
   currentTarget:null, typedWord:'',
   usedFirstLetters:null,
-  spawnTimer:0, spawnInterval:2200,
+  spawnTimer:0, pace:10, level:typerLevel(10,1),   // pace: übliches Tempo des Kindes
   W:0, H:0,
   rocketAngle:0, // 0 zeigt nach oben
   targetAngle:0,
-  check:null,    // Fingercheck: schon gedrückte Heimtasten, null = das Spiel läuft
+  check:null,    // Fingercheck, null = das Spiel läuft
   hit:0,         // > 0: gerade ist ein Schiff unten angekommen, die Linie leuchtet
 
   start(lessonId, onQuit){
@@ -37,7 +40,7 @@ export const SpaceTyper = {
     this.ships = []; this.lasers = []; this.explosions = [];
     this.currentTarget = null; this.typedWord = '';
     this.usedFirstLetters = new Set();
-    this.spawnTimer = 0; this.spawnInterval = 2200;
+    this.spawnTimer = 0; this.pace = typicalPace(game.state); this.level = typerLevel(this.pace,1);
     this.rocketAngle = 0; this.targetAngle = 0; this.hit = 0;
     this.stars = Array.from({length:100}, () => ({x:Math.random()*this.W, y:Math.random()*this.H, s:Math.random()*1.2+.4, sp:Math.random()*.3+.1}));
 
@@ -47,7 +50,7 @@ export const SpaceTyper = {
       if(e.key==='Escape' || (this.gameOver && e.key==='Enter')){ this.quit(); return; }
       if(this.gameOver || e.ctrlKey || e.metaKey) return;
       const key = e.key;
-      if(this.check){ e.preventDefault(); if(!e.repeat) this.pressHome(key.toLowerCase()); return; }
+      if(this.check){ e.preventDefault(); if(!e.repeat) this.check.press(key); return; }
       if(!/^[a-zA-ZäöüßÄÖÜ0-9,.\-!?:; ]$/.test(key)) return;
       e.preventDefault();
       this.handleTyping(key);
@@ -61,32 +64,11 @@ export const SpaceTyper = {
         <span id="typer-lesson">Tippe die Wörter, bevor die Schiffe unten sind!</span>
         <button class="btn btn-secondary btn-sm" data-action="quit-typer">Beenden (Esc)</button>
       </div>`;
-    this.check = new Set();
-    this.showCheck();
+    this.check = new FingerCheck('Die Schiffe warten, bis du bereit bist.', () => { this.check = null; });
     this.hudKey = '';
     this.updateHUD();
     this.lastTime = performance.now();
     this.tick();
-  },
-
-  // Zuerst die Finger auf F und J, wie in der Lektion: Erst dann kommen die Schiffe
-  showCheck(){
-    const left = ['f','j'].filter(k => !this.check.has(k)).map(k => k.toUpperCase());
-    let el = document.getElementById('typer-check');
-    if(!el){
-      el = Object.assign(document.createElement('div'),{id:'typer-check', className:'typer-result finger-check'});
-      el.setAttribute('role','status');
-      document.getElementById('play-ui').append(el);
-    }
-    el.innerHTML = `<h2>${!left.length ? "Los geht's!" : left.length===1 ? `Gut! Drücke jetzt noch ${left[0]}` : 'Drücke F und J, dann geht es los'}</h2>
-      <div>${['f','j'].map(k => `<kbd class="${this.check.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
-      <p>Lege die Zeigefinger auf F und J. Dort spürst du kleine Noppen. Die Schiffe warten, bis du bereit bist.</p>`;
-  },
-  pressHome(key){
-    if(this.check.size===2 || key!=='f' && key!=='j') return;
-    this.check.add(key);
-    this.showCheck();
-    if(this.check.size===2) this.startTimer = setTimeout(() => { document.getElementById('typer-check')?.remove(); this.check = null; }, 500);
   },
 
   quit(){
@@ -98,7 +80,8 @@ export const SpaceTyper = {
 
   stop(){
     this.active = false;
-    clearTimeout(this.startTimer);
+    this.check?.stop();
+    this.check = null;
     if(this.animId) cancelAnimationFrame(this.animId);
     this.animId = null;
     if(this._onKey) window.removeEventListener('keydown',this._onKey);
@@ -158,7 +141,7 @@ export const SpaceTyper = {
   },
 
   spawnShip(){
-    if(this.wordsLeft<=0 || this.ships.length>=Math.min(4,2+Math.floor(this.round/3))) return;
+    if(this.wordsLeft<=0 || this.ships.length>=this.level.ships) return;
     const word = this.selectWord();
     this.usedFirstLetters.add(word[0].toLowerCase());
     const w = Math.max(56,word.length*16+32), h = 40+Math.min(word.length*2,12);
@@ -219,7 +202,7 @@ export const SpaceTyper = {
   nextRound(){
     this.round++;
     this.wordsLeft = 8;
-    this.spawnInterval = Math.max(800,2200-this.round*150);
+    this.level = typerLevel(this.pace,this.round);
     this.usedFirstLetters.clear();
     this.spawnTimer = 1500; // kurze Pause
   },
@@ -230,8 +213,8 @@ export const SpaceTyper = {
     if(this.check) return;
     this.hit = Math.max(0,this.hit-dt);
     this.spawnTimer -= dt;
-    if(this.spawnTimer<=0){ this.spawnShip(); this.spawnTimer = this.spawnInterval; }
-    const speed = (0.5+this.round*0.08)*dt/16;
+    if(this.spawnTimer<=0){ this.spawnShip(); this.spawnTimer = this.level.interval; }
+    const speed = this.level.speed*dt/16;
     for(let i=this.ships.length-1;i>=0;i--){
       const s = this.ships[i];
       s.y += speed*s.pace;

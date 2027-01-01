@@ -85,6 +85,7 @@ export function renderRadio(c, g){
 // ── Wettflug ──────────────────────────────────
 const MARS = {sky:'#3a1a24', sun:'#f0b48a', hills:['#6d2a25','#9c3c26'], ground:['#c9532f','#a8401f'], storm:['#e08a52','#c76a3a','#8f3f22']};
 export function renderRace(c, g){
+  if(g.sim.cfg.burn) return renderBurn(c,g);
   const look = g.mission.look || MARS;
   const s = g.sim, ground = g.floor-(g.H<600?50:100), unit = 15, px = g.W*.46, lane = ground-(g.H<600?70:130);
   g.x += (s.pos-g.x)*.12;
@@ -116,5 +117,44 @@ export function renderRace(c, g){
   for(const [back,color,r] of [[0,look.storm[0],58],[46,look.storm[1],66],[100,look.storm[2],74]]){
     c.fillStyle = color; c.beginPath(); c.rect(-40,-40,Math.max(0,front-back-r+40),g.H+80); c.fill();
     for(let y=-20,i=0; y<g.H+60; y+=r*.9,i++){ c.beginPath(); c.arc(front-back-r+Math.sin(g.time/700+i*1.7+back)*9,y,r*(.85+.2*Math.sin(i*2.1+back)),0,7); c.fill(); }
+  }
+}
+
+// ── Sonnensturm: Die ganze Strecke ist im Bild, der Sturm schiebt sich von links nach rechts über sie ──
+const FIRE = ['#8f2a08','#d9480f','#f5a021','#ffe08a'];
+export function renderBurn(c, g){
+  const s = g.sim, look = g.mission.look, ground = g.floor-(g.H<600?40:80), lane = (g.top+ground)/2+10, unit = (g.W-210)/(s.text.length+14), at = v => 50+(v+14)*unit;
+  g.x += (s.pos-g.x)*.15;
+  const burnt = s.over && !s.success, x = at(g.x), heat = s.started ? Math.max(0,Math.min(1,1-s.lead/12)) : 0;
+  sky(c,g,look.sky);
+  c.fillStyle = look.ground[0]; c.fillRect(0,ground,g.W,g.H-ground);
+  c.fillStyle = look.ground[1];
+  for(let i=0; i<g.W/90+1; i++){ c.beginPath(); c.ellipse(i*90+((i*i*29)%50),ground+18+((i*i*13)%40),16+((i*i)%3)*7,5,0,0,7); c.fill(); }
+  // Strecke und Ziel
+  c.strokeStyle = 'rgba(245,246,248,.25)'; c.lineWidth = 2; c.setLineDash([2,10]); c.beginPath(); c.moveTo(at(0),lane); c.lineTo(at(s.text.length)+40,lane); c.stroke(); c.setLineDash([]);
+  const goal = at(s.text.length)+48;
+  c.fillStyle = PAPER; c.fillRect(goal-2,lane-90,4,ground-lane+90);
+  for(let r=0;r<4;r++) for(let k=0;k<5;k++){ c.fillStyle = (r+k)%2 ? INK : PAPER; c.fillRect(goal+2+k*12,lane-90+r*12,12,12); }
+  if(s.ghost!=null){
+    c.globalAlpha = .4; drawRocket(c,at(s.ghost),lane-74,.5,{angle:Math.PI/2}); c.globalAlpha = 1;
+    c.fillStyle = PAPER; c.font = '400 14px "Instrument Sans",sans-serif'; c.textAlign = 'center'; c.fillText('Dein Rekord',Math.max(50,at(s.ghost)),lane-102);
+  }
+  if(!burnt){
+    if(heat){ c.globalAlpha = heat*.55; c.fillStyle = FIRE[1]; c.beginPath(); c.arc(x,lane,62,0,7); c.fill(); c.globalAlpha = 1; }
+    drawRocket(c,x,lane+Math.sin(g.time/500)*3,.95,{angle:Math.PI/2,flame:s.started && !s.over});
+  }
+  // Feuerwand in vier Lagen, die hellste zuvorderst. Hat sie die Rakete erwischt, rollt sie noch ein Stück weiter
+  const front = at(s.storm)-32+(burnt?Math.min(1,g.burnt||1)*130:0);
+  FIRE.forEach((color,n) => {
+    const edge = front+48-n*42, k = FIRE.length-1-n;
+    c.fillStyle = FIRE[k]; c.beginPath(); c.moveTo(-40,-40);
+    for(let y=-40; y<=g.H+40; y+=10) c.lineTo(edge-48+Math.sin(y/(38+n*9)+g.time/(420+n*90))*13+Math.max(0,Math.sin(y/(17+n*4)-g.time/(260+n*50)))*18,y);
+    c.lineTo(-40,g.H+40); c.fill();
+  });
+  // Verbrannt: dunkle Rakete in Flammen, sie kippt weg
+  if(burnt){
+    const t = Math.min(1,g.burnt||1), y = lane+t*26;
+    for(let i=0; i<9; i++){ const a = i*.7+g.time/300, h = 34+14*Math.sin(a*2); c.fillStyle = i%2?FIRE[2]:FIRE[3]; c.beginPath(); c.moveTo(x-46+i*11-9,y+16); c.quadraticCurveTo(x-46+i*11,y-h-10,x-46+i*11+Math.sin(a)*6,y-h-22); c.quadraticCurveTo(x-46+i*11+12,y-h/2,x-46+i*11+11,y+16); c.fill(); }
+    c.save(); c.filter = 'brightness(.18)'; drawRocket(c,x,y,.95,{angle:Math.PI/2+t*.35}); c.restore();
   }
 }

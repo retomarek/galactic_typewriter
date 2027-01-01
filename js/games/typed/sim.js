@@ -41,7 +41,7 @@ export class RadioSim extends LineSim {
 // ── Wettflug: Wer zu langsam tippt, den holt der Sandsturm ein ──
 export const STORM = {head:14, share:.62};   // Vorsprung in Zeichen, Anteil am üblichen Tempo
 export class RaceSim extends LineSim {
-  constructor(cfg, opts){ super(cfg,opts); this.storm = -STORM.head; this.record = opts.record||0; }
+  constructor(cfg, opts){ super(cfg,opts); this.storm = -STORM.head; this.record = opts.record||0; this.stormPace = this.pace*(cfg.share||STORM.share); }
   get lead(){ return this.pos-this.storm; }
   // Wo man beim eigenen Rekord jetzt wäre
   get ghost(){ return this.record ? Math.min(this.text.length, this.elapsed/this.record*this.text.length) : null; }
@@ -54,8 +54,8 @@ export class RaceSim extends LineSim {
   update(dt){
     if(!this.started || this.over) return;
     this.elapsed += dt;
-    this.storm += this.pace*5/60*STORM.share*dt;
-    if(this.lead<=0) this.fail(`Der ${this.cfg.chaser||'Sandsturm'} hat dich eingeholt`,'Bleib im Takt und schau auf den Text, nicht auf die Tasten.');
+    this.storm += this.stormPace*5/60*dt;
+    if(this.lead<=0) this.cfg.burn ? this.fail('Deine Rakete ist verbrannt','Der Sturm ist fast so schnell, wie du sonst tippst. Bleib im Takt, dann schaffst du es.') : this.fail(`Der ${this.cfg.chaser||'Sandsturm'} hat dich eingeholt`,'Bleib im Takt und schau auf den Text, nicht auf die Tasten.');
   }
 }
 
@@ -168,4 +168,31 @@ export class AsteroidSim extends TypedSim {
   }
 }
 
-export const TYPED = {radio:RadioSim, race:RaceSim, asteroids:AsteroidSim, home:HomeSim};
+// ── Ausbildung: ein Name nach dem anderen. Ist er getippt, erscheint das Bild, und die Uhr steht, bis man weitergeht ──
+export const NAME_ERRORS = 5;   // so viele Fehler in einem Namen, dann beginnt er von vorn. Durchfallen kann man nicht.
+export class GallerySim extends LineSim {
+  constructor(cfg, opts){
+    super(cfg,{...opts, text:opts.text.join('')});
+    this.ends = opts.text.reduce((list,t) => [...list,(list.at(-1)||0)+t.length],[]);
+    Object.assign(this, {index:0, showing:false, wrong:0, restarted:false});
+  }
+  get line(){ return [this.ends[this.index-1]||0, this.ends[this.index]]; }
+  get next(){ return this.showing ? ' ' : this.text[this.pos]; }
+  press(key){
+    if(this.over) return null;
+    if(this.showing){
+      if(key!==' ') return null;
+      this.showing = false;
+      if(this.index===this.ends.length-1) this.win(); else this.index++;
+      return true;
+    }
+    const ok = this.count(key===this.next);
+    if(ok) this.pos++;
+    else if(++this.wrong>=NAME_ERRORS){ this.pos = this.line[0]; this.wrong = 0; this.restarted = true; }
+    if(this.pos>=this.ends[this.index]){ this.showing = true; this.wrong = 0; this.restarted = false; }
+    return ok;
+  }
+  update(dt){ if(this.started && !this.over && !this.showing) this.elapsed += dt; }
+}
+
+export const TYPED = {gallery:GallerySim, radio:RadioSim, race:RaceSim, asteroids:AsteroidSim, home:HomeSim};

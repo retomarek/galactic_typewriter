@@ -181,23 +181,30 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       parts:{owned:['engine_large','tank_large','payload_capsule','lander_module','heat_lander'], mounted:{}}});
     assert.deepEqual((await state(q)).bestTimes, {}, 'alter Rekord zählt nicht mehr');
     await q.click('.nav-btns >> text=Missionen'); await q.click(`[data-action=fly][data-id=${id}]`);
-    await q.waitForTimeout(300); await q.keyboard.press('Enter');
+    const course = missionById(id).training;
+    if(!course){ await q.waitForTimeout(300); await q.keyboard.press('Enter'); }
     await q.waitForSelector('#fly-brief'); await shot(q,`25-flug-${id}-anleitung`);
     await q.keyboard.press('Enter');
     assert.equal(await q.locator('#fly-brief').count(), 0);
     const key = k => q.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true})), k);
+    if(!course){
+      await key('x'); await key('f'); assert.match(await q.textContent('#finger-start h2'), /noch J/); await shot(q,`25-flug-${id}-finger`); await key('j');
+      await q.waitForSelector('#finger-start',{state:'detached'});
+      assert.ok(await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight().sim; return !s.started && s.elapsed===0; }), 'F und J zählen nicht als Tippen');
+    }
     for(let i=0; i<900 && !await q.locator('.fly-result').count(); i++){
       const next = await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight()?.sim; if(!s) return null; if(!s.rocks) return s.next; const r = s.target || [...s.rocks].sort((a,b) => a.d-b.d)[0]; return r?.word[s.target?r.typed:0]; });
       if(i===12) await key('#');
+      if(course && next===' ' && await q.locator('.g-pic.open').count()){ const n = (await q.textContent('.g-text small')).match(/\d+/)[0]; assert.ok(await q.evaluate(async () => { const i = document.querySelector('.g-pic img'); return !i || (await i.decode(), i.naturalWidth>300); }), 'Bild lädt'); if(n<4){ await q.waitForTimeout(1700); await shot(q,`28-${id}-${n}`); } }
       if(next) await key(next); else await q.waitForTimeout(40);
-      if(i===26) await shot(q,`25-flug-${id}`);
+      if(i===(course?4:26)) await shot(q,`25-flug-${id}`);
       if(id==='home' && [85,100,140,168].includes(i)){ await q.waitForTimeout(900); await shot(q,`26-heimflug-${i}`); }
     }
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
-    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : /Stark geflogen, Major/);
+    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : course ? /Jetzt kennst|echt/ : /Stark geflogen, Major/);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     const s = await state(q);
-    assert.ok(s.missionsCompleted.includes(id) && s.bestTimes[id]>0 && s.credits>0 && s.tickets===0);
+    assert.ok(s.missionsCompleted.includes(id) && (course ? s.tickets===1 : s.bestTimes[id]>0 && s.tickets===0) && s.credits>0);
     if(id==='home'){ await q.click('.fly-result [data-to=mission]'); await q.click('.nav-btns >> text=Lektionen'); await q.waitForSelector('.trip-back'); assert.match(await q.textContent('.goal'), /Alle Missionen geschafft/); await shot(q,'27-nach-heimflug'); }
 });
 const backButton = () => step('Zurück-Knopf des Browsers', async () => {
@@ -219,8 +226,8 @@ const typer = () => step('Space Typer läuft', async () => {
     await q.evaluate(async () => (await import('./js/ui/dom.js')).show('play',{lessonId:10}));
     const ships = () => q.evaluate(async () => (await import('./js/games/space-typer.js')).SpaceTyper.ships.length);
     await q.waitForTimeout(2600); assert.equal(await ships(), 0, 'vor F und J kommt kein Schiff'); await shot(q,'30-space-typer-start');
-    await q.keyboard.press('x'); await q.keyboard.press('f'); assert.match(await q.textContent('#typer-check h2'), /noch J/);
-    await q.keyboard.press('j'); await q.waitForSelector('#typer-check',{state:'detached'});
+    await q.keyboard.press('x'); await q.keyboard.press('f'); assert.match(await q.textContent('#finger-start h2'), /noch J/);
+    await q.keyboard.press('j'); await q.waitForSelector('#finger-start',{state:'detached'});
     await q.waitForTimeout(3000); assert.ok(await ships()>0); await shot(q,'30-space-typer');
   });
 const menu = () => step('Menü markiert den sichtbaren Bereich, Space Typer kommt nach jedem guten Test', async () => {
@@ -493,7 +500,7 @@ const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${widt
 });
 
 const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
-  ...['meteors','telescope','sunstorm','asteroid','mars','signal','home'].map(typed),
+  ...['meteors','telescope','sunstorm','asteroid','mars','signal','home','stars','rockets','hubble','pioneers'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
 results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy(), secondLine()]));

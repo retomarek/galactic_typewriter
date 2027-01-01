@@ -8,7 +8,7 @@ Für Kinder von 9 bis 14 Jahren. Gratis, ohne Werbung, ohne Anmeldung, ohne Trac
 
 Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und einen aktuellen Browser.
 
-*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly fourteen missions. Plain HTML/CSS/JS, no build step, no tracking.*
+*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly fifteen missions. Plain HTML/CSS/JS, no build step, no tracking.*
 
 ![Die Karte mit dem nächsten Ziel und den Lektionen](docs/karte.png)
 
@@ -81,7 +81,20 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test. Nu
 | Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 | Heimflug mit Major Tom | 37 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 1000 | 200 |
 
-Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
+Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, braucht keine Rakete, und du kannst nicht durchfallen. Erst danach geht die nächste Mission auf.
+
+| Ausbildung | Öffnet nach Lektion | Das lernst du kennen | Credits |
+|---|---|---|---|
+| Sternbilder | 19 | Grosser Wagen, Grosser Bär, Cassiopeia, Orion und vier weitere | 200 |
+| Raketenkunde | 25 | Saturn V, Space Shuttle, Sojus, Ariane und vier weitere | 200 |
+| Bilder von Hubble | 28 | Andromedagalaxie, Orionnebel und sechs weitere echte Fotos | 250 |
+| Weltraum-Pioniere | 31 | Juri Gagarin, Walentina Tereschkowa, Neil Armstrong und fünf weitere | 250 |
+
+Du siehst zuerst nur funkelnde Sterne oder ein dunkles Bild. Tippe den Namen ab, dann erscheint das Bild, und du erfährst mehr darüber. Danach kannst du alles nochmals anschauen, so oft du willst.
+
+Den Rekord-Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
+
+Bei allen Missionen mit Tippen drückst du zuerst **F und J**. Die Zeit läuft erst mit dem ersten Buchstaben.
 
 **Steuerung beim Andocken und Landen:** Pfeiltasten oder W A S D. Die orange leuchtende Taste zeigt dir, was du drücken sollst.
 
@@ -100,7 +113,7 @@ Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
 **Asteroidenfeld (Meteorschauer, Asteroid):** Tippe das Wort auf einem Brocken, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
 
-**Wettflug (Sonnensturm, Mars):** Ein Sturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
+**Wettflug (Sonnensturm, Mars):** Ein Sturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Der Sonnensturm schiebt sich über das ganze Bild und ist fast so schnell, wie du sonst tippst. Holt er dich ein, verbrennt deine Rakete. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
 
 Im Flug bist du selber **Major** mit deinem Namen: Major Tom ruft dich über Funk, und du darfst deinen Namen gleich mittippen.
 
@@ -110,7 +123,7 @@ Bei diesen Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % soga
 
 ### 5. Space Typer
 
-Nach jedem bestandenen Test darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen. Die Schiffe kommen erst, wenn du F und J gedrückt hast.
+Nach jedem bestandenen Test darfst du eine Runde Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen. Die Schiffe kommen erst, wenn du F und J gedrückt hast. Wie schnell sie starten, richtet sich nach deinem Tempo in den letzten Lektionen.
 
 ## Für Eltern und Lehrpersonen
 
@@ -142,4 +155,4 @@ npm run test:browser   # spielt das Spiel in Chrome durch
 
 ## Lizenz
 
-[MIT](LICENSE). Schriften: Instrument Sans und IBM Plex Mono, [SIL Open Font License](assets/fonts/).
+[MIT](LICENSE). Schriften: Instrument Sans und IBM Plex Mono, [SIL Open Font License](assets/fonts/). Die Bilder in `assets/bilder/` haben eigene Lizenzen (gemeinfrei, CC BY, CC BY-SA, Free Art License). Urheber und Herkunft stehen in [`js/data/gallery.js`](js/data/gallery.js) und im Spiel unter Hilfe.

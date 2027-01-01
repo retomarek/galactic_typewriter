@@ -81,7 +81,7 @@ addScreen('result', {render(info){
   // Reicht es jetzt für die nächste Mission?
   const goal = nextMission(s), cost = goal && missingCost(s,goal);
   const tip = !goal || !ok ? null : cost && s.credits>=cost ? ['shop','Zum Shop',`Du kannst dir jetzt alles für «${goal.name}» kaufen!`]
-    : !cost && s.tickets && isMissionUnlocked(s,goal.id) ? ['mission','Zur Mission',`«${goal.name}» ist bereit für dich!`] : null;
+    : !cost && (s.tickets || goal.training) && isMissionUnlocked(s,goal.id) ? ['mission','Zur Mission',`«${goal.name}» ist bereit für dich!`] : null;
   const onward = passed && next && isLessonUnlocked(s,next.id) && !s.lessonProgress[next.id]?.completed;
   // Nach jedem bestandenen Test eine Runde Space Typer. Solange sie wartet, ist sie der Hauptknopf und füllt das Fenster.
   const bonus = !training && passed && !last.typerPlayed;

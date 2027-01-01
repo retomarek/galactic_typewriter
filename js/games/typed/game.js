@@ -7,10 +7,11 @@ import { $, esc, show } from '../../ui/dom.js';
 import { clock } from '../../screens/mission.js';
 import { MISSIONS } from '../../data/missions.js';
 import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
+import { FingerCheck } from '../finger-check.js';
 import { TYPED } from './sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText } from './text.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, galleryNames } from './text.js';
 import { renderHome } from './render-home.js';
-import { renderAsteroids, renderRadio, renderRace, rockPos, rockSize } from './render.js';
+import { sky, renderAsteroids, renderRadio, renderRace, rockPos, rockSize } from './render.js';
 
 const KINDS = {
   radio: {
@@ -20,7 +21,7 @@ const KINDS = {
     brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
   race: {
     render:renderRace, text:(chars,lesson,variant) => raceText(chars,lesson,variant), label:'Vorsprung', value:s => `${Math.max(0,Math.round(s.lead))}`, bad:s => s.started && s.lead<8,
-    tip:s => !s.started ? [`Hinter dir zieht ein ${s.cfg.chaser||'Sandsturm'} auf`,'Tippe los, dann startet deine Rakete'] : s.lead<8 ? ['Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
+    tip:s => !s.started ? [`Hinter dir zieht ein ${s.cfg.chaser||'Sandsturm'} auf`,'Tippe los, dann startet deine Rakete'] : s.lead<8 ? [s.cfg.burn?'Heiss! Der Sturm ist gleich da':'Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
     steps:['Auf dem Mars zieht ein Sandsturm auf. Flieg ihm davon!','Deine Rakete fliegt so schnell, <b>wie du tippst</b>.','Bei einem Fehler bleibst du stehen, bis die richtige Taste kommt.','Beim nächsten Mal fliegt dein eigener Rekord neben dir mit.'],
     brief:'Ein ruhiger Takt ist schneller als Hetzen.'},
   home: {
@@ -29,6 +30,11 @@ const KINDS = {
       : s.stage===2 ? ['Der Fallschirm ist offen!','Jetzt habt ihr Zeit. Tippe in Ruhe fertig'] : s.stage===1 ? ['Etappe 2 von 3: vorbei an Mars und Mond','Jeder Fehler kostet Schild'] : ['Etappe 1 von 3: weg vom Saturn','Jede richtige Taste bringt euch näher zur Erde'],
     steps:['Major Tom wartet beim Saturn auf dich. Bring ihn in <b>drei Etappen</b> nach Hause.','Tippe den Text ab. Jede richtige Taste bringt euch näher zur Erde.','<b>Jeder Fehler</b> kostet Schild. Nach jeder Etappe lädt er sich auf.','In der Lufthülle wird es heiss. Tippe <b>im Takt</b>, bis der Fallschirm aufgeht.'],
     brief:() => `${esc(major(game.player.name))}, du kannst alle Tasten. Ihr schafft das!`},
+  gallery: {
+    render:sky, text:(chars,lesson,variant,m) => galleryNames(m.flight.set,lesson,variant), label:'Geschafft', value:s => `${s.index+(s.showing||s.over?1:0)} von ${s.ends.length}`, bad:() => false,
+    tip:() => ['',''],
+    steps:['Du siehst zuerst nur Sterne oder ein dunkles Bild.','Tippe den Namen ab, der unten steht.','Ist er richtig, <b>erscheint das Bild</b>, und du erfährst mehr darüber.','Schau es dir in Ruhe an. Mit der Leertaste geht es weiter.'],
+    brief:'Die Ausbildung kostet kein Ticket, und du kannst nicht durchfallen.'},
   asteroids: {
     render:renderAsteroids, label:'Schilde', value:s => `${s.shields} von ${s.cfg.shields}`, bad:s => s.shields<2,
     tip:s => !s.started ? ['Brocken treiben auf dich zu','Tippe ein Wort, um den Brocken zu treffen'] : s.target ? ['Ziel erfasst','Tippe das Wort zu Ende'] : [`Noch ${s.left} ${s.left===1?'grosser Brocken':'grosse Brocken'}`,'Nimm zuerst den, der am nächsten ist'],
@@ -55,11 +61,17 @@ export class TypedGame {
     this.buildUI();
     this.resize();
     this.briefing = !!briefing;
-    if(briefing) showBriefing(mission, mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : this.kind.steps, typeof this.kind.brief==='function' ? this.kind.brief() : this.kind.brief, () => { this.briefing = false; });
+    const steps = mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : [...this.kind.steps];
+    if(f.burn) steps[3] = 'Der Sturm ist fast so schnell, <b>wie du sonst tippst</b>. Holt er dich ein, verbrennt deine Rakete.';
+    if(briefing) showBriefing(mission, steps, typeof this.kind.brief==='function' ? this.kind.brief() : this.kind.brief, () => { this.briefing = false; this.ready(); });
+    else this.ready();
     this.last = performance.now();
     this.frame = requestAnimationFrame(t => this.tick(t));
   }
+  // Zeit, die Maus loszulassen: Zuerst F und J. Die Uhr startet auch danach erst mit dem ersten Buchstaben
+  ready(){ if(!this.mission.training) this.check = new FingerCheck('Es passiert nichts, bis du den ersten Buchstaben tippst.', () => { this.check = null; }); }
   stop(){
+    this.check?.stop();
     cancelAnimationFrame(this.frame);
     removeEventListener('resize',this.resize); removeEventListener('keydown',this.keydown);
   }
@@ -80,6 +92,7 @@ export class TypedGame {
     if(e.key==='Escape') return show('mission');
     if(this.briefing){ if(e.key==='Enter'){ e.preventDefault(); if(!e.repeat) closeBriefing(); } return; }
     if(this.sim.over || e.repeat || (e.ctrlKey && !e.altKey) || e.metaKey) return;
+    if(this.check){ if(e.key.length===1){ e.preventDefault(); this.check.press(e.key); } return; }
     if(e.key==='Backspace'){ e.preventDefault(); this.sim.release?.(); return; }
     if(e.key.length!==1) return;
     e.preventDefault();
@@ -144,7 +157,8 @@ export class TypedGame {
     this.kind.render(c,this);
     c.restore();
     this.updateUI();
-    if(s.over && !this.done) this.finish();
+    // Die brennende Rakete soll man noch sehen, bevor die Tafel kommt
+    if(s.over && !this.done && (s.success || !s.cfg.burn || this.calm || (this.burnt = (this.burnt||0)+dt)>1.3)) this.finish();
   }
   finish(){
     const s = this.sim;

@@ -1,7 +1,8 @@
 // So geht das Spiel: kommt bei neuen Spielern von selbst und steht danach im Menü
 import { game } from '../core/game.js';
 import { LESSONS } from '../data/lessons.js';
-import { MISSIONS } from '../data/missions.js';
+import { FLIGHTS, MISSIONS } from '../data/missions.js';
+import { GALLERY } from '../data/gallery.js';
 import { MAX_TICKETS, FREE_RETRIES, MASTERED_CREDITS, SPEED_LESSON, nextLesson } from '../core/economy.js';
 import { partArt, poster, starArt } from '../ui/art.js';
 import { $, addScreen } from '../ui/dom.js';
@@ -19,12 +20,14 @@ const KINDS = [
   ['telescope','Funkspruch','Tippe genau, dann wird ein verrauschtes Bild klar.'],
   ['asteroid','Asteroidenfeld','Tippe die Wörter auf den Brocken, bevor sie dich treffen.'],
   ['mars','Wettflug','Tippe schneller, als der Sandsturm fliegt.'],
+  ['stars','Ausbildung','Tippe Namen von Sternbildern, Raketen und Pionieren, dann siehst du ihr Bild.'],
   ['home','Heimflug','Das Finale: Bring Major Tom vom Saturn zurück zur Erde.'],
 ];
 
 const topics = () => [
   ['Sterne','Sterne zeigen dir, wie gut du eine Lektion abgeschlossen hast: 1 Stern heisst bestanden, 2 Sterne gibt es ab 85 % Genauigkeit, 3 Sterne ab 95 %. In der Übersicht siehst du so, was du schon gut kannst und was du noch üben solltest. Du kannst jede Lektion wiederholen. Neue Credits gibt es, wenn du mehr Sterne holst als vorher. Kaufen kannst du mit Sternen nichts.'],
   ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Nur ältere Lektionen, in denen du schon 3 Sterne hast, geben keins mehr. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
+  ['Ausbildung','Zwischen den Missionen lernst du Sternbilder, Raketen, Bilder von Hubble und Weltraum-Pioniere kennen. Das kostet kein Ticket, und du kannst nicht durchfallen. Danach geht die nächste Mission auf. Anschauen kannst du alles, so oft du willst.'],
   ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
   ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
   ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem bestandenen Test darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
@@ -40,11 +43,12 @@ addScreen('help', {render(){
   const go = fresh ? `<button class="btn btn-primary" data-action="tour">Zeig mir, wie es geht</button>` : `<button class="btn btn-primary" data-action="lesson" data-id="${next.id}">Weiter mit Lektion ${next.id}</button>`;
   $('#screen-help').innerHTML = `
     <div class="help-head"><div><h1 class="screen-title">So geht das Spiel</h1>
-      <p class="hint">${LESSONS.length} Lektionen, ${MISSIONS.length} Missionen und eine Rakete, die du selber baust.</p></div>${go}</div>
+      <p class="hint">${LESSONS.length} Lektionen, ${FLIGHTS.length} Missionen, ${MISSIONS.length-FLIGHTS.length} Ausbildungen und eine Rakete, die du selber baust.</p></div>${go}</div>
     <ol class="help-steps">${STEPS.map(([title,text,art],i) => `<li><div class="help-art" aria-hidden="true">${art}</div><h2><span>${i+1}</span>${title}</h2><p>${text}</p></li>`).join('')}</ol>
     <section class="help-part"><h2 class="sub-title">Diese Missionen warten auf dich</h2>
       <ul class="help-kinds">${KINDS.map(([id,title,text]) => `<li>${poster(id)}<h3>${title}</h3><p>${text}</p></li>`).join('')}</ul></section>
     <section class="help-part"><h2 class="sub-title">Gut zu wissen</h2>
       <dl class="help-topics">${topics().map(([title,text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl></section>
+    <details class="help-part help-credits"><summary>Woher die Bilder kommen</summary><ul>${Object.values(GALLERY).flatMap(g => g.items).filter(i => i.by).map(i => `<li><b>${i.name}:</b> <a href="${i.from}" target="_blank" rel="noopener noreferrer">${i.by}</a>, ${i.license}</li>`).join('')}<li><b>Sternkarten:</b> Hipparcos-Katalog über d3-celestial (BSD), Verbindungslinien von Stellarium (CC BY-SA)</li></ul></details>
     <div class="help-end">${go}<button class="btn btn-secondary" data-action="go" data-to="map">Zu den Lektionen</button>${fresh?'':'<button class="btn btn-secondary" data-action="tour">Einführung nochmals zeigen</button>'}</div>`;
 }});

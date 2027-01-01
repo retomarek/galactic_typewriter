@@ -106,7 +106,7 @@ const SLOT_ORDER = ['top','tank','engine'];
 
 // Pro Platz: {slot, ok, part, state:'ok'|'mount'|'buy'}; part = passendes Teil
 export function missionNeeds(s, mission){
-  return SLOT_ORDER.map(slot => {
+  return SLOT_ORDER.filter(slot => mission.need[slot]).map(slot => {
     const want = mission.need[slot];
     const mounted = partById(s.parts.mounted[slot]);
     if(mounted && fits(mounted,want)) return {slot, ok:true, part:mounted, state:'ok'};
@@ -137,11 +137,12 @@ export function lessonsMissing(s, mission){
 }
 export const nextMission = s => MISSIONS.find(m => !s.missionsCompleted.includes(m.id));
 export const freeTries = (s, id) => s.freeTries[id] || 0;
-export const canFly = (s, mission) => isMissionUnlocked(s,mission.id) && isReady(s,mission) && (freeTries(s,mission.id)>0 || s.tickets>0);
+export const canFly = (s, mission) => isMissionUnlocked(s,mission.id) && isReady(s,mission) && (mission.training || freeTries(s,mission.id)>0 || s.tickets>0);
 
 // Zieht ein Ticket oder einen Gratis-Versuch ab. Der Versuch gilt als missglückt, bis finishFlight kommt.
 export function startFlight(s, mission){
   if(!canFly(s,mission)) return false;
+  if(mission.training) return true;   // kostet nichts
   if(freeTries(s,mission.id)>0) s.freeTries[mission.id]--;
   else { s.tickets--; s.freeTries[mission.id] = FREE_RETRIES; }
   return true;
@@ -161,7 +162,17 @@ function typingBonus(accuracy){
   return {factor:1, lines:[`${accuracy} % genau. Ab 92 % gibt es einen Bonus.`]};
 }
 
+// Ausbildung: kein Rekord, Credits nur beim ersten Mal
+function finishTrainingCourse(s, mission, accuracy){
+  const first = !s.missionsCompleted.includes(mission.id), bonus = typingBonus(accuracy), credits = first ? Math.round(mission.reward*bonus.factor) : 0;
+  if(first) s.missionsCompleted.push(mission.id);
+  s.gamePlays[mission.id] = (s.gamePlays[mission.id]||0)+1;
+  s.credits += credits;
+  return {credits, first, isRecord:false, best:0, lines:first ? bonus.lines : [`${accuracy} % genau.`]};
+}
+
 export function finishFlight(s, mission, {time, speed, fuelPct, accuracy}){
+  if(mission.training) return finishTrainingCourse(s, mission, accuracy);
   const best = s.bestTimes[mission.id] || 0;
   const first = !s.missionsCompleted.includes(mission.id);
   const isRecord = !best || time<best;

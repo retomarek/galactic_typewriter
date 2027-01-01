@@ -30,12 +30,12 @@ export function showOutcome(m, result){
     const r = finishFlight(st,m,result);
     save();
     html = `<h2 class="good">Geschafft: ${m.name}!</h2>
-      <p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>
+      ${m.training?'':`<p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>`}
       <p>${m.outro ? m.outro.replace('{name}',() => name==='Major' ? 'seine Crew' : esc(name)) : `Stark geflogen, ${esc(name)}!`}</p>${r.lines.map(l => `<p>${l}</p>`).join('')}
-      ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
+      ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:m.training?'':`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
   } else html = `<h2 class="bad">${result.failReason}</h2><p class="fail-tip">${result.failTip}</p>`;
   const free = freeTries(st,m.id), lesson = nextLesson(st);
-  const again = free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
+  const again = m.training ? `<button class="btn btn-secondary" data-action="fly-again">Nochmal anschauen</button>` : free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
     : st.tickets>0 ? `<button class="btn ${result.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${result.success?'Rekord verbessern':'Nochmal'} (1 Ticket)</button>` : '';
   const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein Ticket</button>`;
   const goal = nextMission(st), open = goal && isMissionUnlocked(st,goal.id);

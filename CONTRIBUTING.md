@@ -24,10 +24,16 @@ Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet
 - Eine Lektion darf nur Tasten verlangen, die schon gelernt wurden. Das prüfen die Tests.
 - Aussehen: das Design «Flugplan», ein helles Blatt mit Haarlinien und nachtblauen Fenstern ins All. Farben, Schriften und Abstände stehen als Variablen in `css/base.css`, die Grundsätze in `.claude/agents/spiel-layout.md`. `node tests/browser.js --shots` legt Bilder der wichtigsten Bildschirme in acht Fenstergrössen nach `tests/shots/`.
 
+## Neues Tippspiel
+
+Vor jedem Spiel unter Zeitdruck drückt das Kind zuerst F und J: `new FingerCheck(hinweis, los)` aus `js/games/finger-check.js`. So kann es die Maus loslassen und die Finger richtig hinlegen. Vorher läuft nichts, keine Uhr und kein Gegner. Wer `TypedGame` erweitert, bekommt das von selbst. Wie schnell ein Spiel ist, richtet sich nach `typicalPace` (`js/games/typed/text.js`), dem üblichen Tempo aus den letzten Lektionen.
+
 ## Neue Mission
 
 Ein Eintrag in `js/data/missions.js` genügt. `npm test` lässt dann einen Bot 200-mal fliegen, der nur der leuchtenden Taste folgt, einmal mit normaler und einmal mit langsamer Reaktion. So bleibt jede Mission schaffbar.
 
 Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. `'home'` ist der Heimflug zum Schluss, sein Text steht fest in `js/games/typed/text.js`. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
+
+Mit `training:true` und `type:'gallery'` wird daraus eine Ausbildung: Namen abtippen, Bild anschauen. Die Inhalte stehen in `js/data/gallery.js`, die Bilder in `assets/bilder/` (WebP, höchstens 1400 px breit). Nur frei nutzbare Bilder verwenden und Urheber, Herkunft und Lizenz dort eintragen, die Hilfe zeigt sie an. Die Sternpositionen in `js/data/constellations.js` stammen aus dem Hipparcos-Katalog.
 
 Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein. Die Einführung (`js/ui/tour.js`) erkennt ihre Schritte an Klassen der Bildschirme Karte, Lektion und Ergebnis; wer dort etwas umbenennt, passt `STEPS` an.

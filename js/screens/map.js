@@ -7,7 +7,7 @@ import { storageBroken } from '../core/storage.js';
 import { weakKeys } from '../core/typing.js';
 import * as E from '../core/economy.js';
 import { major } from '../core/rank.js';
-import { MISSIONS } from '../data/missions.js';
+import { MISSIONS, FLIGHTS } from '../data/missions.js';
 import { planet, miniRocket, starIcon, tripEarth, tripSaturn, bandSky } from '../ui/art.js';
 import { $, esc, addScreen, onAction, show, refresh } from '../ui/dom.js';
 import { exportPlayer } from './home.js';
@@ -24,6 +24,7 @@ function goalBanner(s){
   const title = m.name;
   const missing = E.lessonsMissing(s,m);
   if(missing && !E.isMissionUnlocked(s,m.id)) return box(title, `Öffnet sich nach Lektion ${m.lesson}. Noch ${missing} ${missing===1?'Lektion':'Lektionen'}!${s.tickets && s.missionsCompleted.length?' Hol dir bis dahin mit deinen Tickets neue Rekorde.':''}`, learn);
+  if(m.training) return box(`Ausbildung: ${title}`, 'Bevor es weitergeht, lernst du etwas dazu. Das kostet kein Ticket.', go('mission','Zur Ausbildung','green'));
   const needs = E.missionNeeds(s,m), buy = needs.filter(n => n.state==='buy'), cost = E.missingCost(s,m);
   if(buy.length){
     const names = buy.map(n => n.part.name).join(', ');
@@ -38,9 +39,10 @@ function goalBanner(s){
 // Reiseband: von der Erde zum Saturn, ein Stopp pro Mission. Beim Heimflug steht die Rakete am Saturn und schaut zurück, danach ist sie wieder bei der Erde.
 // Die Rakete steht vor dem Ziel, bis dorthin ist die Linie geflogen.
 function trip(s, goal){
-  const stops = MISSIONS.filter(m => m.flight.type!=='home'), back = !goal || !stops.includes(goal);
+  if(goal?.training) goal = MISSIONS.slice(MISSIONS.indexOf(goal)).find(m => !m.training);   // die Ausbildung ist kein Halt auf der Reise
+  const stops = FLIGHTS.filter(m => m.flight.type!=='home'), back = !goal || !stops.includes(goal);
   const at = !goal ? .02 : back ? .985 : stops.indexOf(goal)/stops.length, done = m => s.missionsCompleted.includes(m.id);
-  return `<button class="trip ${back?'trip-back':''}" data-action="go" data-to="mission" style="--at:${at.toFixed(4)}" aria-label="Deine Reise: ${MISSIONS.filter(done).length} von ${MISSIONS.length} Missionen geschafft. Zu den Missionen">
+  return `<button class="trip ${back?'trip-back':''}" data-action="go" data-to="mission" style="--at:${at.toFixed(4)}" aria-label="Deine Reise: ${FLIGHTS.filter(done).length} von ${FLIGHTS.length} Missionen geschafft. Zu den Missionen">
     ${tripEarth()}<span class="trip-track"><span class="trip-flown"></span>
     ${stops.map(m => `<span class="trip-stop ${done(m)?'done':m===goal?'target':''}"><i></i><span>${m.name}</span></span>`).join('')}
     <span class="trip-fly">${miniRocket(back?270:90)}</span></span>${tripSaturn()}</button>`;

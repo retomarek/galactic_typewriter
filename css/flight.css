@@ -56,7 +56,7 @@
 .fly-time b{font-weight:400;}
 .fly-result .chip{font-size:1.25rem;line-height:1.5;margin-top:.5rem;}
 .typer-result{left:50%;transform:translate(-50%,-50%);}
-#typer-check{gap:.75rem;} #typer-check div{display:flex;gap:.5rem;}
+#finger-start{gap:.75rem;} #finger-start div{display:flex;gap:.5rem;}
 .typer-points{color:var(--ink-2);} .typer-points b{font-size:2.5rem;font-weight:400;line-height:1.2;letter-spacing:-.02em;margin-right:.25rem;}
 .typer-record{font-weight:600;color:var(--green);}
 

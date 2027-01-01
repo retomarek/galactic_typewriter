@@ -1,6 +1,6 @@
 import { game, save } from '../core/game.js';
 import { PARTS, SLOTS, partById } from '../data/parts.js';
-import { MISSIONS, missionById } from '../data/missions.js';
+import { FLIGHTS, missionById } from '../data/missions.js';
 import * as E from '../core/economy.js';
 import { partArt } from '../ui/art.js';
 import { $, addScreen, onAction, refresh, toast } from '../ui/dom.js';
@@ -13,7 +13,7 @@ export const rocketPreview = s => `<div class="rocket-preview">${SLOTS.map(slot 
 
 addScreen('workshop', {render(){
   const s = game.state, mounted = s.parts.mounted;
-  const open = MISSIONS.filter(m => E.isMissionUnlocked(s,m.id));
+  const open = FLIGHTS.filter(m => E.isMissionUnlocked(s,m.id));
   $('#screen-workshop').innerHTML = `<h1 class="screen-title">Raketen-Werkstatt</h1>
     <p class="hint">Deine Rakete hat drei Plätze. Tippe auf ein Teil, um es einzubauen.</p>
     <div class="workshop">

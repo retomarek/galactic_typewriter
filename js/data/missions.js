@@ -13,6 +13,9 @@
 //   'asteroids' (Asteroidenfeld) mit count = grosse Brocken, shields = erlaubte Treffer
 // intro:  eigener erster Satz der Anleitung bei Tippspielen, chaser = wer beim Wettflug hinterherjagt
 // outro:  Schlusssatz nach jedem Erfolg, {name} ist der Spieler («Major Andri»)
+//   share = Tempo des Sturms als Anteil am üblichen Tempo des Kindes, burn = ganze Strecke im Bild, wer eingeholt wird, verbrennt
+// Ausbildung (training:true, flight.type 'gallery'): Namen abtippen, Bilder anschauen (set aus gallery.js). Ohne Ticket und ohne Rakete,
+//   aber sie muss bestanden sein, bevor die nächste Mission aufgeht. Credits gibt es einmal.
 // look: Aussehen, siehe js/games/flight/render-*.js
 export const RECORD_STEP = 3;
 
@@ -33,10 +36,10 @@ export const MISSIONS = [
   {id:'moon', name:'Mondlandung', desc:'Lande wie die Apollo-Astronauten auf dem Mond!',
    lesson:9, need:{engine:2, tank:2, top:'land'}, reward:500, record:100,
    flight:{type:'land', gravity:.006, wind:0, pad:130, fuel:90}, look:{ground:['#d9dcd6','#b5bab3','#8d928c'], far:'earth'}},
-  {id:'sunstorm', name:'Sonnensturm', desc:'Die Sonne schleudert einen Sturm ins All. Tippe, so bist du schneller!',
+  {id:'sunstorm', name:'Sonnensturm', desc:'Die Sonne schleudert einen Sturm ins All. Tippe, sonst verbrennt deine Rakete!',
    intro:'Beim Mond zieht ein Sonnensturm auf. Flieg ihm davon!',
    lesson:11, need:{engine:2, tank:2, top:'land'}, reward:300, record:75,
-   flight:{type:'race', chars:70, chaser:'Sonnensturm'},
+   flight:{type:'race', chars:70, chaser:'Sonnensturm', share:.74, burn:true},
    look:{sky:'#0d1230', sun:'#ffc21a', hills:['#3b4260','#59617c'], ground:['#8d95a3','#6b7382'], storm:['#ffd25a','#f5a021','#c9660a']}},
   {id:'farside', name:'Mond-Rückseite', desc:'Hier war noch fast niemand. Das Landefeld ist kleiner.',
    lesson:13, need:{engine:2, tank:3, top:'land'}, reward:300, record:75,
@@ -47,6 +50,9 @@ export const MISSIONS = [
   {id:'asteroid', name:'Asteroid', desc:'Du steckst mitten im Asteroidenfeld. Tippe die Wörter, bevor dich die Brocken treffen.',
    lesson:17, need:{engine:2, tank:3, top:'land'}, reward:350, record:80,
    flight:{type:'asteroids', count:5, shields:3}},
+  {id:'stars', name:'Sternbilder', desc:'Bevor du weiter hinausfliegst: Lerne den Himmel kennen, damit du dich nicht verirrst.', training:true,
+   outro:'Jetzt kennst du acht Sternbilder. Such sie am Abend am Himmel!',
+   lesson:19, need:{}, reward:200, record:0, flight:{type:'gallery', set:'stars'}},
   {id:'mars', name:'Mars', desc:'Ein Sandsturm jagt dich über den Mars. Tippe, so fliegst du ihm davon!',
    lesson:20, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'race', chars:80}},
@@ -55,12 +61,21 @@ export const MISSIONS = [
    hello:true,   // der Funkspruch begrüsst den Spieler mit Namen
    lesson:23, need:{engine:3, tank:3, top:'dock'}, reward:400, record:90,
    flight:{type:'radio', chars:90}},
+  {id:'rockets', name:'Raketenkunde', desc:'Welche Raketen gibt es wirklich? Das muss ein Major wissen.', training:true,
+   outro:'Jetzt kennst du acht echte Raketen.',
+   lesson:25, need:{}, reward:200, record:0, flight:{type:'gallery', set:'rockets'}},
   {id:'europa', name:'Eismond Europa', desc:'Unter dem Eis liegt ein Ozean. Das Feld ist klein, der Tank auch.',
    lesson:26, need:{engine:3, tank:3, top:'land'}, reward:500, record:100,
    flight:{type:'land', gravity:.005, wind:0, pad:84, fuel:80}, look:{ground:['#dff1f7','#b9dde8','#7accd8'], far:'jupiter'}},
+  {id:'hubble', name:'Bilder von Hubble', desc:'Das Hubble-Teleskop hat Galaxien und Nebel fotografiert. Tippe ihren Namen, dann siehst du sie.', training:true,
+   outro:'Diese Bilder sind echt. Alles davon gibt es da draussen wirklich!',
+   lesson:28, need:{}, reward:250, record:0, flight:{type:'gallery', set:'hubble'}},
   {id:'titan', name:'Saturnmond Titan', desc:'Dicke Wolken und Wind: Der Hitzeschutzschild schützt dich, landen musst du selber.',
    lesson:29, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'land', gravity:.006, wind:.0008, pad:120, fuel:95}, look:{ground:['#e8b35c','#c07f33','#7d4a1c'], far:'none'}},
+  {id:'pioneers', name:'Weltraum-Pioniere', desc:'Wer war zuerst im All? Lerne acht Menschen kennen, die vor dir geflogen sind.', training:true,
+   outro:'Jetzt kennst du acht Menschen, die wirklich im All waren.',
+   lesson:31, need:{}, reward:250, record:0, flight:{type:'gallery', set:'pioneers'}},
   {id:'saturn', name:'Saturn-Station', desc:'Die Meisterprüfung: vier Stopps und starke Drift bei den Ringen.',
    lesson:32, need:{engine:3, tank:3, top:'dock'}, reward:800, record:150,
    flight:{type:'dock', start:600, stops:[400,220,100,25], fuel:80, drift:.0012}, look:{target:'station', planet:'saturn'}},
@@ -70,4 +85,5 @@ export const MISSIONS = [
    flight:{type:'home'}},
 ];
 
+export const FLIGHTS = MISSIONS.filter(m => !m.training);   // ohne Ausbildung
 export const missionById = id => MISSIONS.find(m => m.id === id);

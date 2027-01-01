@@ -1,9 +1,13 @@
 // Ein Bot tippt die Tippspiele in kindlichem Tempo und mit Fehlern. So bleibt jedes schaffbar, aber Drauflostippen reicht nicht.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RadioSim, RaceSim, AsteroidSim, HomeSim } from '../js/games/typed/sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText } from '../js/games/typed/text.js';
+import { RadioSim, RaceSim, AsteroidSim, HomeSim, GallerySim, NAME_ERRORS } from '../js/games/typed/sim.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, galleryNames } from '../js/games/typed/text.js';
 import { MISSIONS } from '../js/data/missions.js';
+import { GALLERY } from '../js/data/gallery.js';
+import { CONSTELLATIONS } from '../js/data/constellations.js';
+import { typerLevel } from '../js/games/typer-level.js';
+import { existsSync } from 'node:fs';
 import { major, majorTyped } from '../js/core/rank.js';
 import { learnedKeys, canType } from '../js/core/typing.js';
 
@@ -11,8 +15,9 @@ const random = seed => () => { seed = (seed*1664525+1013904223)>>>0; return seed
 const LENGTH = {radio:75, race:80};
 const make = (type, lesson, pace, rnd, variant='ch', cfg={count:5,shields:3}) => type==='asteroids'
   ? new AsteroidSim(cfg,{words:missionWords(lesson,variant),pace,rnd})
+  : type==='gallery' ? new GallerySim({},{text:galleryNames(cfg.set,lesson,variant),pace,rnd})
   : type==='home' ? new HomeSim({},{text:homeText(variant),pace,rnd})
-  : type==='race' ? new RaceSim({},{text:raceText(cfg.chars||LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(cfg.chars||LENGTH.radio,lesson,variant,rnd),pace,rnd});
+  : type==='race' ? new RaceSim(cfg,{text:raceText(cfg.chars||LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(cfg.chars||LENGTH.radio,lesson,variant,rnd),pace,rnd});
 
 // wpm: Tempo des Bots, miss: Anteil Fehlgriffe, react: Sekunden bis zum nächsten Ziel
 function play(s, {wpm, miss, react=.8, mash=false}, rnd){
@@ -38,7 +43,7 @@ const rate = (type, lesson, pace, bot, cfg, n=150) => {
   return {wins:Math.round(wins/n*100), time:Math.round(time/wins)};
 };
 
-for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race','home'].includes(m.flight.type))){
+for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race','home','gallery'].includes(m.flight.type))){
   const type = flight.type;
   test(`${name}: schaffbar, aber nicht durch Drauflostippen`, t => {
     for(const pace of [8,12,25,45]) for(const l of [lesson,37]){
@@ -60,6 +65,39 @@ test('Texte: nur gelernte Tasten, immer gleich lang', () => {
       assert.equal(text.length, len, `L${l}: ${text}`);
     }
   }
+});
+
+test('Sonnensturm: wer sehr langsam tippt, verbrennt. Das übliche Tempo gibt den Takt vor', () => {
+  const f = MISSIONS.find(m => m.id==='sunstorm').flight;
+  for(const pace of [8,12,25,45]) assert.ok(rate('race',11,pace,{wpm:pace*.5,miss:.06},f).wins<=5, `halbes Tempo bei ${pace}`);
+  assert.ok(rate('race',11,8,{wpm:4,miss:.05},f).wins<=5, 'sehr langsam');
+  const s = make('race',11,12,random(3),'ch',f); s.press(s.next); for(let i=0;i<600;i++) s.update(.1);
+  assert.match(s.failReason,/verbrannt/);
+});
+
+test('Ausbildung: Namen sind tippbar, Bilder sind da, viele Fehler beginnen den Namen neu', () => {
+  const courses = MISSIONS.filter(m => m.training);
+  assert.deepEqual(courses.map(m => m.flight.set).sort(), Object.keys(GALLERY).sort());
+  for(const m of courses) for(const variant of ['ch','de']) for(const l of [m.lesson,37]) assert.ok(canType(galleryNames(m.flight.set,l,variant).join(''),learnedKeys(l,variant)), m.id);
+  for(const i of Object.values(GALLERY).flatMap(g => g.items)){
+    assert.ok(i.sky ? CONSTELLATIONS[i.sky] : i.img, i.name);
+    if(i.sky!=='wagen') assert.ok(existsSync(new URL(`../assets/bilder/${i.img||i.sky}.webp`,import.meta.url)) && i.by && i.from && i.license, i.name);
+  }
+  const s = make('gallery',19,12,random(2),'ch',{set:'stars'});
+  s.press('g'); for(let i=0;i<NAME_ERRORS;i++) s.press('#');
+  assert.ok(s.pos===0 && s.restarted);
+  while(!s.showing) s.press(s.next);
+  const before = s.elapsed; s.update(30); assert.equal(s.elapsed,before,'beim Anschauen steht die Uhr');
+  assert.equal(s.press('x'),null); s.press(' '); assert.deepEqual([s.index,s.showing],[1,false]);
+});
+
+test('Space Typer: startet schneller, wenn das Kind schneller tippt, und wird jede Runde schneller', () => {
+  const at = [5,8,12,20,45].map(p => typerLevel(p,1));
+  assert.equal(at[0].speed, at[1].speed, 'nie langsamer als das Grundtempo');
+  for(let i=2;i<5;i++) assert.ok(at[i].speed>at[i-1].speed && at[i].interval<at[i-1].interval);
+  assert.ok(typerLevel(20,4).speed>typerLevel(20,1).speed);
+  // In der ersten Runde reicht die Zeit für alle Schiffe, die gleichzeitig da sind (700 Einheiten Weg, Wörter mit 6 Zeichen, 1 s zum Suchen)
+  for(const p of [8,12,15,20,30,45]){ const l = typerLevel(p,1), fall = 700/(l.speed*62.5); assert.ok(l.ships*(6/(p*5/60)+1)<fall*1.15, `${p} W/min: ${fall.toFixed(1)} s`); }
 });
 
 test('nichts läuft vor dem ersten Tastendruck, Rücktaste lässt das Ziel los', () => {

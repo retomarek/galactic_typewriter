@@ -35,7 +35,7 @@ test('alter Spielstand: Fortschritt bleibt, Teile werden umgerechnet', () => {
 test('lückenhafte und neuere Spielstände', () => {
   const s = S.migrate({lessonProgress:{}});
   assert.equal(s.credits, 150);
-  assert.ok(MISSIONS.every(m => E.missionNeeds(s,m).length===3));
+  assert.ok(MISSIONS.every(m => E.missionNeeds(s,m).length===(m.training?0:3)));
   const future = S.migrate({version:99, credits:7, lessonProgress:{}, neuesFeld:1});
   assert.deepEqual([future.version, future.credits, future.neuesFeld], [99,7,1]);
   for(const bad of ['', 'null', '[]', '{"credits":1}', '{kaputt']) assert.equal(S.parseImport(bad), null);
@@ -149,6 +149,20 @@ test('Tickets: ein Flug kostet eins, danach zwei Gratis-Versuche, nach Erfolg ke
   assert.equal(E.finishFlight(s,m,{time:29}).credits, 0, 'zu kleine Verbesserung');
   E.startFlight(s,m);
   assert.equal(E.finishFlight(s,m,{time:20}).credits, m.record);
+});
+
+test('Ausbildung: gratis, ohne Rakete, Credits einmal, und sie öffnet die nächste Mission', () => {
+  const s = S.newSave(), i = MISSIONS.findIndex(m => m.training), m = MISSIONS[i];
+  for(let l=1; l<=MISSIONS[i+1].lesson; l++) s.lessonProgress[l] = {stars:1, completed:true};
+  s.missionsCompleted = MISSIONS.slice(0,i).map(x => x.id);
+  assert.ok(!E.isMissionUnlocked(s,MISSIONS[i+1].id) && E.startFlight(s,m) && s.tickets===0);
+  const before = s.credits; assert.equal(E.finishFlight(s,m,{time:30,accuracy:90}).credits, m.reward);
+  assert.ok(E.isMissionUnlocked(s,MISSIONS[i+1].id) && E.startFlight(s,m));
+  assert.equal(E.finishFlight(s,m,{time:5,accuracy:100}).credits, 0);
+  assert.deepEqual([s.credits-before, s.bestTimes[m.id]], [m.reward,undefined]);
+  // Wer schon weiter ist, verliert nichts
+  const far = S.newSave(); far.missionsCompleted = ['mars'];
+  assert.ok(E.isMissionUnlocked(far,'mars') && E.nextMission({...far,missionsCompleted:MISSIONS.filter(x => !x.training).map(x => x.id)})===m);
 });
 
 test('stärkere Teile sind immer erlaubt', () => {
