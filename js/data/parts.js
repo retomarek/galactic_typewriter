@@ -15,7 +15,7 @@ export const PARTS = [
   {id:'tank_medium', slot:'tank', level:2, name:'Mittlerer Tank', price:130, desc:'Für den Flug bis zum Mond.'},
   {id:'tank_large', slot:'tank', level:3, name:'Grosser Tank', price:320, desc:'Für die ganz weiten Reisen.'},
   {id:'payload_capsule', slot:'top', level:'dock', name:'Raumkapsel', price:100, desc:'Damit dockst du im All an.'},
-  {id:'lander_module', slot:'top', level:'land', name:'Landefähre', price:400, desc:'Damit landest du auf Monden und Asteroiden.'},
+  {id:'lander_module', slot:'top', level:'land', name:'Landefähre', price:400, desc:'Damit landest du auf Monden und Asteroiden. Beim Start schützt sie eine Hülle.'},
   {id:'heat_lander', slot:'top', level:'heat', name:'Kapsel mit Hitzeschutz\u00adschild', price:900, desc:'Der Schild unten hält die Hitze aus, wenn du durch eine Lufthülle fliegst.'},
 ];
 

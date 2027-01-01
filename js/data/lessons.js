@@ -4,10 +4,10 @@
 export const LESSONS = [
   {
     id:1, stage:'Heimreihe',
-    title:'F und J',
-    subtitle:'Deine beiden Zeigefinger',
-    newKeys:['f','j'],
-    intro:'<b>F</b> und <b>J</b> sind deine wichtigsten Tasten! Spürst du die kleinen Noppen? Das sind <b>f</b> (linker Zeigefinger) und <b>j</b> (rechter Zeigefinger). Lege beide Finger darauf – das ist deine <em>Heimposition</em>! Zwischen den Gruppen ist eine Lücke. Drücke dort mit dem Daumen die <b>Leertaste</b>.',
+    title:'F, J und Leertaste',
+    subtitle:'Deine Zeigefinger und der Daumen',
+    newKeys:['f','j',' '],
+    intro:'<b>F</b> und <b>J</b> sind deine wichtigsten Tasten! Spürst du die kleinen Noppen? Das sind <b>f</b> (linker Zeigefinger) und <b>j</b> (rechter Zeigefinger). Lege beide Finger darauf – das ist deine <em>Heimposition</em>! Die <b>Leertaste</b> tippst du mit dem Daumen. Du brauchst sie bei jeder Lücke im Text.',
     practiceText:'fff jjj fff jjj fff jjj fj jf fj jf fjf jfj fjf jfj',
     testText:'fjf jfj fjf jfj fff jjj ffjj jjff fjfj jfjf fj jf fj jf',
     wpmVisible:false, minAcc:70
@@ -44,10 +44,10 @@ export const LESSONS = [
   },
   {
     id:5, stage:'Heimreihe',
-    title:'A, Ö und Leertaste',
-    subtitle:'Die kleinen Finger und der Daumen',
-    newKeys:['a','ö',' '],
-    intro:'<b>A</b> tippt dein linker Kleinfinger. <b>Ö</b> tippt dein rechter Kleinfinger – auf der deutschen Tastatur liegt Ö in der Heimreihe! Die <b>Leertaste</b> tippst du mit dem Daumen. Jetzt kannst du echte Wörter schreiben!',
+    title:'A und Ö',
+    subtitle:'Deine beiden kleinen Finger',
+    newKeys:['a','ö'],
+    intro:'<b>A</b> tippt dein linker Kleinfinger. <b>Ö</b> tippt dein rechter Kleinfinger – auf der deutschen Tastatur liegt Ö in der Heimreihe! Jetzt kannst du echte Wörter schreiben!',
     practiceText:'a ö la lö da das als öl öd ja fad lös las saal glas',
     testText:'das als ja la da öl öd fad las lös saal glas half falls all',
     wpmVisible:false, minAcc:78
@@ -195,8 +195,8 @@ export const LESSONS = [
       intro:'<b>Ü</b> tippt dein rechter Kleinfinger (über Ö und Ä). <b>Y</b> tippt dein linker Kleinfinger. <b>X</b> tippt dein linker Ringfinger. Fast alle Tasten! Dazu kommt das <b>ß</b>: Es liegt ganz oben rechts neben der 0, für den rechten kleinen Finger.'
     },
     intro:'<b>Ü</b> tippt dein rechter Kleinfinger (über Ö und Ä). <b>Y</b> tippt dein linker Kleinfinger. <b>X</b> tippt dein linker Ringfinger. Fast alle Tasten!',
-    practiceText:'über üben kühl früh müde typ text luxus extra gross süss heiss weiss strasse fuss',
-    testText:'über üben kühl früh müde extra text gross süss heiss weiss strasse fuss fliessen',
+    practiceText:'üben kühl über typ yoga baby hymne text extra hexe taxi gross süss heiss strasse fuss',
+    testText:'typ yoga früh müde baby handy text extra hexe über kühl süss heiss weiss strasse fuss',
     wpmVisible:true, minAcc:75
   },
   {

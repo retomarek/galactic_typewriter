@@ -19,15 +19,16 @@ export const WORD_POOL = [
   // + w,o
   'wo','dort','ort','wort','welt','rot','wolf','wohl','toll','gold','golf','stoff','stolz','frost',
   // + q,p
-  'plus','platz','quark','pool',
+  'plus','platz','quark','pool','quer','quiz','quelle','quirl','quadrat',
   // + v,n
-  'von','nun','nein','viel','vorn','kind','find','wind','sand','land','hand','nest','netz','ring',
+  'vater','vogel','vier','volk','kurve','von','nun','nein','viel','vorn','kind','find','wind','sand','land','hand','nest','netz','ring',
   // + c,m
   'mit','milch','mond','meer','mist','film','helm','keim','fisch','mich','dich','sich','nicht','licht','macht','nacht',
   // + b,ä
   'bald','bitte','bär','ball','blau','baum','aber','ärger','blitz','dämm',
   // + ü,y,x
   'über','körper','übung','üben','glück','hübsch','fünf','zwölf','würfel','gross','süss','heiss','weiss','strasse','fuss',
+  'typ','yoga','baby','hymne','pony','handy','system','party','text','extra','taxi','hexe','boxer','mixer','luxus','bequem',
   // longer / mixed
   'rakete','weltraum','stern','sterne','erde','himmel','orbit','kraft','flug','pilot','astronaut','mission','licht','dunkel','schnell','langsam','treibstoff',
   // numbers (for lessons with digits)

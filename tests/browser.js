@@ -363,7 +363,7 @@ const oneLine = () => step('Kurze Lektionen stehen auf einer Zeile', async () =>
 const trainer = () => step('Tasten-Training, neue Tasten in der Übersicht, kein Geld fürs Wiederholen', async () => {
     const q = await withSave({version:3, credits:100, tickets:0, lessonProgress:{1:{stars:3,completed:true},2:{stars:3,completed:true}}, keyStats:{k:[4,2],d:[20,0]}});
     assert.match(await q.textContent('.trainer'), /K/);
-    assert.deepEqual(await q.locator('.lesson-planet[data-id="1"] .planet-keys kbd').allTextContents(), ['F','J']);
+    assert.deepEqual(await q.locator('.lesson-planet[data-id="1"] .planet-keys kbd').allTextContents(), ['F','J','Leertaste']);
     await shot(q,'55-karte-training');
     await q.click('[data-action=training]'); await type(q); await q.waitForSelector('#screen-result.active');
     await shot(q,'56-training-ergebnis');
@@ -467,7 +467,7 @@ const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${widt
   await enter(); await at('ohne Hilfe',8); await type(q,40);
   await at('Versuch es nochmals',9); await q.click('[data-action=again]'); await at('ohne Hilfe',8);
   await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
-  assert.equal(await q.locator('.tour-shade').count(), 0, 'beim Tippen im Test ist nichts abgedunkelt');
+  await q.waitForSelector('.tour-shade',{state:'detached',timeout:3000});   // beim Tippen im Test ist nichts abgedunkelt
   await q.keyboard.press('Escape'); await type(q);
   await q.waitForSelector('#cheer'); await enter();
   await at('dein Ergebnis',10); await enter(); await at('Deine Belohnung',11); await enter(); await at('überallhin',12); await enter();

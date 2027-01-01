@@ -6,6 +6,7 @@ import { TypingRound, learnedKeys, learnedLetters, canType, updateKeyStats, weak
 import { localizeLesson, spell } from '../js/core/spelling.js';
 import { speedText } from '../js/games/typed/text.js';
 import { LESSONS } from '../js/data/lessons.js';
+import { WORD_POOL } from '../js/data/words.js';
 import { MISSIONS, missionById } from '../js/data/missions.js';
 import { PARTS } from '../js/data/parts.js';
 import { FINGER_MAP, NUMPAD_FINGER_MAP } from '../js/data/keyboard.js';
@@ -178,6 +179,8 @@ test('zwischen zwei neuen Missionen liegen höchstens drei Lektionen, am Anfang 
 });
 
 test('Lektionen verlangen nur gelernte Tasten', () => {
+  const shown = new Set();   // auch die Leertaste muss eingeführt sein, bevor ein Text sie braucht
+  for(const l of LESSONS){ l.newKeys.forEach(k => shown.add(k)); assert.ok(shown.has(' ') || !(l.practiceText+l.testText).includes(' '), `Leertaste in Lektion ${l.id}`); }
   const problems = [];
   for(const variant of ['ch','de']) for(const base of LESSONS){
     const l = localizeLesson(base,variant), keys = learnedKeys(l.id,variant);
@@ -188,6 +191,15 @@ test('Lektionen verlangen nur gelernte Tasten', () => {
     assert.ok(gameWords(l.id,variant).length>=3);
   }
   assert.deepEqual(problems, []);
+});
+
+test('neue Buchstaben werden wirklich geübt, und der Wortschatz kennt alle', () => {
+  const count = (text, k) => text.toLowerCase().split(k).length-1;
+  for(const variant of ['ch','de']) for(const base of LESSONS){
+    const l = localizeLesson(base,variant);
+    for(const k of l.newKeys.filter(k => /^\p{L}$/u.test(k))) assert.ok(count(l.practiceText,k)>=3 && count(l.testText,k)>=2, `${variant} L${l.id}: «${k}» kommt zu selten vor`);
+  }
+  for(const k of 'abcdefghijklmnopqrstuvwxyzäöü') assert.ok(WORD_POOL.filter(w => w.toLowerCase().includes(k)).length>=3, `Wortschatz: «${k}»`);
 });
 
 test('ß-Variante', () => {
