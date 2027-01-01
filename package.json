@@ -1,0 +1,19 @@
+{
+  "name": "galactic-typer",
+  "version": "2.0.0",
+  "description": "Zehnfingersystem lernen, Raketen bauen, durchs All fliegen. Lernspiel für Kinder von 9 bis 14 Jahren.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tests/serve.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

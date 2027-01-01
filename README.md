@@ -1,33 +1,30 @@
 # 🚀 Galactic Typer
 
-Lerne mit zehn Fingern tippen, baue deine eigene Rakete und flieg damit zur ISS und zum Mond!
+Lerne mit zehn Fingern tippen, baue deine Rakete und flieg zu Mond, Mars und Saturn!
 
-Für Kinder von 9 bis 14 Jahren. Das Spiel läuft im Browser auf einem Computer mit Tastatur.
+Für Kinder von 9 bis 14 Jahren. Gratis, ohne Werbung, ohne Anmeldung, ohne Tracking.
 
-## Spiel starten
+**▶️ Spielen: <https://retomarek.github.io/galactic_typewriter/>**
 
-1. Doppelklicke auf **`galactic-typer-start.bat`**.
-2. Der Browser öffnet das Spiel. Falls nicht, öffne <http://localhost:8080>.
-3. Lass das schwarze Fenster offen, solange du spielst. Zum Beenden schliesst du es.
+Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und einen aktuellen Browser.
 
-Beim ersten Mal muss ein Erwachsener einmalig [Node.js](https://nodejs.org) installieren.
+*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly nine missions. Plain HTML/CSS/JS, no build step, no tracking.*
 
 ## So spielst du
 
 ```mermaid
 flowchart LR
-  A[⌨️ Lektion tippen] --> B[🪙 Credits verdienen]
-  B --> C[🛒 Teile kaufen]
-  C --> D[🔧 Rakete bauen]
-  D --> E[🚀 Mission fliegen]
-  E --> A
+  A[⌨️ Lektion tippen] --> B[🪙 Credits und 🎫 Ticket]
+  B --> C[🛒 Teil kaufen]
+  C --> D[🚀 Mission fliegen]
+  D --> A
 ```
 
 Oben auf der Karte steht immer **«Dein Ziel»**: Dort siehst du, was du als Nächstes brauchst.
 
 ### 1. Lektionen tippen
 
-Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test zählt. Wenn du ihn bestehst, öffnet sich die nächste Lektion.
+Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test zählt. Bestehst du ihn, öffnet sich die nächste Lektion. Mit **Esc** startest du eine Übung oder einen Test neu.
 
 | Sterne | So genau musst du tippen | Credits |
 |---|---|---|
@@ -35,84 +32,80 @@ Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test 
 | ⭐⭐ | ab 85 % | 130 |
 | ⭐⭐⭐ | ab 95 % | 200 |
 
-- In den Test-Lektionen (7, 13, 20, 27 und 37) gibt es die Hälfte mehr.
+- In den Test-Lektionen am Ende jeder Stufe gibt es die Hälfte mehr.
 - Holst du später mehr Sterne, bekommst du den Unterschied. Sonst gibt Wiederholen 20 Credits.
-- **Genau ist wichtiger als schnell.** Auch ein Fehler, den du mit der Rücktaste korrigierst, zählt als Fehler.
-- Nach dem Test siehst du, welche Tasten du noch üben solltest.
+- **Genau ist wichtiger als schnell.** Auch ein korrigierter Fehler zählt als Fehler.
+- Nach dem Test siehst du, was du noch üben solltest.
 
-**Tipp:** Lege die Zeigefinger auf **F** und **J**. Dort spürst du kleine Noppen. So findest du alle Tasten, ohne hinzuschauen.
+### 2. Blind tippen lernen
 
-### 2. Space Typer
+Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen dir drei Dinge:
 
-Ab 90 % im Test darfst du pro Lektion einmal Space Typer spielen. Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen. Du hast drei Leben.
+- **Fingercheck:** Vor jeder Runde legst du die Zeigefinger auf die Noppen von F und J.
+- **🙈 Blindflug:** Ab 2 Sternen kannst du den Test ohne Bildschirm-Tastatur machen. Du siehst nur, welcher Finger dran ist. Leg ein Tuch über deine Hände! Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
+- **💪 Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung.
 
 ### 3. Rakete bauen
 
-Kaufe Teile im **Shop** und baue sie in der **Werkstatt** ein. Treibstoff musst du dort auch noch in die Tanks füllen. Teile und Treibstoff werden beim Fliegen nicht verbraucht.
+Deine Rakete hat drei Plätze: **Aufsatz, Tank und Triebwerk.** Jedes Teil kaufst du nur einmal. Stärkere Teile gehen auch für leichte Missionen.
 
-| Mission | Das brauchst du | Belohnung |
-|---|---|---|
-| 🛰️ ISS | Raumkapsel, keine Astronauten, 500 km Reichweite | 200 |
-| 🌙 Mond | Raumkapsel, Service-Modul, Lande-Modul, 3 Astronauten, 3000 km Reichweite | 500 |
+### 4. Missionen fliegen
 
-**Spar-Tipp für die ISS:** Raketen-Triebwerk, kleiner Tank, einmal Treibstoff und Raumkapsel. Das kostet zusammen 655 Credits.
+Ein Flug kostet ein **🎫 Ticket**. Du bekommst eins für jeden bestandenen Test, auch beim Wiederholen. Höchstens fünf kannst du sammeln. Geht ein Flug schief, hast du zwei Versuche gratis.
 
-Danach kannst du jede Mission gratis wiederholen. Bist du mindestens 3 Sekunden schneller als dein Rekord, gibt es einen Bonus: 50 Credits bei der ISS, 100 beim Mond.
+| Mission | Das brauchst du mindestens | Credits | Rekord-Bonus |
+|---|---|---|---|
+| 📡 Satellit einfangen | Raumkapsel, Kleiner Tank, Mini-Triebwerk | 100 | 25 |
+| 🛰️ Fracht zur ISS | Raumkapsel, Mittlerer Tank, Mini-Triebwerk | 200 | 50 |
+| 🔭 Weltraum-Teleskop | Raumkapsel, Mittlerer Tank, Raketen-Triebwerk | 250 | 60 |
+| 🌙 Mondlandung | Landefähre, Mittlerer Tank, Raketen-Triebwerk | 500 | 100 |
+| 🌑 Mond-Rückseite | Landefähre, Grosser Tank, Raketen-Triebwerk | 300 | 75 |
+| ☄️ Asteroid | Landefähre, Grosser Tank, Raketen-Triebwerk | 350 | 80 |
+| 🔴 Mars | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| 🧊 Eismond Europa | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
+| 🪐 Saturn-Station | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 
-### 4. An der ISS andocken
+Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
-**Die gelb leuchtende Taste zeigt dir, was du drücken sollst.** Leuchtet keine, lass los und gleite.
+**Steuerung:** Pfeiltasten oder W A S D. Die gelb leuchtende Taste zeigt dir, was du drücken sollst.
 
-| Taste | Was passiert |
-|---|---|
-| → | zur ISS fliegen |
-| ← | bremsen |
-| ↑ ↓ | zurück zwischen die gestrichelten Linien |
+**Andocken**
+1. Tippe kurz **→** und gleite zum Ziel. Im All bremst nichts von allein!
+2. Bleib mit **↑** und **↓** zwischen den gestrichelten Linien.
+3. Bremse mit **←** und warte 5 Sekunden an jedem Stopp.
+4. Zum Schluss dockt der Autopilot für dich an.
 
-1. Tippe die Tasten nur kurz an. Im All gleitest du von allein weiter.
-2. Halte an jedem der **4 Stopps** an und warte 5 Sekunden. Der Computer hilft dir beim Bremsen.
-3. Nach jedem Stopp fliegst du langsamer weiter.
-4. Gleite nach Stopp 4 ganz langsam zum grünen Andock-Punkt.
-5. Steht dort **«Hände weg»**, übernimmt der Autopilot. Geschafft!
+**Landen**
+1. Löse dich mit **↓** vom Mutterschiff.
+2. Steuere mit **←** und **→** zum grünen Landefeld. Ein Pfeil zeigt dir den Weg.
+3. Bremse mit **↑**. Setze langsamer als 1.5 auf.
 
-| Das ging schief | So klappt es |
-|---|---|
-| Von der Flugbahn abgekommen | Früher mit ↑ oder ↓ gegensteuern |
-| Am Stopp vorbeigeflogen | Früher mit ← bremsen |
-| In die ISS gekracht | Nahe bei der ISS nur ganz kurz tippen |
-| Tank leer | Weniger drücken, mehr gleiten |
+### 5. Space Typer
 
-### 5. Auf dem Mond landen
+Ab 90 % im Test darfst du einmal pro Lektion Space Typer spielen: Tippe die Wörter auf den Raumschiffen, bevor sie unten ankommen.
 
-1. Halte **↓** gedrückt, bis du vom Mutterschiff gelöst bist.
-2. Der Mond zieht dich nach unten. Bremse mit **↑**.
-3. Steuere mit **←** und **→** zum grünen Landefeld.
-4. Setze langsamer als 1.5 m/s auf. Je sanfter du landest und je mehr Treibstoff übrig ist, desto mehr Credits gibt es.
+## Für Eltern und Lehrpersonen
 
-## Für Eltern
+- **Mehrere Kinder** können am selben Computer spielen, jedes mit eigenem Spielstand.
+- **Schreibweise:** pro Kind «ss» (Schweiz) oder «ß» (Deutschland, Österreich).
+- **Der Spielstand liegt nur im Browser.** Wer die Browserdaten löscht, verliert ihn. Darum ab und zu auf der Startseite unter ⚙️ «Spielstand sichern» wählen. Mit «Spielstand laden» kommt er zurück, auch auf einem anderen Computer.
+- **Alte Spielstände** (`spielstand.json` aus der früheren Version) lassen sich genauso laden. Sterne, Credits und Erfolge bleiben erhalten, nicht mehr benötigte Teile werden in Credits erstattet.
+- **Alles ansehen:** Mit `?test=1` am Ende der Adresse ist alles offen. Dabei wird nichts gespeichert.
+- **Datenschutz:** Das Spiel sendet keine Daten und lädt nichts von Dritten. Die Seite selbst kommt von GitHub Pages.
 
-### Spielstand
+## Für Entwickler
 
-Das Spiel speichert automatisch, im Browser und in der Datei `spielstand.json` im Spielordner.
+Reines HTML, CSS und JavaScript, kein Build-Schritt. Siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- **Fehlt die Datei,** legt das Spiel sie beim Öffnen neu an. Gibt es noch einen Stand im Browser oder im Backup, wird dieser verwendet.
-- **Updates:** Die Datei ist nicht in Git und bleibt bei Updates erhalten. Hat sich ihr Aufbau geändert, wird sie beim Öffnen angepasst.
-- **Backup:** `spielstand.backup.json` enthält den Stand vor der letzten Spielsitzung.
-- **Auf einen anderen Computer mitnehmen:** Auf der Startseite «Spielstand sichern» und dort «Spielstand laden» wählen. Damit holst du auch ein Backup zurück.
+```sh
+npm start              # http://127.0.0.1:8080/galactic_typewriter/
+npm test               # Regeln, Spielstände, Flugsimulation
+npm install            # nur für den Browser-Test nötig
+npm run test:browser   # spielt das Spiel in Chrome durch
+```
 
-Wer die HTML-Datei direkt öffnet statt über die `.bat`-Datei, spielt mit einem getrennten Spielstand, der nur im Browser liegt.
+**Veröffentlichen:** In den Repo-Einstellungen unter *Pages* als Quelle **GitHub Actions** wählen. Danach geht jeder Push auf `main` nach bestandenen Tests online.
 
-### Für Entwickler
+## Lizenz
 
-Das Spiel steckt in `galactic-typer.html`, `server.js` liefert es aus und speichert den Spielstand. Start ohne `.bat`: `node server.js`. Ein anderer Port geht über die Umgebungsvariable `PORT`.
-
-Ändert sich der Aufbau des Spielstands, kommt in `galactic-typer.html` eine Funktion ans Ende von `MIGRATIONS`.
-
-In `.claude/agents/` liegen vier Agents für Claude Code:
-
-| Agent | Prüft |
-|---|---|
-| `spiel-ux` | Versteht ein Kind, was zu tun ist? |
-| `spiel-qa` | Gibt es Fehler, bleiben Spielstände erhalten? |
-| `spiel-balance` | Ergeben Punkte, Preise und Ziele Sinn? |
-| `spiel-layout` | Sieht es modern aus, ist alles lesbar? |
+[MIT](LICENSE). Schriften: Nunito und Orbitron, [SIL Open Font License](assets/fonts/).

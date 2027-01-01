@@ -1,0 +1,56 @@
+/* Vollbild: Start, Flug und Space Typer */
+#screen-play{padding:0;overflow:hidden;height:100vh;height:100dvh;min-height:0;}
+#play-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+#play-ui{position:absolute;inset:0;}
+.launch-status{position:absolute;inset:0 0 30%;display:flex;align-items:center;justify-content:center;font-family:var(--font-hud);font-size:clamp(2rem,8vw,5rem);font-weight:900;color:#fff;text-align:center;}
+.launch-event{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:rgba(13,26,51,.92);border:2px solid var(--accent);border-radius:16px;padding:12px 24px;font-weight:800;font-size:1.2rem;color:#c9f4ff;opacity:0;transition:opacity .4s;}
+.launch-event.visible{opacity:1;}
+.skip{position:absolute;right:20px;bottom:20px;}
+
+/* ── ANZEIGEN ────────────────────────────── */
+#fly-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:8px;background:rgba(7,14,30,.9);border-bottom:2px solid var(--surface3);}
+#fly-hud div{min-width:96px;text-align:center;line-height:1.15;}
+#fly-hud small{display:block;font-size:.875rem;font-weight:800;color:var(--muted);}
+#fly-hud b{font-family:var(--font-hud);font-size:1.15rem;font-variant-numeric:tabular-nums;}
+.good{color:var(--green);} .bad{color:#ff8a9c;}
+
+/* ── FLUG-HILFE ──────────────────────────── */
+#fly-coach{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:min(500px,calc(100vw - 20px));background:rgba(6,16,34,.92);border:3px solid var(--green);border-radius:16px;padding:10px 16px;text-align:center;pointer-events:none;}
+.fc-step{font-size:.9rem;font-weight:800;color:var(--muted);}
+.fc-goal{font-size:1rem;font-weight:800;line-height:1.3;}
+.fc-tip{font-size:1.3rem;font-weight:900;color:var(--green);margin-top:3px;line-height:1.3;}
+#fly-coach.act{border-color:var(--yellow);} #fly-coach.act .fc-tip{color:var(--yellow);}
+#fly-coach.danger{border-color:var(--red);} #fly-coach.danger .fc-tip{color:#ff9aaa;}
+.fc-bar{height:12px;border-radius:6px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden;}
+.fc-bar i{display:block;height:100%;background:var(--green);}
+
+#fly-controls{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:12px;}
+.fly-btn{width:62px;height:62px;border-radius:16px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  border:2px solid var(--accent);background:rgba(10,22,40,.9);color:var(--accent);font:900 1.6rem var(--font-ui);box-shadow:inset 0 -4px 0 rgba(0,0,0,.4);}
+.fly-btn.down{background:#1d6f92;color:#fff;}
+.fly-btn.hint{border-color:#fff;color:#1b1500;background:var(--yellow);box-shadow:0 0 26px rgba(255,217,74,.8);transform:scale(1.15);}
+.fly-btn:disabled{opacity:.25;cursor:default;}
+#fly-exit{position:absolute;bottom:28px;left:20px;}
+
+#fly-brief{position:absolute;inset:0;z-index:5;display:flex;padding:16px;background:rgba(3,8,15,.8);overflow:auto;}
+#fly-brief .card{max-width:580px;width:100%;margin:auto;display:flex;flex-direction:column;gap:12px;}
+#fly-brief h2{font-family:var(--font-hud);font-size:1.3rem;text-align:center;}
+#fly-brief ol{padding-left:26px;line-height:1.5;font-size:1.08rem;font-weight:600;} #fly-brief li{margin-bottom:6px;}
+.brief-tip{font-weight:900;color:var(--yellow);text-align:center;}
+
+.fly-result{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 24px));background:rgba(6,16,34,.95);border:2px solid var(--surface3);border-radius:18px;padding:20px;
+  text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;line-height:1.45;}
+.fly-result h2{font-size:1.4rem;line-height:1.3;} .fail-tip{font-size:1.15rem;color:#fff;}
+
+/* ── SPACE TYPER ─────────────────────────── */
+#typer-hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:20px;padding:8px 16px;background:rgba(7,14,30,.9);font-weight:800;z-index:2;}
+#typer-score{font-family:var(--font-hud);color:var(--yellow);font-size:1.1rem;white-space:nowrap;} #typer-lives{font-size:1.5rem;line-height:1;}
+#typer-lesson{flex:1;color:var(--muted);}
+#typer-flash{position:absolute;inset:0;pointer-events:none;opacity:0;}
+
+@media (max-width:700px){
+  #fly-hud{gap:2px;} #fly-hud div{min-width:0;flex:1;} #fly-hud b{font-size:1rem;}
+  #fly-controls{bottom:76px;} #fly-exit{bottom:16px;left:50%;transform:translateX(-50%);}
+  .fc-tip{font-size:1.12rem;}
+  #typer-lesson{display:none;} #typer-hud{justify-content:space-between;}
+}
