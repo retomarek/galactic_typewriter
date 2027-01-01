@@ -6,6 +6,7 @@ import { AVATARS, avatar, hero } from '../ui/art.js';
 import { $, esc, addScreen, onAction, show, refresh, toast } from '../ui/dom.js';
 
 let creating = false;
+let editing = null;   // id des Spielers, der gerade geändert wird
 
 function playerCard(p){
   const s = storage.loadSave(p.id);
@@ -16,38 +17,43 @@ function playerCard(p){
       <span><i class="i i-star"></i> ${totalStars(s)} · ${s.credits} Credits</span>
     </button>
     <details class="player-menu"><summary aria-label="Mehr zu ${esc(p.name)}"><i class="i i-gear"></i></summary><div>
-      <button data-action="spelling" data-id="${p.id}">${p.spelling==='de'?'Schreibweise: ß (ändern)':'Schreibweise: ss (ändern)'}</button>
+      <button data-action="edit-player" data-id="${p.id}"><i class="i i-wrench"></i> Name und Figur ändern</button>
       <button data-action="export" data-id="${p.id}"><i class="i i-save"></i> Spielstand sichern</button>
       <button data-action="remove" data-id="${p.id}"><i class="i i-trash"></i> Spieler löschen</button>
     </div></details>
   </div>`;
 }
 
-const form = () => `<form id="new-player" class="card new-player">
-  <h2 class="sub-title">Neuer Spieler</h2>
-  <label>Wie heisst du? <input name="name" maxlength="16" required autocomplete="off" placeholder="Dein Vorname oder ein Spitzname"></label>
-  <fieldset><legend>Wähle deine Figur</legend><div class="avatars">${AVATARS.map((a,i) => `<label><input type="radio" name="avatar" value="${a}" ${i?'':'checked'}><span>${avatar(a)}</span></label>`).join('')}</div></fieldset>
+// Für neue Spieler und zum Ändern (dann ist p der Spieler)
+const form = p => `<form id="new-player" class="card new-player">
+  <h2 class="sub-title">${p ? `${esc(p.name)} ändern` : 'Neuer Spieler'}</h2>
+  <label>Wie heisst du? <input name="name" maxlength="16" required autocomplete="off" placeholder="Dein Vorname oder ein Spitzname" value="${p ? esc(p.name) : ''}"></label>
+  <fieldset><legend>Wähle deine Figur</legend><div class="avatars">${AVATARS.map(a => `<label><input type="radio" name="avatar" value="${a}" ${a===(AVATARS.includes(p?.avatar) ? p.avatar : AVATARS[0])?'checked':''}><span>${avatar(a)}</span></label>`).join('')}</div></fieldset>
   <fieldset><legend>Wie schreibst du?</legend>
-    <label class="choice"><input type="radio" name="spelling" value="ch" checked> «gross» mit ss (Schweiz)</label>
-    <label class="choice"><input type="radio" name="spelling" value="de"> «groß» mit ß (Deutschland, Österreich)</label></fieldset>
-  <div class="btn-line"><button class="btn btn-green">Los geht's!</button>
+    <label class="choice"><input type="radio" name="spelling" value="ch" ${p?.spelling==='de'?'':'checked'}> «gross» mit ss (Schweiz)</label>
+    <label class="choice"><input type="radio" name="spelling" value="de" ${p?.spelling==='de'?'checked':''}> «groß» mit ß (Deutschland, Österreich)</label></fieldset>
+  <div class="btn-line"><button class="btn btn-green">${p ? 'Speichern' : "Los geht's!"}</button>
     ${game.players.list.length?'<button type="button" class="btn btn-secondary" data-action="cancel-new">Abbrechen</button>':''}</div>
 </form>`;
 
 addScreen('home', {render(){
   const list = game.players.list;
-  const open = creating || !list.length;
+  const edited = find(editing), open = creating || edited || !list.length;
   $('#screen-home').innerHTML = `
     <div class="home-main">
     <h1 class="home-logo">Galactic Typer</h1>
     <p class="home-sub">Lerne tippen, baue deine Rakete und flieg bis zum Saturn.</p>
-    ${open ? form() : `<h2 class="sub-title">Wer spielt?</h2>
+    ${open ? form(edited) : `<h2 class="sub-title">Wer spielt?</h2>
       <div class="players">${list.map(playerCard).join('')}
         <button class="player-card player-new" data-action="new-player"><span class="player-avatar"><i class="i i-plus"></i></span>Neuer Spieler</button></div>`}
     <div class="home-foot">
       <button class="btn btn-secondary btn-sm" data-action="import"><i class="i i-folder"></i> Spielstand laden</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <p><i class="i i-lock"></i> <b>Auf dem Server wird nichts gespeichert.</b> Name und Spielstand bleiben nur in diesem Browser. Löschst du die Browserdaten, ist alles weg. Sichere deinen Spielstand darum ab und zu!</p>
+      <p><i class="i i-lock"></i> <b>Auf dem Server wird nichts gespeichert.</b> Name und Spielstand bleiben nur in diesem Browser. Löschst du die Browserdaten, ist alles weg.</p>
+      <div class="save-help"><b>So sicherst du deinen Spielstand:</b>
+        <ol><li>Klicke oben bei deinem Namen auf <kbd aria-label="Mehr"><i class="i i-gear"></i></kbd> und dann auf «Spielstand sichern».</li>
+        <li>Dein Browser lädt eine Datei herunter, meist in den Ordner «Downloads». Bewahre sie gut auf.</li>
+        <li>Willst du ihn zurückholen, klicke auf «Spielstand laden» und wähle die Datei. Das geht auch an einem anderen Computer.</li></ol></div>
       <div id="persist" hidden>
         <p>Dein Browser darf den Spielstand löschen, wenn der Speicher knapp wird.</p>
         <button class="btn btn-secondary btn-sm" data-action="persist">Spielstand dauerhaft behalten</button>
@@ -60,22 +66,29 @@ addScreen('home', {render(){
     e.preventDefault();
     const d = new FormData(e.target), name = d.get('name').trim();
     if(!name) return;
-    const p = storage.addPlayer(game.players, {name, avatar:d.get('avatar'), spelling:d.get('spelling')});
+    const values = {name, avatar:d.get('avatar'), spelling:d.get('spelling')};
+    if(edited){
+      storage.updatePlayer(game.players, edited.id, values);
+      if(game.player) game.player = find(game.player.id) || null;
+      editing = null;
+      refresh();
+      toast('Gespeichert!');
+      return;
+    }
+    const p = storage.addPlayer(game.players, values);
     creating = false;
     askPersist();
     selectPlayer(p.id);
     show('map');
   });
   $('#import-file').addEventListener('change', importFile);
-}, leave(){ creating = false; }});
+}, leave(){ creating = false; editing = null; }});
 
 const find = id => game.players.list.find(p => p.id===id);
 onAction('play', ({id}) => { askPersist(); selectPlayer(id); game.player ? show('map') : refresh(); });
 onAction('new-player', () => { creating = true; refresh(); $('#new-player input').focus(); });
-onAction('cancel-new', () => { creating = false; refresh(); });
-onAction('spelling', ({id}) => { storage.updatePlayer(game.players, id, {spelling:find(id).spelling==='de'?'ch':'de'});
-  if(game.player) game.player = find(game.player.id);
-  refresh(); });
+onAction('edit-player', ({id}) => { editing = id; refresh(); $('#new-player input').select(); });
+onAction('cancel-new', () => { creating = false; editing = null; refresh(); });
 onAction('remove', ({id}) => {
   const p = find(id);
   if(!confirm(`«${p.name}» mit allen Sternen und Credits löschen? Das lässt sich nicht rückgängig machen.`)) return;
@@ -95,7 +108,7 @@ export function exportPlayer(p){
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   if(p.id===game.player?.id){ game.state.lastExport = Date.now(); save(); }
-  toast('Spielstand gesichert!');
+  toast('Gesichert! Die Datei liegt meist im Ordner «Downloads».');
 }
 
 // Ein geladener Stand wird immer ein eigener Spieler, so wird nie etwas überschrieben
