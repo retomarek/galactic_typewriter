@@ -22,7 +22,7 @@ Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet
 - Nur relative Pfade: Das Spiel liegt auf GitHub Pages in einem Unterordner.
 - **Spielstände nie entwerten.** IDs von Lektionen, Teilen und Missionen bleiben gleich. Ändert sich das Format, auch nur um ein Feld, kommt in `js/core/storage.js` ein Schritt zu `MIGRATIONS` dazu und in `tests/storage.test.js` ein Beispiel bei `SAVES`. Ein Test schlägt fehl, wenn das vergessen geht. Vor der Umwandlung legt das Spiel eine Kopie im Browser ab.
 - Eine Lektion darf nur Tasten verlangen, die schon gelernt wurden. Das prüfen die Tests.
-- Aussehen: das Design «Flugplan», ein helles Blatt mit Haarlinien und nachtblauen Fenstern ins All. Farben, Schriften und Abstände stehen als Variablen in `css/base.css`, die Grundsätze in `.claude/agents/spiel-layout.md`. `node tests/browser.js --shots` legt Bilder der wichtigsten Bildschirme in sechs Fenstergrössen nach `tests/shots/`.
+- Aussehen: das Design «Flugplan», ein helles Blatt mit Haarlinien und nachtblauen Fenstern ins All. Farben, Schriften und Abstände stehen als Variablen in `css/base.css`, die Grundsätze in `.claude/agents/spiel-layout.md`. `node tests/browser.js --shots` legt Bilder der wichtigsten Bildschirme in acht Fenstergrössen nach `tests/shots/`.
 
 ## Neue Mission
 

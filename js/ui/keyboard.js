@@ -28,11 +28,14 @@ export function keyboardHtml(lesson, variant, marks={}){
   const fingers = lesson.useNumpad ? NUMPAD_FINGER_MAP : {...FINGER_MAP, ...SIGN_FINGERS};
   const home = lesson.useNumpad ? ['5'] : ['f','j'], known = knownKeys(lesson);
   const key = (k, label=k, cls='') => `<div class="key ${fingers[k]?`finger-${fingers[k]}`:''} ${lesson.useNumpad || known.has(k.toLowerCase())?'key-known':''} ${marks[k]?`mark-${marks[k]}`:''} ${home.includes(k)?'key-home':''} ${cls}">${label==='ß'?'<i>ß</i>':label}</div>`;
-  const shift = side => `<div class="key key-wide ${known.has('shift')?'key-known':''} ${marks[side]||marks.Shift?`mark-${marks[side]||marks.Shift}`:''}">Shift</div>`;
+  const shift = side => `<div class="key key-shift ${side==='ShiftL'?'':'key-shift-r'} ${known.has('shift')?'key-known':''} ${marks[side]||marks.Shift?`mark-${marks[side]||marks.Shift}`:''}">Shift</div>`;
   const list = rows(lesson,variant);
-  let html = list.map((r,i) => `<div class="key-row ${rowClass(list,i)}">${r.map(k => key(k,k,lesson.useNumpad && k==='0'?'key-zero':'')).join('')}</div>`).join('');
-  if(!lesson.useNumpad) html += `<div class="key-row row-space">${shift('ShiftL')}${key(' ','Leertaste','key-space')}${shift('ShiftR')}</div>`;
-  return `<div class="keyboard ${lesson.useNumpad?'numpad':''} ${list.length===4 && !lesson.useNumpad?'has-num':''}" aria-hidden="true">${html}</div>`;
+  // Shift steht wie in echt links und rechts in der untersten Buchstabenreihe, zwischen Shift und Y liegt noch die Taste <
+  const row = r => r.map(k => key(k,k,lesson.useNumpad && k==='0'?'key-zero':'')).join('');
+  const html = lesson.useNumpad ? list.map(r => `<div class="key-row">${row(r)}</div>`).join('')
+    : list.map((r,i) => `<div class="key-row ${rowClass(list,i)}">${i===list.length-1 ? shift('ShiftL')+'<div class="key">&lt;</div>'+row(r)+shift('ShiftR') : row(r)}</div>`).join('')
+      +`<div class="key-row row-space">${key(' ','Leertaste','key-space')}</div>`;
+  return `<div class="keyboard ${lesson.useNumpad?'numpad':'full'} ${list.length===4 && !lesson.useNumpad?'has-num':''}" aria-hidden="true">${html}</div>`;
 }
 
 // Fehler-Karte: je mehr Fehler, desto röter

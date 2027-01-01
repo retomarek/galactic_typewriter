@@ -55,11 +55,11 @@ export const LESSONS = [
   {
     id:6, stage:'Heimreihe',
     title:'Erster Orbit',
-    subtitle:'Wörter mit der Heimreihe',
-    newKeys:[],
-    intro:'Du kennst jetzt alle Heimreihen-Tasten! Übe echte Wörter. Schaue auf den Bildschirm – nicht auf die Tastatur!',
-    practiceText:'fall das glas lag da half sag lös öd ja als all fad falls',
-    testText:'da das lös das da das las ja las ja öd ja lös da das falls als fad',
+    subtitle:'Neu: Ä, dazu Wörter mit der ganzen Heimreihe',
+    newKeys:['ä'],
+    intro:'<b>Ä</b> tippt dein rechter Kleinfinger: Es liegt gleich rechts neben dem Ö. Strecke den Finger hin und kehre dann zum Ö zurück. Jetzt kennst du <b>alle Tasten der Heimreihe</b>! Schaue auf den Bildschirm, nicht auf die Tastatur.',
+    practiceText:'öäö äöä jäh säg käs fäll das glas lag da half lös öd ja all fad',
+    testText:'jäh das lös säg da das käs las ja öd lös fäll das falls als fad äöä',
     wpmVisible:false, minAcc:80
   },
   {
@@ -68,8 +68,8 @@ export const LESSONS = [
     subtitle:'Zeige was du kannst!',
     newKeys:[],
     intro:'Das ist dein erster grosser Test! Tippe so genau wie möglich. Geschwindigkeit kommt später – jetzt zählt Genauigkeit!',
-    practiceText:'fj dk sl gh aö als das fall saal glas half öl lös sag',
-    testText:'das glas lag da half als ja öl lös fad falls saal all das öd la',
+    practiceText:'fj dk sl gh aö öä als das fall jäh saal glas half öl lös säg',
+    testText:'das glas lag da jäh half als ja öl lös säg fad falls saal käs das öd la',
     wpmVisible:true, minAcc:80,
     isTest:true
   },
@@ -177,10 +177,10 @@ export const LESSONS = [
   {
     id:18, stage:'Untere Reihe',
     title:'Nebel-Zone',
-    subtitle:'Neu: B und Ä',
-    newKeys:['b','ä'],
-    intro:'<b>B</b> tippt dein linker Zeigefinger (unter V). <b>Ä</b> tippt dein rechter Kleinfinger (neben Ö). Jetzt: <b>bald</b>, <b>bär</b>, <b>spät</b>!',
-    practiceText:'fvf fbf öäö bald bitte aber bei halb bär ärger spät wäre käme',
+    subtitle:'Neu: B',
+    newKeys:['b'],
+    intro:'<b>B</b> tippt dein linker Zeigefinger (rechts neben V). Streck ihn weit nach rechts! Dazu kommen viele Wörter mit <b>Ä</b>: <b>bald</b>, <b>bär</b>, <b>spät</b>!',
+    practiceText:'fvf fbf fbf bald bitte aber bei halb bär ärger spät wäre käme',
     testText:'bald bitte aber bei halb bär ärger spät wäre käme nähe bäume wärme sätze',
     wpmVisible:true, minAcc:78
   },

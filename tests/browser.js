@@ -334,7 +334,7 @@ const guide = () => step('Übung zeigt die nächste Taste und den Finger, Test u
     await key('d'); await q.waitForTimeout(200); assert.equal(await marks(), 'd', 'Doppelbuchstabe bleibt markiert');
     for(const k of 'dd') await key(k); await q.waitForTimeout(200); assert.deepEqual([await marks(), await fingers()], ['Leertaste','thumb,thumb']);
     await at(26,'practice'); for(const k of 'der ') await key(k); await q.waitForTimeout(200);
-    assert.deepEqual([await marks(), await fingers()], ['m,Shift','lp,ri'], 'Grossbuchstabe mit Shift der anderen Hand');
+    assert.deepEqual([await marks(), await fingers()], ['Shift,m','lp,ri'], 'Grossbuchstabe mit Shift der anderen Hand');
     await shot(q,'53-naechste-taste');
     for(const [spelling,want] of [['ch','!,Shift'],['de','1,Shift']]){
       await at(31,'practice',spelling); for(const k of 'Hallo Erde') await key(k); await q.waitForTimeout(200);
@@ -403,10 +403,10 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
 });
 
 // Nur mit --shots: die Bildschirme in allen Fenstergrössen
-const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
+const sizes = () => step('Bilder in acht Fenstergrössen', async () => {
   if(!SHOTS) return;
   const show = (q, ...a) => q.evaluate(async a => (await import('./js/ui/dom.js')).show(...a), a);
-  await Promise.all([[1366,768],[1440,900],[1920,1080],[2560,1440],[3440,1440],[911,512]].map(async ([width,height]) => {
+  await Promise.all([[1366,768],[1440,900],[1920,1080],[2560,1440],[3440,1440],[911,512],[1280,1024],[1024,768]].map(async ([width,height]) => {
     const home = await open({width,height}); await shot(home,`w${width}-start`); await home.close();
     const q = await open({width,height},'?test=1');
     await shot(q,`w${width}-karte`);
@@ -414,6 +414,8 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
     await show(q,'lesson',{id:10}); await shot(q,`w${width}-erklaerung`);
     await show(q,'lesson',{id:10,mode:'practice'}); await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor'); await q.keyboard.press('f'); await q.keyboard.press('x');
     await shot(q,`w${width}-uebung`);
+    const clash = await q.evaluate(() => { const k = document.querySelector('.keyboard').getBoundingClientRect(); return k.left<0 || k.right>innerWidth || [...document.querySelectorAll('.hand')].filter(h => h.getBoundingClientRect().width).some(h => { const r = h.getBoundingClientRect(); return r.right>k.left+1 && r.left<k.right-1; }); });
+    if(clash) problems.push(`w${width}: Tastatur und Hände überlappen`);
     await show(q,'lesson',{id:10,mode:'blind'}); await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
     await shot(q,`w${width}-blindflug`);
     await q.close();

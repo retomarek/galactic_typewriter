@@ -151,7 +151,7 @@
 #screen-lesson.active{min-height:min(100vh,68rem);grid-template-rows:auto auto minmax(min-content,1fr) auto auto;}
 .lesson-header{display:flex;align-items:baseline;gap:1.5rem;padding:1.5rem 0 .875rem;white-space:nowrap;}
 .lesson-title{font-size:2rem;letter-spacing:-.02em;}
-.lesson-title span{font-weight:400;color:var(--ink-2);}
+.lesson-title span{margin-right:.35em;font-weight:400;color:var(--ink-2);}
 .lesson-subtitle{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;}
 .phase-indicator,.lesson-header>.phase-label{margin-left:auto;}
 .lesson-header>.phase-label{font-weight:600;}
@@ -181,7 +181,7 @@
 .caps-warning[hidden]{display:none;}
 
 .lesson-deck{display:flex;justify-content:center;align-items:flex-end;gap:3rem;padding:1.5rem 0 1.25rem;border-top:1px solid var(--line);}
-#below{flex:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:calc(11.75*(var(--key) + var(--gap)) - var(--gap));min-height:calc(4*var(--key) + 3*var(--gap));}
+#below{flex:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:calc(14.5*(var(--key) + var(--gap)) - var(--gap));min-height:calc(4*var(--key) + 3*var(--gap));}
 .deck-numpad #below{width:auto;}
 .hand-slot{flex:none;position:relative;font-size:.875rem;line-height:1;color:var(--ink-2);}
 .hand-slot figcaption{position:absolute;bottom:14%;left:0;width:86%;text-align:center;}
@@ -203,7 +203,9 @@
 /* Reihenversatz wie auf der echten Tastatur: A eine Vierteltaste rechts von Q, Y eine halbe rechts von A */
 .row-home{--o:.25;} .row-bottom{--o:.75;}
 .has-num .row-top{--o:.5;} .has-num .row-home{--o:.75;} .has-num .row-bottom{--o:1.25;}
-.row-space{justify-content:center;}
+/* Ganze Tastatur mit Shift: Abstände vom linken Rand in Tastenbreiten, wie auf einer echten */
+.full{--u:calc(var(--key) + var(--gap));} .full .row-num{--o:1;} .full .row-top{--o:1.5;} .full .row-home{--o:1.75;} .full .row-bottom{--o:0;} .full .row-space{--o:3.75;}
+.key.key-shift{width:calc(1.25*var(--u) - var(--gap));text-transform:none;font-size:.8125rem;} .key.key-shift-r{width:calc(2.25*var(--u) - var(--gap));font-size:inherit;} .key.key-space{width:calc(6.25*var(--u) - var(--gap));text-transform:none;}
 .key{position:relative;flex:none;width:var(--key);height:var(--key);display:grid;place-items:center;border:1px solid var(--line-2);border-radius:.25rem;background:var(--white);color:var(--ink);text-transform:uppercase;}
 .key i{font-style:normal;text-transform:none;}
 .finger-lp{--f:#f2786a;}.finger-lr{--f:#f7a84a;}.finger-lm{--f:#f4d35e;}.finger-li{--f:#7fcf97;}.finger-ri{--f:#6cc5d6;}.finger-rm{--f:#93aaf2;}.finger-rr{--f:#cf9fe6;}.finger-rp{--f:#f29bbb;}
@@ -212,7 +214,6 @@
 .key.key-known[class*=finger-]{background:color-mix(in srgb,var(--f) 45%,#fff);border-color:color-mix(in srgb,var(--f) 55%,var(--ink));}
 .key.key-known::before,.key.mark-new::before,.key.mark-bad::before{display:none;}
 .key-home::after{content:'';position:absolute;bottom:.4375rem;width:.625rem;height:2px;background:currentColor;}
-.key-wide{width:calc(2*var(--key) + var(--gap));text-transform:none;} .key-space{width:calc(6*var(--key) + 5*var(--gap));text-transform:none;}
 .numpad .key-zero{width:calc(2*var(--key) + var(--gap));}
 .keyboard .key.mark-new{background:var(--ink);border-color:var(--ink);color:var(--white);}
 .keyboard .key.mark-ok{border:2px solid var(--ink);transform:translateY(1px);}
@@ -248,12 +249,15 @@
   .lesson-title{font-size:1.5rem;} .lesson-header{padding:1rem 0 .5rem;} .lesson-stage{padding:1rem 0 1.5rem;} .lesson-deck{padding:1rem 0 .75rem;gap:2rem;}
   .intro-side{gap:1rem;} .intro-key-card{width:5rem;} .intro-key-letter{height:5rem;font-size:3rem;} .done-box h2{font-size:1.5rem;}
 }
+/* Tastatur samt Shift und beide Hände brauchen Breite */
+@media (max-width:1420px) and (min-height:641px){:root{--key:2.75rem;--hand:10rem;}.lesson-deck{gap:2rem;}}
+@media (max-width:1180px) and (min-height:641px){:root{--key:2.5rem;--hand:7rem;}.lesson-deck{gap:1rem;}}
 @media (max-height:640px){
   :root{--key:1.75rem;--gap:.3125rem;--type:1.125rem;}
   .hand-slot,.lesson-subtitle{display:none;} .lesson-title{font-size:1.25rem;} .lesson-header{padding:.625rem 0 .25rem;} .lesson-stage{padding:.5rem 0 1rem;} .lesson-deck{padding:.75rem 0 .5rem;}
   .intro-text,.finger-check,.blind-tip,.done-box p{font-size:1rem;} .finger-check{gap:.375rem;} .finger-check h2{font-size:1.375rem;} .intro-side{gap:.75rem;}
   .intro-key-card{width:5.5rem;} .intro-key-letter{width:3.5rem;height:3.5rem;font-size:2rem;} .intro-keys{gap:.75rem;}
-  .keyboard{font-size:.875rem;} .key[class*=finger-]::before{inset:auto .1875rem .125rem;height:2px;} .key-home::after{bottom:.1875rem;width:.5rem;height:1.5px;} .key-known.key-home::after{bottom:.125rem;} .done-box h2{font-size:1.25rem;} .done-box .btn-line{margin-top:.25rem;}
+  .keyboard{font-size:.875rem;} .key.key-shift:not(.key-shift-r){font-size:.625rem;} .key[class*=finger-]::before{inset:auto .1875rem .125rem;height:2px;} .key-home::after{bottom:.1875rem;width:.5rem;height:1.5px;} .key-known.key-home::after{bottom:.125rem;} .done-box h2{font-size:1.25rem;} .done-box .btn-line{margin-top:.25rem;}
   .lesson-tools .hint{display:none;} .lesson-tools .hint:only-child{display:block;}
   #screen-lesson{padding-bottom:.25rem;} .lesson-stage{min-height:calc(var(--type)*6.4 + 1.5rem);} .intro-side{grid-column:1/9;} .intro-keys{grid-column:9/-1;} .intro-preview{display:none;} .intro-side:has(+.intro-preview){grid-column:1/-1;} .intro-text{max-width:none;line-height:1.35;}
 }
