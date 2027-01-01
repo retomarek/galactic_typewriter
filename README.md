@@ -43,7 +43,7 @@ Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. Nur der Test 
 
 Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen dir drei Dinge:
 
-- **Fingercheck:** Vor jeder Runde legst du die Zeigefinger auf die Noppen von F und J.
+- **Fingercheck:** Vor jeder Runde drückst du einmal F und J mit den Zeigefingern, dann geht es los. Die kleinen Noppen helfen dir, sie ohne Hinschauen zu finden.
 - **Blindflug:** Ab 2 Sternen kannst du den Test ohne Bildschirm-Tastatur machen. Du siehst nur, welcher Finger dran ist. Leg ein Tuch über deine Hände! Ab 85 % gibt es einmal pro Lektion ein Abzeichen und 50 Credits.
 - **Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung.
 

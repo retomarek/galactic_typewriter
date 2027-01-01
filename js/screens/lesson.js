@@ -121,13 +121,15 @@ function start(m){
   drawCheck();
 }
 
-// Fingercheck: bringt die Hände in Position und die Augen auf den Bildschirm
-function drawCheck(){
+// Fingercheck: bringt die Hände in Position und die Augen auf den Bildschirm. Der Titel sagt immer, was jetzt zu drücken ist.
+function drawCheck(wrong){
   const keys = homeKeys(), marks = Object.fromEntries(keys.map(k => [k,checked.has(k)?'ok':'new']));
-  $('#display').innerHTML = `<div class="finger-check">
-    <p><b>Fingercheck!</b> ${lesson.useNumpad?'Spürst du die Noppe auf der 5? Leg den Mittelfinger darauf.':'Spürst du die kleinen Noppen auf F und J? Leg die Zeigefinger darauf.'}</p>
+  const left = keys.filter(k => !checked.has(k)).map(k => k.toUpperCase());
+  const title = !left.length ? 'Los geht\'s!' : checked.size ? `Gut! Drücke jetzt noch ${left[0]}` : wrong ? `Drücke zuerst ${left.join(' und ')}` : `Drücke ${left.join(' und ')}, dann geht es los`;
+  $('#display').innerHTML = `<div class="finger-check" role="status">
+    <h2>${title}</h2>
     <div>${keys.map(k => `<kbd class="${checked.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
-    <p>Augen auf den Bildschirm. Drücke ${keys.map(k => k.toUpperCase()).join(' und ')}, dann geht es los.</p>
+    <p>${lesson.useNumpad?'Nimm den Mittelfinger. Auf der 5 spürst du eine kleine Noppe, so findest du sie ohne hinzuschauen.':'Nimm die beiden Zeigefinger. Auf F und J spürst du kleine Noppen, so findest du sie ohne hinzuschauen.'}</p>
     ${lesson.useNumpad?'<p class="small">Passiert nichts? Drücke einmal die Taste <b>Num</b>. Kein Nummernblock? Nimm die Zahlen oben auf der Tastatur.</p>':''}</div>`;
   $('#below').innerHTML = mode==='blind' ? `<div class="blind-tip"><i class="i i-blind"></i> Im Blindflug ist die Tastatur weg. Leg ein Tuch über deine Hände, wenn du magst!<br>
     Ab ${BLIND_MIN_ACC} % bekommst du beim ersten Mal ein Abzeichen und ${BLIND_CREDITS} Credits.</div>` : keyboardHtml(lesson,game.player.spelling,marks);
@@ -183,7 +185,7 @@ document.addEventListener('keydown', e => {
   document.activeElement?.blur();
   if(phase==='check'){
     const k = e.key.toLowerCase();
-    if(!homeKeys().includes(k)) return;
+    if(!homeKeys().includes(k)) return drawCheck(true);
     checked.add(k);
     drawCheck();
     if(checked.size===homeKeys().length){ phase = 'type'; endTimer = setTimeout(() => { drawText(); drawKeyboard(hint()); }, 250); }

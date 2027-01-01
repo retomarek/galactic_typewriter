@@ -73,7 +73,11 @@ async function journey(){
     await shot(p,'03-erklaerung');
     await p.keyboard.press('Enter');
     await shot(p,'04-fingercheck');
-    await p.keyboard.press('f'); await p.keyboard.press('j');
+    const title = () => p.textContent('.finger-check h2');
+    assert.equal(await title(), 'Drücke F und J, dann geht es los');
+    await p.keyboard.press('x'); assert.equal(await title(), 'Drücke zuerst F und J');
+    await p.keyboard.press('f'); assert.equal(await title(), 'Gut! Drücke jetzt noch J');
+    await shot(p,'04-fingercheck-f'); await p.keyboard.press('j');
     await p.waitForSelector('.char-cursor');
     await p.keyboard.press('f'); await p.keyboard.press('x');
     await shot(p,'05-uebung');

@@ -7,7 +7,7 @@ import { partArt, poster, starArt } from '../ui/art.js';
 import { $, addScreen } from '../ui/dom.js';
 
 const STEPS = [
-  ['Lektion tippen','Zuerst lernst du die Tasten, dann übst du, dann kommt der Test.','<div class="help-keys"><kbd>F</kbd><kbd>J</kbd></div>'],
+  ['Lektion tippen','Drücke F und J, schon geht es los. Zuerst übst du, dann kommt der Test.','<div class="help-keys"><kbd>F</kbd><kbd>J</kbd></div>'],
   ['Belohnung holen','Für jeden bestandenen Test gibt es Sterne, Credits und ein Ticket.',`<div class="help-stars">${starArt(true).repeat(3)}</div>`],
   ['Rakete bauen','Mit den Credits kaufst du im Shop Teile für deine Rakete.',`<div class="help-rocket">${['payload_capsule','tank_small','engine_small'].map(partArt).join('')}</div>`],
   ['Mission fliegen','Ein Ticket, ein Flug: So kommst du Schritt für Schritt bis zum Saturn.',`<div class="help-poster">${poster('saturn')}</div>`],

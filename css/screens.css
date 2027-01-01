@@ -168,7 +168,7 @@
 .char-wrong{background:var(--red);color:var(--white);}
 .char-cursor{background:var(--ink);color:var(--paper);}
 .finger-check{display:grid;gap:.75rem;justify-items:start;font:400 1.125rem/1.5 var(--font);}
-.finger-check p:first-child>b{display:block;font-size:1.25rem;letter-spacing:-.01em;}
+.finger-check h2{font-size:1.75rem;font-weight:600;letter-spacing:-.02em;line-height:1.2;}
 .finger-check div{display:flex;gap:var(--gap);}
 .finger-check kbd{display:grid;place-items:center;width:var(--key);height:var(--key);padding:0;border-color:var(--ink);background:var(--ink);color:var(--white);font-size:1.125rem;}
 .finger-check kbd.ok{background:var(--white);color:var(--ink);border-width:2px;transform:translateY(1px);}
@@ -247,7 +247,7 @@
 @media (max-height:640px){
   :root{--key:1.75rem;--gap:.3125rem;--type:1.125rem;}
   .hand-slot,.lesson-subtitle{display:none;} .lesson-title{font-size:1.25rem;} .lesson-header{padding:.625rem 0 .25rem;} .lesson-stage{padding:.5rem 0 1rem;} .lesson-deck{padding:.75rem 0 .5rem;}
-  .intro-text,.finger-check,.blind-tip,.done-box p{font-size:1rem;} .finger-check{gap:.375rem;} .finger-check p:first-child>b{font-size:1.125rem;} .intro-side{gap:.75rem;}
+  .intro-text,.finger-check,.blind-tip,.done-box p{font-size:1rem;} .finger-check{gap:.375rem;} .finger-check h2{font-size:1.375rem;} .intro-side{gap:.75rem;}
   .intro-key-card{width:5.5rem;} .intro-key-letter{width:3.5rem;height:3.5rem;font-size:2rem;} .intro-keys{gap:.75rem;}
   .keyboard{font-size:.875rem;} .key[class*=finger-]::before{inset:auto .1875rem .125rem;height:2px;} .key-home::after{bottom:.1875rem;width:.5rem;height:1.5px;} .key-known.key-home::after{bottom:.125rem;} .done-box h2{font-size:1.25rem;} .done-box .btn-line{margin-top:.25rem;}
   .lesson-tools .hint{display:none;} .lesson-tools .hint:only-child{display:block;}
