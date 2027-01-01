@@ -6,6 +6,7 @@ import { poster } from '../../ui/art.js';
 import { $, esc, show } from '../../ui/dom.js';
 import { clock } from '../../screens/mission.js';
 import { MISSIONS } from '../../data/missions.js';
+import { GALLERY, quizItems } from '../../data/gallery.js';
 import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
 import { FingerCheck } from '../finger-check.js';
 import { TYPED } from './sim.js';
@@ -31,9 +32,10 @@ const KINDS = {
     steps:['Major Tom wartet beim Saturn auf dich. Bring ihn in <b>drei Etappen</b> nach Hause.','Tippe den Text ab. Jede richtige Taste bringt euch näher zur Erde.','<b>Jeder Fehler</b> kostet Schild. Nach jeder Etappe lädt er sich auf.','In der Lufthülle wird es heiss. Tippe <b>im Takt</b>, bis der Fallschirm aufgeht.'],
     brief:() => `${esc(major(game.player.name))}, du kannst alle Tasten. Ihr schafft das!`},
   gallery: {
-    render:sky, text:(chars,lesson,variant,m) => galleryNames(m.flight.set,lesson,variant), label:'Geschafft', value:s => `${s.index+(s.showing||s.over?1:0)} von ${s.ends.length}`, bad:() => false,
+    render:sky, text:(chars,lesson,variant,m) => galleryNames(m.items,lesson,variant), label:'Geschafft', value:s => `${s.index+(s.showing||s.over?1:0)} von ${s.ends.length}`, bad:() => false,
     tip:() => ['',''],
     steps:['Du siehst zuerst nur Sterne oder ein dunkles Bild.','Tippe den Namen ab, der unten steht.','Ist er richtig, <b>erscheint das Bild</b>, und du erfährst mehr darüber.','Schau es dir in Ruhe an. Mit der Leertaste geht es weiter.'],
+    quiz:['Du siehst ein Bild, das du schon kennst. Der Name fehlt.','Der erste Buchstabe steht da. <b>Tippe den Namen aus dem Kopf.</b>','Vergessen? Tippe einfach etwas. Nach einem Fehler siehst du den richtigen Buchstaben.'],
     brief:'Die Ausbildung kostet kein Ticket, und du kannst nicht durchfallen.'},
   asteroids: {
     render:renderAsteroids, label:'Schilde', value:s => `${s.shields} von ${s.cfg.shields}`, bad:s => s.shields<2,
@@ -47,6 +49,8 @@ export class TypedGame {
     const f = mission.flight, variant = game.player.spelling, lesson = Math.max(mission.lesson, reachedLesson(game.state));
     this.mission = mission;
     this.kind = KINDS[f.type];
+    if(mission.training) mission = {...mission, items:f.quiz ? quizItems() : GALLERY[f.set].items};
+    this.items = mission.items;
     this.sim = new TYPED[f.type](f, {pace:typicalPace(game.state), record:game.state.bestTimes[mission.id]||0,
       text:this.kind.text?.(f.chars,lesson,variant,mission), words:missionWords(lesson,variant)});
     this.canvas = $('#play-canvas');
@@ -61,7 +65,7 @@ export class TypedGame {
     this.buildUI();
     this.resize();
     this.briefing = !!briefing;
-    const steps = mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : [...this.kind.steps];
+    const steps = mission.intro ? [mission.intro, ...this.kind.steps.slice(1)] : [...(f.quiz ? this.kind.quiz : this.kind.steps)];
     if(f.burn) steps[3] = 'Der Sturm ist fast so schnell, <b>wie du sonst tippst</b>. Holt er dich ein, verbrennt deine Rakete.';
     if(briefing) showBriefing(mission, steps, typeof this.kind.brief==='function' ? this.kind.brief() : this.kind.brief, () => { this.briefing = false; this.ready(); });
     else this.ready();
@@ -119,12 +123,14 @@ export class TypedGame {
     if(coach) this.top = coach.getBoundingClientRect().bottom*k;
     this.floor = $('#typed-line, #fly-deck').getBoundingClientRect().top*k;
   }
+  veil(c){ return c; }   // im Quiz verdeckt
   updateUI(){
     const s = this.sim, line = $('#typed-line');
-    if(line && this.shownPos!==s.pos){
-      this.shownPos = s.pos;
-      const [from,to] = s.line || [0,s.text.length];
-      line.innerHTML = `<span class="char-correct">${esc(s.text.slice(from,s.pos))}</span>${s.next===undefined?'':`<span class="char-cursor">${s.next===' '?'&nbsp;':esc(s.next)}</span>`}<span>${esc(s.text.slice(s.pos+1,to))}</span>`;
+    const [from,to] = s.line || [0,s.text?.length], state = `${from}/${s.pos}/${!!s.peek}`;
+    if(line && this.shownLine!==state){   // auch beim Wechsel der Zeile neu zeichnen, nicht erst beim nächsten Buchstaben
+      this.shownLine = state;
+      const show = [...s.text.slice(s.pos,to)].map((c,i) => this.veil(c,i)).join(''), at = show[0];
+      line.innerHTML = `<span class="char-correct">${esc(s.text.slice(from,s.pos))}</span>${s.next===undefined?'':`<span class="char-cursor">${!at || at===' '?'&nbsp;':esc(at)}</span>`}<span>${esc(show.slice(1))}</span>`;
     }
     const set = (sel, text) => { const el = $(sel); if(el && el.textContent!==text) el.textContent = text; };
     const [goal,tip] = this.kind.tip(s), bad = this.kind.bad(s);

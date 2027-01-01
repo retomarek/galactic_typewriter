@@ -20,14 +20,14 @@ const KINDS = [
   ['telescope','Funkspruch','Tippe genau, dann wird ein verrauschtes Bild klar.'],
   ['asteroid','Asteroidenfeld','Tippe die Wörter auf den Brocken, bevor sie dich treffen.'],
   ['mars','Wettflug','Tippe schneller, als der Sandsturm fliegt.'],
-  ['stars','Ausbildung','Tippe Namen von Sternbildern, Raketen und Pionieren, dann siehst du ihr Bild.'],
+  ['stars','Ausbildung','Tippe Namen von Planeten, Sternbildern oder Tieren, dann siehst du ihr Bild.'],
   ['home','Heimflug','Das Finale: Bring Major Tom vom Saturn zurück zur Erde.'],
 ];
 
 const topics = () => [
   ['Sterne','Sterne zeigen dir, wie gut du eine Lektion abgeschlossen hast: 1 Stern heisst bestanden, 2 Sterne gibt es ab 85 % Genauigkeit, 3 Sterne ab 95 %. In der Übersicht siehst du so, was du schon gut kannst und was du noch üben solltest. Du kannst jede Lektion wiederholen. Neue Credits gibt es, wenn du mehr Sterne holst als vorher. Kaufen kannst du mit Sternen nichts.'],
   ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Nur ältere Lektionen, in denen du schon 3 Sterne hast, geben keins mehr. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
-  ['Ausbildung','Zwischen den Missionen lernst du Sternbilder, Raketen, Bilder von Hubble und Weltraum-Pioniere kennen. Das kostet kein Ticket, und du kannst nicht durchfallen. Danach geht die nächste Mission auf. Anschauen kannst du alles, so oft du willst.'],
+  ['Ausbildung','Zwischen den Missionen lernst du Planeten, Sternbilder, den Raumanzug, Raketen, Bilder von Hubble, Pioniere und Tiere im All kennen. Zum Schluss kommt eine Prüfung: Weisst du die Namen noch? Das kostet kein Ticket, und du kannst nicht durchfallen. Danach geht die nächste Mission auf. Anschauen kannst du alles, so oft du willst.'],
   ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
   ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
   ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem bestandenen Test darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],

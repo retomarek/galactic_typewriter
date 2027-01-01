@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { RadioSim, RaceSim, AsteroidSim, HomeSim, GallerySim, NAME_ERRORS } from '../js/games/typed/sim.js';
 import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, galleryNames } from '../js/games/typed/text.js';
 import { MISSIONS } from '../js/data/missions.js';
-import { GALLERY } from '../js/data/gallery.js';
+import { GALLERY, quizItems } from '../js/data/gallery.js';
 import { CONSTELLATIONS } from '../js/data/constellations.js';
 import { typerLevel } from '../js/games/typer-level.js';
 import { existsSync } from 'node:fs';
@@ -15,7 +15,7 @@ const random = seed => () => { seed = (seed*1664525+1013904223)>>>0; return seed
 const LENGTH = {radio:75, race:80};
 const make = (type, lesson, pace, rnd, variant='ch', cfg={count:5,shields:3}) => type==='asteroids'
   ? new AsteroidSim(cfg,{words:missionWords(lesson,variant),pace,rnd})
-  : type==='gallery' ? new GallerySim({},{text:galleryNames(cfg.set,lesson,variant),pace,rnd})
+  : type==='gallery' ? new GallerySim(cfg,{text:galleryNames(cfg.quiz?quizItems(rnd):GALLERY[cfg.set].items,lesson,variant),pace,rnd})
   : type==='home' ? new HomeSim({},{text:homeText(variant),pace,rnd})
   : type==='race' ? new RaceSim(cfg,{text:raceText(cfg.chars||LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(cfg.chars||LENGTH.radio,lesson,variant,rnd),pace,rnd});
 
@@ -52,7 +52,7 @@ for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','rac
       assert.ok(normal.wins>=95, `normal nur ${normal.wins} %`);
       assert.ok(slow.wins>=70, `langsam nur ${slow.wins} %`);
     }
-    assert.ok(rate(type,lesson,12,{wpm:40,mash:true},flight).wins<=5, 'Drauflostippen');
+    if(!flight.quiz) assert.ok(rate(type,lesson,12,{wpm:40,mash:true},flight).wins<=5, 'Drauflostippen');   // im Quiz darf man raten
   });
 }
 
@@ -77,12 +77,17 @@ test('Sonnensturm: wer sehr langsam tippt, verbrennt. Das übliche Tempo gibt de
 
 test('Ausbildung: Namen sind tippbar, Bilder sind da, viele Fehler beginnen den Namen neu', () => {
   const courses = MISSIONS.filter(m => m.training);
-  assert.deepEqual(courses.map(m => m.flight.set).sort(), Object.keys(GALLERY).sort());
-  for(const m of courses) for(const variant of ['ch','de']) for(const l of [m.lesson,37]) assert.ok(canType(galleryNames(m.flight.set,l,variant).join(''),learnedKeys(l,variant)), m.id);
+  assert.deepEqual(courses.filter(m => !m.flight.quiz).map(m => m.flight.set).sort(), Object.keys(GALLERY).sort());
+  for(const m of courses) for(const variant of ['ch','de']) for(const l of [m.lesson,37]) assert.ok(canType(galleryNames(m.flight.quiz?courses.filter(x => !x.flight.quiz).flatMap(x => GALLERY[x.flight.set].items):GALLERY[m.flight.set].items,l,variant).join(''),learnedKeys(l,variant)), m.id);
   for(const i of Object.values(GALLERY).flatMap(g => g.items)){
-    assert.ok(i.sky ? CONSTELLATIONS[i.sky] : i.img, i.name);
+    if(i.sky) assert.ok(CONSTELLATIONS[i.sky], i.name);
+    if(GALLERY.suit.items.includes(i) || i.name==='Felicette') continue;   // selbst gezeichnet
     if(i.sky!=='wagen') assert.ok(existsSync(new URL(`../assets/bilder/${i.img||i.sky}.webp`,import.meta.url)) && i.by && i.from && i.license, i.name);
   }
+  // Quiz: jede Aufgabe gibt es, ein Fehler zeigt den Buchstaben, der Name beginnt nie von vorn
+  for(let i=0;i<50;i++) assert.ok(quizItems().every(x => x.name && x.fact));
+  const q = make('gallery',35,12,random(2),'ch',{quiz:true}); assert.ok(q.peek); q.press(q.next); assert.ok(!q.peek && q.pos===1);
+  for(let i=0;i<9;i++) q.press('#'); assert.ok(q.peek && q.pos===1);
   const s = make('gallery',19,12,random(2),'ch',{set:'stars'});
   s.press('g'); for(let i=0;i<NAME_ERRORS;i++) s.press('#');
   assert.ok(s.pos===0 && s.restarted);

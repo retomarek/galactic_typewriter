@@ -174,7 +174,7 @@ export class GallerySim extends LineSim {
   constructor(cfg, opts){
     super(cfg,{...opts, text:opts.text.join('')});
     this.ends = opts.text.reduce((list,t) => [...list,(list.at(-1)||0)+t.length],[]);
-    Object.assign(this, {index:0, showing:false, wrong:0, restarted:false});
+    Object.assign(this, {index:0, showing:false, wrong:0, restarted:false, peek:!!cfg.quiz});
   }
   get line(){ return [this.ends[this.index-1]||0, this.ends[this.index]]; }
   get next(){ return this.showing ? ' ' : this.text[this.pos]; }
@@ -183,11 +183,13 @@ export class GallerySim extends LineSim {
     if(this.showing){
       if(key!==' ') return null;
       this.showing = false;
-      if(this.index===this.ends.length-1) this.win(); else this.index++;
+      if(this.index===this.ends.length-1) this.win(); else { this.index++; this.peek = !!this.cfg.quiz; }
       return true;
     }
     const ok = this.count(key===this.next);
-    if(ok) this.pos++;
+    // Quiz: nach einem Fehler sieht man den richtigen Buchstaben. Der erste jedes Namens steht immer da.
+    if(this.cfg.quiz){ this.peek = !ok; if(ok) this.pos++; }
+    else if(ok) this.pos++;
     else if(++this.wrong>=NAME_ERRORS){ this.pos = this.line[0]; this.wrong = 0; this.restarted = true; }
     if(this.pos>=this.ends[this.index]){ this.showing = true; this.wrong = 0; this.restarted = false; }
     return ok;

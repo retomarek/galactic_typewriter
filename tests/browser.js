@@ -195,13 +195,16 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
     for(let i=0; i<900 && !await q.locator('.fly-result').count(); i++){
       const next = await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight()?.sim; if(!s) return null; if(!s.rocks) return s.next; const r = s.target || [...s.rocks].sort((a,b) => a.d-b.d)[0]; return r?.word[s.target?r.typed:0]; });
       if(i===12) await key('#');
-      if(course && next===' ' && await q.locator('.g-pic.open').count()){ const n = (await q.textContent('.g-text small')).match(/\d+/)[0]; assert.ok(await q.evaluate(async () => { const i = document.querySelector('.g-pic img'); return !i || (await i.decode(), i.naturalWidth>300); }), 'Bild lädt'); if(n<4){ await q.waitForTimeout(1700); await shot(q,`28-${id}-${n}`); } }
-      if(next) await key(next); else await q.waitForTimeout(40);
+      if(course && next===' ' && await q.locator('.g-text .btn').count()){ const n = (await q.textContent('.g-text small')).match(/\d+/)[0]; assert.ok(await q.evaluate(async () => { const i = document.querySelector('.g-pic img'); return !i || (await i.decode(), i.naturalWidth>300); }), 'Bild lädt'); if(n<4){ await q.waitForTimeout(1700); await shot(q,`28-${id}-${n}`); } }
+      const wasOpen = course && await q.locator('.g-text .btn').count();
+      if(next) await key(next);
+      if(wasOpen && id!=='quiz' && !await q.evaluate(async () => (await import('./js/screens/play.js')).currentFlight().sim.over)) assert.equal(await q.textContent('#typed-line'), await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight().sim; return s.text.slice(...s.line); }), 'nach dem Weitergehen steht der neue Name da');
+      if(!next) await q.waitForTimeout(40);
       if(i===(course?4:26)) await shot(q,`25-flug-${id}`);
       if(id==='home' && [85,100,140,168].includes(i)){ await q.waitForTimeout(900); await shot(q,`26-heimflug-${i}`); }
     }
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
-    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : course ? /Jetzt kennst|echt/ : /Stark geflogen, Major/);
+    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : course ? /Jetzt kennst|echt|jedes Teil/ : /Stark geflogen, Major/);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     const s = await state(q);
     assert.ok(s.missionsCompleted.includes(id) && (course ? s.tickets===1 : s.bestTimes[id]>0 && s.tickets===0) && s.credits>0);
@@ -500,7 +503,7 @@ const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${widt
 });
 
 const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
-  ...['meteors','telescope','sunstorm','asteroid','mars','signal','home','stars','rockets','hubble','pioneers'].map(typed),
+  ...['meteors','telescope','sunstorm','asteroid','mars','signal','home','stars','rockets','hubble','pioneers','planets','suit','animals','quiz'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
 results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy(), secondLine()]));

@@ -14,7 +14,7 @@
 // intro:  eigener erster Satz der Anleitung bei Tippspielen, chaser = wer beim Wettflug hinterherjagt
 // outro:  Schlusssatz nach jedem Erfolg, {name} ist der Spieler («Major Andri»)
 //   share = Tempo des Sturms als Anteil am üblichen Tempo des Kindes, burn = ganze Strecke im Bild, wer eingeholt wird, verbrennt
-// Ausbildung (training:true, flight.type 'gallery'): Namen abtippen, Bilder anschauen (set aus gallery.js). Ohne Ticket und ohne Rakete,
+// Ausbildung (training:true, flight.type 'gallery'): Namen abtippen, Bilder anschauen (set aus gallery.js, quiz = Bild ist da, der Name fehlt). Ohne Ticket und ohne Rakete,
 //   aber sie muss bestanden sein, bevor die nächste Mission aufgeht. Credits gibt es einmal.
 // look: Aussehen, siehe js/games/flight/render-*.js
 export const RECORD_STEP = 3;
@@ -47,6 +47,9 @@ export const MISSIONS = [
   {id:'comet', name:'Komet', desc:'Ein Komet aus Eis und Staub. Er zieht dich kaum an, darum hilfst du mit ↓ nach.',
    lesson:15, need:{engine:2, tank:3, top:'land'}, reward:350, record:80,
    flight:{type:'land', gravity:.0015, wind:0, pad:150, fuel:125, down:true}, look:{ground:['#cfe3ea','#8fa9b8','#54697a'], far:'sun'}},
+  {id:'planets', name:'Planeten', desc:'Acht Planeten kreisen um die Sonne. Tippe ihre Namen, dann siehst du sie.', training:true,
+   outro:'Jetzt kennst du alle acht Planeten!',
+   lesson:16, need:{}, reward:200, record:0, flight:{type:'gallery', set:'planets'}},
   {id:'asteroid', name:'Asteroid', desc:'Du steckst mitten im Asteroidenfeld. Tippe die Wörter, bevor dich die Brocken treffen.',
    lesson:17, need:{engine:2, tank:3, top:'land'}, reward:350, record:80,
    flight:{type:'asteroids', count:5, shields:3}},
@@ -56,13 +59,16 @@ export const MISSIONS = [
   {id:'mars', name:'Mars', desc:'Ein Sandsturm jagt dich über den Mars. Tippe, so fliegst du ihm davon!',
    lesson:20, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'race', chars:80}},
+  {id:'suit', name:'Raumanzug', desc:'Ohne Anzug überlebst du draussen keine zwei Minuten. Zieh ihn Teil für Teil an!', training:true,
+   outro:'Der Anzug sitzt. Jetzt kennst du jedes Teil!',
+   lesson:22, need:{}, reward:200, record:0, flight:{type:'gallery', set:'suit'}},
   {id:'signal', name:'Major Tom meldet sich', desc:'Ein schwaches Signal von weit draussen. Ist das Major Tom? Tippe den Funkspruch.',
    intro:'Major Tom schickt ein Bild zur Erde, doch der Funk rauscht.',
    hello:true,   // der Funkspruch begrüsst den Spieler mit Namen
    lesson:23, need:{engine:3, tank:3, top:'dock'}, reward:400, record:90,
    flight:{type:'radio', chars:90}},
   {id:'rockets', name:'Raketenkunde', desc:'Welche Raketen gibt es wirklich? Das muss ein Major wissen.', training:true,
-   outro:'Jetzt kennst du acht echte Raketen.',
+   outro:'Jetzt kennst du zehn echte Raketen.',
    lesson:25, need:{}, reward:200, record:0, flight:{type:'gallery', set:'rockets'}},
   {id:'europa', name:'Eismond Europa', desc:'Unter dem Eis liegt ein Ozean. Das Feld ist klein, der Tank auch.',
    lesson:26, need:{engine:3, tank:3, top:'land'}, reward:500, record:100,
@@ -79,6 +85,12 @@ export const MISSIONS = [
   {id:'saturn', name:'Saturn-Station', desc:'Die Meisterprüfung: vier Stopps und starke Drift bei den Ringen.',
    lesson:32, need:{engine:3, tank:3, top:'dock'}, reward:800, record:150,
    flight:{type:'dock', start:600, stops:[400,220,100,25], fuel:80, drift:.0012}, look:{target:'station', planet:'saturn'}},
+  {id:'animals', name:'Tiere im All', desc:'Vor den Menschen flogen Hunde, Affen und eine Katze. Lerne sie kennen!', training:true,
+   outro:'Jetzt kennst du sieben tierische Astronauten.',
+   lesson:33, need:{}, reward:250, record:0, flight:{type:'gallery', set:'animals'}},
+  {id:'quiz', name:'Abschlussprüfung', desc:'Du siehst ein Bild, aber der Name fehlt. Weisst du noch, wie es heisst?', training:true,
+   outro:'Prüfung bestanden! Jetzt kennst du dich im All richtig gut aus.',
+   lesson:35, need:{}, reward:400, record:0, flight:{type:'gallery', set:'quiz', quiz:true}},
   {id:'home', name:'Heimflug mit Major Tom', desc:'Das grosse Finale: Hol Major Tom beim Saturn ab und bring ihn in drei Etappen zur Erde.',
    outro:'Major Tom und {name} sind zu Hause, und die Tochter von Major Tom winkt!',
    lesson:37, need:{engine:3, tank:3, top:'heat'}, reward:1000, record:200,

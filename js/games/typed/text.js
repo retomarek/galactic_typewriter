@@ -2,7 +2,6 @@
 import { learnedKeys, canType, wordsFor } from '../../core/typing.js';
 import { majorTyped } from '../../core/rank.js';
 import { spell } from '../../core/spelling.js';
-import { GALLERY } from '../../data/gallery.js';
 
 // Funksprüche vom Teleskop und von Major Tom. Gezeigt wird nur, was mit den gelernten Tasten tippbar ist.
 const MESSAGES = [
@@ -32,8 +31,8 @@ export const homeText = (variant, name) => HOMEWARD.map(t => spell(t,variant).re
 export const helloText = (variant, name) => `Hallo ${majorTyped(name,variant)} hier ist Major Tom ich sehe den Saturn`;
 
 // Namen der Ausbildung. Solange die Shift-Taste nicht gelernt ist, klein geschrieben.
-export function galleryNames(set, lessonId, variant='ch'){
-  const names = GALLERY[set].items.map(i => spell(i.name,variant));
+export function galleryNames(items, lessonId, variant='ch'){
+  const names = items.map(i => spell(i.name,variant));
   return learnedKeys(lessonId,variant).has('Shift') ? names : names.map(n => n.toLowerCase());
 }
 
