@@ -55,16 +55,16 @@ function surface(c, g, look){
 
   // Landefeld mit Lichtern
   const p = g.toScreen(s.pad.x,0), w = s.pad.w*z;
-  c.fillStyle = '#6ce0a0'; c.fillRect(p.x-w/2,p.y-2,w,Math.max(6,4*z));
-  c.fillStyle = `rgba(108,224,160,${.12+.06*Math.sin(g.time*.005)})`;
+  c.fillStyle = '#6cdc9c'; c.fillRect(p.x-w/2,p.y-2,w,Math.max(6,4*z));
+  c.fillStyle = `rgba(108,220,156,${.12+.06*Math.sin(g.time*.005)})`;
   c.beginPath(); c.moveTo(p.x-w/2,p.y); c.lineTo(p.x-w/2-10,p.y-90); c.lineTo(p.x+w/2+10,p.y-90); c.lineTo(p.x+w/2,p.y); c.fill();
-  c.fillStyle = '#17191c'; c.font = '600 15px "Instrument Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+  c.fillStyle = '#0f1424'; c.font = '500 15px "Instrument Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
   c.fillText('▲ Landefeld', p.x, p.y+10);
 
   // Pfeil zum Landefeld, solange man daneben ist
   if(!s.over && Math.abs(s.padDx)>s.pad.w*.35){
     const q = g.toScreen(s.x,s.y), dir = Math.sign(s.padDx), m = Math.round(Math.abs(s.padDx));
-    c.fillStyle = '#6ce0a0'; c.font = '600 17px "Instrument Sans",sans-serif'; c.textBaseline = 'middle'; c.textAlign = dir>0 ? 'left' : 'right';
+    c.fillStyle = '#6cdc9c'; c.font = '500 17px "Instrument Sans",sans-serif'; c.textBaseline = 'middle'; c.textAlign = dir>0 ? 'left' : 'right';
     c.fillText(dir>0 ? `${m} m →` : `← ${m} m`, q.x+dir*36, q.y);
   }
 }

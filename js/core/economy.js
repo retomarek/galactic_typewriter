@@ -124,11 +124,19 @@ export function landingBonus(speed, fuelPct){
   return {factor:soft.f*fuel.f, lines:[soft.text, fuel.text]};
 }
 
-export function finishFlight(s, mission, {time, speed, fuelPct}){
+// Tippspiele: genaues Tippen lohnt sich
+function typingBonus(accuracy){
+  if(accuracy>=97) return {factor:1.5, lines:[`${accuracy} % genau: 50 % Bonus!`]};
+  if(accuracy>=92) return {factor:1.25, lines:[`${accuracy} % genau: 25 % Bonus!`]};
+  return {factor:1, lines:[`${accuracy} % genau. Ab 92 % gibt es einen Bonus.`]};
+}
+
+export function finishFlight(s, mission, {time, speed, fuelPct, accuracy}){
   const best = s.bestTimes[mission.id] || 0;
   const first = !s.missionsCompleted.includes(mission.id);
   const isRecord = !best || time<best;
-  const bonus = mission.flight.type==='land' ? landingBonus(speed,fuelPct) : {factor:1, lines:[]};
+  const bonus = mission.flight.type==='land' ? landingBonus(speed,fuelPct)
+    : mission.flight.type==='dock' ? {factor:1, lines:[]} : typingBonus(accuracy);
   let credits = 0;
   if(first) credits = Math.round(mission.reward*bonus.factor);
   else if(!best || time<=best-RECORD_STEP) credits = Math.round(mission.record*bonus.factor);

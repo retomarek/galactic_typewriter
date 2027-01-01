@@ -15,20 +15,21 @@ function card(m, s, goal){
   const main = m===goal, art = mark => `<div class="mission-art">${(main?livePoster:poster)(m.id)}${mark||''}</div>`;
   const open = E.isMissionUnlocked(s,m.id), done = s.missionsCompleted.includes(m.id);
   if(!open) return `<article class="mission-card mission-locked ${main?'mission-main parallax':''}">${art()}<div class="mission-body">${main?'<small class="mission-tag">Dein Ziel</small>':''}<h2 class="mission-name">${m.name}</h2>
-    <p class="mission-desc"><i class="i i-lock"></i> ${lockReason(s,m)}</p></div></article>`;
+    <p class="mission-desc">${lockReason(s,m)}</p></div></article>`;
   const needs = E.missionNeeds(s,m), ready = needs.every(n => n.ok), canMount = needs.every(n => n.state!=='buy');
   const free = E.freeTries(s,m.id), lesson = E.nextLesson(s);
+  const record = s.bestTimes[m.id] ? `Rekord ${clock(s.bestTimes[m.id])} · ` : '';
   const btn = !canMount ? `<button class="btn ${main?'btn-orange':'btn-secondary'}" data-action="go" data-to="shop">Zum Shop</button>`
     : free>0 ? `<button class="btn ${main?'btn-green':'btn-secondary'}" data-action="fly" data-id="${m.id}">Gratis nochmal (${free}x)</button>`
     : s.tickets>0 ? `<button class="btn ${main?'btn-orange':'btn-secondary'}" data-action="fly" data-id="${m.id}">Starten (1 Ticket)</button>`
     : `<button class="btn ${main?'btn-orange':'btn-secondary'}" data-action="lesson" data-id="${lesson.id}">Zuerst Lektion ${lesson.id} tippen</button>`;
   return `<article class="mission-card ${done?'mission-done':''} ${ready?'mission-ready':''} ${main?'mission-main parallax':''}">
-    ${art(done?'<span class="stamp">Geschafft</span>':'')}<div class="mission-body">${main?'<small class="mission-tag">Dein Ziel</small>':''}
+    ${art()}<div class="mission-body">${main?'<small class="mission-tag">Dein Ziel</small>':''}
     <h2 class="mission-name">${m.name}</h2>
-    <p class="mission-desc">${m.desc}</p>
-    <ul class="mission-list">${needs.map(n => `<li class="${n.state==='buy'?'':'ok'}">${n.state==='buy'?'<i class="i i-box"></i>':'<i class="i i-check"></i>'} ${n.part.name}${n.state==='buy'?` (${n.part.price} Credits)`:''}</li>`).join('')}</ul>
-    <p class="mission-reward">${done?`${s.bestTimes[m.id]?`<i class="i i-trophy"></i> ${clock(s.bestTimes[m.id])} · `:''}+${m.record} Credits, wenn du ${RECORD_STEP} s schneller bist`:`+${m.reward} Credits`}</p>
-    ${btn}</div></article>`;
+    ${done && !main?`<p class="mission-done-tag"><i class="i i-check"></i> Geschafft</p>`:`<p class="mission-desc">${m.desc}</p>`}
+    ${done && canMount && !main?'':`<ul class="mission-list">${needs.map(n => `<li class="${n.state==='buy'?'buy':'ok'}">${n.state==='buy'?'':'<i class="i i-check"></i> '}${n.part.name}${n.state==='buy'?` fehlt (${n.part.price} Credits)`:''}</li>`).join('')}</ul>`}
+    <p class="mission-reward">${done?`${record}+${m.record} Credits, wenn du ${RECORD_STEP} s schneller bist`:`+${m.reward} Credits`}</p>
+    ${main?btn:''}</div>${main?'':btn}</article>`;
 }
 
 addScreen('mission', {render(){

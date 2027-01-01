@@ -39,6 +39,12 @@ export const MIGRATIONS = [
       parts:{owned, mounted:{engine:strongest('engine'), tank:strongest('tank'), top:owned.includes('payload_capsule')?'payload_capsule':strongest('top')}},
       bestTimes, oldBestTimes:orbit ? {orbit} : {}};
   },
+  // 2 → 3: Teleskop, Asteroid und Mars sind neu Tippspiele. Ihre alten Rekorde bleiben aufgehoben.
+  s => {
+    const bestTimes = {...obj(s.bestTimes)}, oldBestTimes = {...obj(s.oldBestTimes)};
+    for(const id of ['telescope','asteroid','mars']) if(id in bestTimes){ oldBestTimes[id] = bestTimes[id]; delete bestTimes[id]; }
+    return {...s, bestTimes, oldBestTimes};
+  },
 ];
 export const SAVE_VERSION = MIGRATIONS.length;
 
@@ -67,6 +73,7 @@ export function normalize(s){
     missionsCompleted: [...new Set(arr(s.missionsCompleted))].filter(id => typeof id==='string'),
     gamePlays: numbers(s.gamePlays),
     bestTimes: numbers(s.bestTimes),
+    oldBestTimes: numbers(s.oldBestTimes),   // Rekorde von Missionen, die später anders wurden
     freeTries: numbers(s.freeTries),
     keyStats: filterMap(s.keyStats, v => Array.isArray(v) && v.length===2 && v.every(Number.isFinite)),   // {taste: [richtig, falsch]}
   };

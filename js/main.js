@@ -7,7 +7,9 @@ import './screens/result.js';
 import './screens/shop.js';
 import './screens/workshop.js';
 import './screens/mission.js';
+import './screens/help.js';
 import './screens/play.js';
+import './ui/menus.js';
 
 onAction('go', ({to}) => show(to));
 

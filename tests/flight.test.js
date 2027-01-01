@@ -26,8 +26,14 @@ export function fly(mission, react, rnd){
   return s;
 }
 
+// Dazu Regeln, die neue Missionen nutzen können, auch wenn gerade keine sie braucht: Wind, schwache Anziehung, Drift
+const FLIGHTS = [...MISSIONS.filter(m => ['dock','land'].includes(m.flight.type)),
+  {id:'wind', name:'Landen mit Wind', flight:{type:'land', gravity:.009, wind:.0012, pad:130, fuel:100}},
+  {id:'down', name:'Landen mit schwacher Anziehung', flight:{type:'land', gravity:.0015, wind:0, pad:130, fuel:110, down:true}},
+  {id:'drift', name:'Andocken mit Drift', flight:{type:'dock', start:420, stops:[220,100,25], fuel:80, drift:.0008}}];
+
 const SPEEDS = {flink:12, normal:25, langsam:40};
-for(const m of MISSIONS){
+for(const m of FLIGHTS){
   test(`${m.name}: mit der Hilfe zu schaffen`, t => {
     for(const [name,react] of Object.entries(SPEEDS)){
       const rnd = random(7), fails = {};
@@ -45,7 +51,7 @@ for(const m of MISSIONS){
 }
 
 test('Andocken: mit leerem Tank endet der Flug', () => {
-  for(const m of MISSIONS.filter(x => x.flight.type==='dock')){
+  for(const m of FLIGHTS.filter(x => x.flight.type==='dock')){
     const s = createSim(m.flight, random(3));
     s.keys = {left:true, right:true, up:true, down:true}; // verbraucht nur Treibstoff
     for(let f=0; f<3600 && !s.over; f++) s.update(1);

@@ -84,7 +84,7 @@ addScreen('home', {render(){
     creating = false;
     askPersist();
     selectPlayer(p.id);
-    show('map');
+    show('help');   // neue Spieler lesen zuerst, wie das Spiel geht
   });
   $('#import-file').addEventListener('change', importFile);
 }, leave(){ creating = false; editing = null; }});

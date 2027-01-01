@@ -1,0 +1,146 @@
+// Die Tippspiele der Missionen im Browser: Tasten, Anzeigen, Ablauf. Regeln in sim.js, Zeichnung in render.js.
+import { game } from '../../core/game.js';
+import { fitCanvas } from '../../ui/canvas.js';
+import { poster } from '../../ui/art.js';
+import { $, esc, show } from '../../ui/dom.js';
+import { clock } from '../../screens/mission.js';
+import { MISSIONS } from '../../data/missions.js';
+import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
+import { TYPED } from './sim.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson } from './text.js';
+import { renderAsteroids, renderRadio, renderRace, rockPos, rockSize } from './render.js';
+
+const KINDS = {
+  radio: {
+    render:renderRadio, text:radioText, label:'Signal', value:s => `${Math.round(s.signal)} %`, bad:s => s.signal<30,
+    tip:s => !s.started ? ['Das Bild kommt verrauscht an','Tippe den Funkspruch, dann wird es klar'] : s.signal<30 ? ['Das Signal wird schwach!','Langsamer, dafür genau'] : ['Jede richtige Taste klärt ein Stück Bild','Genau tippen ist wichtiger als schnell'],
+    steps:['Das Teleskop schickt ein Bild zur Erde, doch der Funk rauscht.','Tippe den Funkspruch ab. <b>Jede richtige Taste</b> klärt ein Stück Bild. Am Schluss folgen ein paar Codewörter.','<b>Jeder Fehler</b> schwächt das Signal. Bei 0 % reisst der Funk ab.','Je genauer du tippst, desto mehr Credits gibt es.'],
+    brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
+  race: {
+    render:renderRace, text:raceText, label:'Vorsprung', value:s => `${Math.max(0,Math.round(s.lead))}`, bad:s => s.started && s.lead<8,
+    tip:s => !s.started ? ['Hinter dir zieht ein Sandsturm auf','Tippe los, dann startet deine Rakete'] : s.lead<8 ? ['Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
+    steps:['Auf dem Mars zieht ein Sandsturm auf. Flieg ihm davon!','Deine Rakete fliegt so schnell, <b>wie du tippst</b>.','Bei einem Fehler bleibst du stehen, bis die richtige Taste kommt.','Beim nächsten Mal fliegt dein eigener Rekord neben dir mit.'],
+    brief:'Ein ruhiger Takt ist schneller als Hetzen.'},
+  asteroids: {
+    render:renderAsteroids, label:'Schilde', value:s => `${s.shields} von ${s.cfg.shields}`, bad:s => s.shields<2,
+    tip:s => !s.started ? ['Brocken treiben auf dich zu','Tippe ein Wort, um den Brocken zu treffen'] : s.target ? ['Ziel erfasst','Tippe das Wort zu Ende'] : [`Noch ${s.left} ${s.left===1?'grosser Brocken':'grosse Brocken'}`,'Nimm zuerst den, der am nächsten ist'],
+    steps:['Deine Rakete steckt mitten in einem Asteroidenfeld.','Jeder Brocken trägt ein Wort. <b>Tippe es</b>, und die Rakete schiesst.','Grosse Brocken zerbrechen in <b>zwei kleine</b>.','Du hast drei Schilde. Jeder Treffer kostet einen.'],
+    brief:'Falsches Ziel? Mit der Rücktaste lässt du es los.'},
+};
+
+export class TypedGame {
+  constructor(mission, briefing){
+    const f = mission.flight, variant = game.player.spelling, lesson = Math.max(mission.lesson, reachedLesson(game.state));
+    this.mission = mission;
+    this.kind = KINDS[f.type];
+    this.sim = new TYPED[f.type](f, {pace:typicalPace(game.state), record:game.state.bestTimes[mission.id]||0,
+      text:this.kind.text?.(f.chars,lesson,variant), words:missionWords(lesson,variant)});
+    this.canvas = $('#play-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Object.assign(this, {fx:[], time:0, angle:0, x:0, shake:0, noiseStep:0, aside:0, top:0});
+    this.stars = Array.from({length:130}, () => ({x:Math.random(), y:Math.random(), r:Math.random()*1.3+.3, b:.25+Math.random()*.5}));
+    if(f.type==='radio') this.preparePicture();
+    this.resize = () => { Object.assign(this, fitCanvas(this.canvas)); this.measure(); };
+    this.keydown = e => this.onKey(e);
+    addEventListener('resize',this.resize); addEventListener('keydown',this.keydown);
+    this.buildUI();
+    this.resize();
+    this.briefing = !!briefing;
+    if(briefing) showBriefing(mission, this.kind.steps, this.kind.brief, () => { this.briefing = false; });
+    this.last = performance.now();
+    this.frame = requestAnimationFrame(t => this.tick(t));
+  }
+  stop(){
+    cancelAnimationFrame(this.frame);
+    removeEventListener('resize',this.resize); removeEventListener('keydown',this.keydown);
+  }
+
+  // Das gesendete Bild ist eines der Missionsbilder, das Rauschen eine kleine Zufallsfläche
+  preparePicture(){
+    const pics = MISSIONS.filter(m => m!==this.mission);
+    const svg = new DOMParser().parseFromString(poster(pics[Math.floor(Math.random()*pics.length)].id),'text/html').querySelector('svg');
+    svg.setAttribute('xmlns','http://www.w3.org/2000/svg'); svg.setAttribute('width',1200); svg.setAttribute('height',660);
+    this.picture = new Image();
+    this.picture.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    this.noise = Object.assign(document.createElement('canvas'),{width:192,height:192});
+    const c = this.noise.getContext('2d'), tones = ['#2a3160','#3b4377','#5a6397','#8b92b8','#151b40'];
+    for(let y=0;y<192;y+=4) for(let x=0;x<192;x+=4){ c.fillStyle = tones[Math.floor(Math.random()*5)]; c.fillRect(x,y,4,4); }
+  }
+
+  onKey(e){
+    if(e.key==='Escape') return show('mission');
+    if(this.briefing){ if(e.key==='Enter'){ e.preventDefault(); if(!e.repeat) closeBriefing(); } return; }
+    if(this.sim.over || e.repeat || (e.ctrlKey && !e.altKey) || e.metaKey) return;
+    if(e.key==='Backspace'){ e.preventDefault(); this.sim.release?.(); return; }
+    if(e.key.length!==1) return;
+    e.preventDefault();
+    const ok = this.sim.press(e.key);
+    if(ok===false) this.flash();
+    this.updateUI();
+  }
+  flash(){
+    const el = $('#typed-line .char-cursor');
+    if(el){ el.classList.add('miss'); clearTimeout(this.flashTimer); this.flashTimer = setTimeout(() => el.classList.remove('miss'), 220); }
+  }
+
+  buildUI(){
+    $('#play-ui').innerHTML = `
+      <div id="fly-coach" role="status"><div class="fc-goal"></div><div class="fc-tip"></div></div>
+      ${this.sim.text?'<div id="typed-line" aria-label="Zu tippender Text"></div>':''}
+      <div id="fly-deck"><button id="fly-exit" class="btn btn-secondary btn-sm" data-action="go" data-to="mission">Abbrechen</button>
+      <div id="fly-hud" class="hud-typed"><div><small>${this.kind.label}</small><b id="hud-main"></b></div><div><small>Genau</small><b id="hud-acc"></b></div><div><small>Zeit</small><b id="hud-time"></b></div></div></div>`;
+    this.updateUI();
+  }
+  // Gezeichnet wird zwischen dem Hinweis oben und der Textzeile oder Leiste unten. Beide wachsen mit der Schrift.
+  measure(){
+    const coach = $('#fly-coach'), k = this.H/innerHeight;   // Bildschirm- in Leinwandmass
+    if(coach) this.top = coach.getBoundingClientRect().bottom*k;
+    this.floor = $('#typed-line, #fly-deck').getBoundingClientRect().top*k;
+  }
+  updateUI(){
+    const s = this.sim, line = $('#typed-line');
+    if(line && this.shownPos!==s.pos){
+      this.shownPos = s.pos;
+      line.innerHTML = `<span class="char-correct">${esc(s.text.slice(0,s.pos))}</span>${s.next===undefined?'':`<span class="char-cursor">${s.next===' '?'&nbsp;':esc(s.next)}</span>`}<span>${esc(s.text.slice(s.pos+1))}</span>`;
+    }
+    const set = (sel, text) => { const el = $(sel); if(el && el.textContent!==text) el.textContent = text; };
+    const [goal,tip] = this.kind.tip(s), bad = this.kind.bad(s);
+    set('#fly-coach .fc-goal',goal); set('#fly-coach .fc-tip',tip);
+    $('#fly-coach')?.classList.toggle('danger',bad);
+    set('#hud-main',this.kind.value(s)); $('#hud-main')?.classList.toggle('bad',bad);
+    set('#hud-acc',`${s.accuracy} %`); set('#hud-time',clock(s.elapsed));
+  }
+
+  collectFx(){
+    for(const e of this.sim.events?.splice(0)||[]){
+      const r = e.rock, at = r ? rockPos(this,r) : {};
+      this.fx.push({type:e.type, ...at, r:r?rockSize(r):0, color:'#c9c3b8', t:0, life:e.type==='shot'?.14:e.type==='miss'?.25:.5});
+      if(e.type==='hit' && !this.calm) this.shake = 12;
+    }
+  }
+  tick(now){
+    this.frame = requestAnimationFrame(t => this.tick(t));
+    const dt = Math.min((now-this.last)/1000,.05);
+    this.last = now; this.time = this.calm ? 0 : now;
+    this.noiseStep = this.calm ? 0 : Math.floor(now/90);
+    const s = this.sim;
+    if(!this.briefing && !s.over) s.update(dt);
+    if(this.done) this.aside += (1-this.aside)*(this.calm?1:.08);   // das Bild macht der Ergebnistafel Platz
+    this.collectFx();
+    this.fx = this.fx.filter(f => (f.t += dt)<f.life);
+    const c = this.ctx;
+    c.save();
+    if(this.shake>0){ c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake); this.shake--; }
+    this.kind.render(c,this);
+    c.restore();
+    this.updateUI();
+    if(s.over && !this.done) this.finish();
+  }
+  finish(){
+    const s = this.sim;
+    this.done = true;
+    $('#fly-coach')?.remove(); $('#fly-exit')?.remove();
+    showOutcome(this.mission,{success:s.success, time:s.elapsed, accuracy:s.accuracy, failReason:s.failReason, failTip:s.failTip});
+  }
+}

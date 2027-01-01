@@ -1,0 +1,25 @@
+/* ── HILFE: der Spielablauf als Nachtband, darunter Missionsarten und Stichworte ── */
+.help-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;}
+.help-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gutter);margin:1.5rem calc(var(--margin)*-1) 0;padding:2rem var(--margin) 2.25rem;background:var(--night);color:var(--on-night);}
+.help-steps li{position:relative;}
+.help-art{display:flex;align-items:center;height:8rem;margin-bottom:1rem;}
+/* Die gepunktete Bahn führt von Schritt zu Schritt */
+.help-steps li:not(:last-child)::after{content:'';position:absolute;top:4rem;left:11rem;right:0;border-top:1.5px dotted var(--on-night-2);}
+.help-steps h2{display:flex;gap:.75rem;font-size:1.25rem;font-weight:600;letter-spacing:-.01em;line-height:1.3;}
+.help-steps h2 span{font:400 1.25rem/1.3 var(--mono);color:var(--on-night-2);}
+.help-steps p{margin-top:.25rem;max-width:32ch;line-height:1.5;color:var(--on-night-2);}
+.help-keys{display:flex;gap:.5rem;} .help-keys kbd{display:grid;place-items:center;width:4.5rem;height:4.5rem;font-size:2.25rem;font-weight:400;}
+.help-stars{display:flex;gap:.25rem;} .help-stars svg{width:3rem;height:3rem;}
+.help-rocket{display:flex;flex-direction:column;width:3.6rem;margin-left:2rem;} .help-rocket svg{display:block;width:100%;}
+.help-poster svg{display:block;width:10rem;height:auto;border-radius:.5rem;}
+.help-part{margin-top:3rem;}
+.help-part>.sub-title{padding-bottom:.75rem;border-bottom:1px solid var(--ink);font-size:1.25rem;}
+.help-kinds{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.5rem var(--gutter);padding:0;margin-top:1.25rem;}
+.help-kinds svg{display:block;width:100%;height:auto;border-radius:.5rem;}
+.help-kinds h3{margin-top:.75rem;font-size:1rem;font-weight:600;} .help-kinds p{font-size:.9375rem;line-height:1.45;color:var(--ink-2);}
+.help-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);}
+.help-topics>div{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line);}
+.help-topics dt{font-weight:600;} .help-topics dd{margin:0;max-width:60ch;line-height:1.5;color:var(--ink-2);}
+.help-end{display:flex;gap:.75rem;margin-top:2rem;}
+@media (min-width:2200px){.help-topics{grid-template-columns:repeat(4,minmax(0,1fr));}.help-topics>div{grid-template-columns:1fr;gap:.25rem;align-content:start;}}
+@media (max-width:1100px){.help-topics>div{grid-template-columns:1fr;gap:.25rem;}.help-steps li::after{display:none;}}

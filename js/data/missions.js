@@ -6,7 +6,10 @@
 //
 // flight.type 'dock' (Andocken): start = Abstand in m, stops = Halteabstände (siehe STOPS),
 //   drift = seitlicher Schub, der die Kapsel von der Bahn drückt
-// flight.type 'land' (Landen): gravity, wind = Kraft pro Schritt, pad = Breite des Landefelds in m
+// flight.type 'land' (Landen): gravity, wind = Kraft pro Schritt, pad = Breite des Landefelds in m,
+//   down = schwache Anziehung, man schiebt mit ↓ nach
+// Tippspiele (js/games/typed/): 'radio' (Funkspruch) und 'race' (Wettflug) mit chars = Länge des Texts,
+//   'asteroids' (Asteroidenfeld) mit count = grosse Brocken, shields = erlaubte Treffer
 // look: Aussehen, siehe js/games/flight/render-*.js
 export const RECORD_STEP = 3;
 
@@ -17,24 +20,24 @@ export const MISSIONS = [
   {id:'orbit', name:'Fracht zur ISS', desc:'Die Crew der Internationalen Raumstation wartet auf Essen und Werkzeug.',
    lesson:4, need:{engine:1, tank:2, top:'dock'}, reward:200, record:50,
    flight:{type:'dock', start:420, stops:[220,25], fuel:80, drift:0}, look:{target:'station', planet:'earth'}},
-  {id:'telescope', name:'Weltraum-Teleskop', desc:'Das Teleskop braucht eine neue Kamera. Achtung, du driftest leicht ab!',
+  {id:'telescope', name:'Weltraum-Teleskop', desc:'Ein Bild aus dem All kommt verrauscht an. Tippe den Funkspruch, dann wird es klar.',
    lesson:7, need:{engine:2, tank:2, top:'dock'}, reward:250, record:60,
-   flight:{type:'dock', start:420, stops:[220,100,25], fuel:80, drift:.0008}, look:{target:'telescope', planet:'earth'}},
+   flight:{type:'radio', chars:75}},
   {id:'moon', name:'Mondlandung', desc:'Lande wie die Apollo-Astronauten auf dem Mond!',
    lesson:10, need:{engine:2, tank:2, top:'land'}, reward:500, record:100,
-   flight:{type:'land', gravity:.006, wind:0, pad:130, fuel:90}, look:{ground:['#d9dcd6','#b5bab3','#8d928c'], sky:'#17191c', far:'earth'}},
+   flight:{type:'land', gravity:.006, wind:0, pad:130, fuel:90}, look:{ground:['#d9dcd6','#b5bab3','#8d928c'], far:'earth'}},
   {id:'farside', name:'Mond-Rückseite', desc:'Hier war noch fast niemand. Das Landefeld ist kleiner.',
    lesson:13, need:{engine:2, tank:3, top:'land'}, reward:300, record:75,
-   flight:{type:'land', gravity:.006, wind:0, pad:100, fuel:90}, look:{ground:['#8d95a3','#6b7382','#4b5261'], sky:'#22262e', far:'none'}},
-  {id:'asteroid', name:'Asteroid', desc:'Ein Asteroid zieht dich kaum an. Hier musst du mit ↓ nachhelfen.',
+   flight:{type:'land', gravity:.006, wind:0, pad:100, fuel:90}, look:{ground:['#8d95a3','#6b7382','#4b5261'], far:'none'}},
+  {id:'asteroid', name:'Asteroid', desc:'Du steckst mitten im Asteroidenfeld. Tippe die Wörter, bevor dich die Brocken treffen.',
    lesson:17, need:{engine:2, tank:3, top:'land'}, reward:350, record:80,
-   flight:{type:'land', gravity:.0015, wind:0, pad:130, fuel:110, down:true}, look:{ground:['#8a6a4f','#765a42','#4b3626'], sky:'#123c44', far:'sun'}},
-  {id:'mars', name:'Mars', desc:'Der Mars zieht stärker als der Mond, und es weht Wind.',
+   flight:{type:'asteroids', count:5, shields:3}},
+  {id:'mars', name:'Mars', desc:'Ein Sandsturm jagt dich über den Mars. Tippe, so fliegst du ihm davon!',
    lesson:20, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
-   flight:{type:'land', gravity:.009, wind:.0012, pad:130, fuel:100}, look:{ground:['#d9643d','#b93a20','#8f2a16'], sky:'#5a2418', far:'earth'}},
+   flight:{type:'race', chars:80}},
   {id:'europa', name:'Eismond Europa', desc:'Unter dem Eis liegt ein Ozean. Das Feld ist klein, der Tank auch.',
    lesson:27, need:{engine:3, tank:3, top:'land'}, reward:500, record:100,
-   flight:{type:'land', gravity:.005, wind:0, pad:84, fuel:80}, look:{ground:['#dff1f7','#b9dde8','#7accd8'], sky:'#1d3b5c', far:'jupiter'}},
+   flight:{type:'land', gravity:.005, wind:0, pad:84, fuel:80}, look:{ground:['#dff1f7','#b9dde8','#7accd8'], far:'jupiter'}},
   {id:'saturn', name:'Saturn-Station', desc:'Die Meisterprüfung: vier Stopps und starke Drift bei den Ringen.',
    lesson:32, need:{engine:3, tank:3, top:'dock'}, reward:800, record:150,
    flight:{type:'dock', start:600, stops:[400,220,100,25], fuel:80, drift:.0012}, look:{target:'station', planet:'saturn'}},

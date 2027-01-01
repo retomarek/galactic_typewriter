@@ -17,18 +17,19 @@
 
 /* 3. Fenster: Sterne und Rakete folgen der Maus ganz leicht, die Rakete schwebt */
 .mid,.near{transition:transform .3s ease-out;}
-.hero-window .mid{transform:translate(calc(var(--mx,0)*-4px),calc(var(--my,0)*-3px));}
-.hero-window .near{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px));}
-.parallax:not(.hero-window) .near{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px));}
+:is(.hero-window,.result-window) .mid{transform:translate(calc(var(--mx,0)*-4px),calc(var(--my,0)*-3px));}
+:is(.hero-window,.result-window) .near{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px));}
+.parallax:not(.hero-window,.result-window) .near{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px));}
 .hero-rocket{animation:float 6s ease-in-out infinite;}
 .float{animation:float 6s ease-in-out infinite;}
 .flame{transform-box:fill-box;transform-origin:50% 0;}
-:is(.hero-rocket,.rocket-slot) .flame{animation:flicker .24s step-end infinite;}
+.hero-rocket .flame{animation:flicker .24s step-end infinite;}
 
-/* 4. Ergebnis: die Sterne erscheinen nacheinander */
+/* 4. Ergebnis: der Massstab füllt sich, die Sterne erscheinen nacheinander */
+.enter .scale-fill{animation:draw .6s ease-out backwards;}
 .enter .star-art.on{animation:appear .2s ease-out backwards;}
 .enter .star-art.on:nth-child(1){animation-delay:.2s;} .enter .star-art.on:nth-child(2){animation-delay:.32s;} .enter .star-art.on:nth-child(3){animation-delay:.44s;}
 
 /* 5. Anschlag: Taste und Finger wechseln nur die Farbe, die Taste sitzt 1 px tiefer (css/screens.css). Sonst bewegt sich beim Tippen nichts. */
 
-#fly-brief .card,.fly-result{animation:rise .16s ease-out backwards;}
+#fly-brief .card,.fly-result,.typer-result{animation:appear .16s ease-out backwards;}

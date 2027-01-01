@@ -92,14 +92,13 @@ kbd{display:inline-block;min-width:1.625em;padding:0 .3125em;border:1px solid va
 /* ── KLEINTEILE ──────────────────────────── */
 .chip{display:inline-flex;align-items:center;gap:.375rem;font-weight:500;}
 /* Hinweiszeile: ein Strich links, ein stiller Knopf */
-.banner,.note{display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap;margin-top:1rem;padding:.25rem 0 .25rem 1rem;border-left:2px solid var(--ink);}
+.note{display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap;margin-top:1rem;padding:.25rem 0 .25rem 1rem;border-left:2px solid var(--ink);}
 .warn-note{border-left-color:var(--red);}
-.banner .btn,.note .btn{flex:none;}
-.note .btn:not(.btn-orange),.banner .btn:not(.btn-green){height:2rem;padding:0;border:none;border-radius:.25rem;background:none;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em;}
-.note .btn:not(.btn-orange):hover,.banner .btn:not(.btn-green):hover{text-decoration-color:var(--ink);}
+.note .btn{flex:none;}
+.note .btn:not(.btn-orange){height:2rem;padding:0;border:none;border-radius:.25rem;background:none;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em;}
+.note .btn:not(.btn-orange):hover{text-decoration-color:var(--ink);}
 #toast{position:fixed;left:50%;bottom:1.5rem;z-index:999;transform:translate(-50%,.5rem);opacity:0;visibility:hidden;background:var(--ink);color:var(--paper);border-radius:.5rem;padding:.75rem 1rem;font-size:.9375rem;font-weight:500;box-shadow:var(--shadow);pointer-events:none;transition:transform .16s ease-out,opacity .16s ease-out,visibility .16s;}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;}
-.confetti-piece{display:none;}
 noscript{display:block;padding:2.5rem;}
 
 @media (max-width:1100px){.nav-logo{margin-right:1.5rem;}.nav-btns{gap:1rem;}.nav-player{margin-left:1rem;max-width:7rem;}}

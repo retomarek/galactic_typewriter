@@ -9,8 +9,9 @@ Ideen und Fehler gerne als Issue, Änderungen als Pull Request. Texte im Spiel: 
 | `js/data/` | Lektionen, Wörter, Teile, Missionen: hier erweitert man das Spiel |
 | `js/core/` | Regeln und Spielstand, ohne Browser-Oberfläche, darum in Node testbar |
 | `js/screens/` | Ein Modul pro Bildschirm |
-| `js/games/` | Space Typer, Startanimation, Flug (`sim.js` Physik, `advice.js` Hinweise, `render-*.js` Bild) |
-| `js/ui/` | Bildschirmwechsel, Klick-Aktionen, Tastatur- und Hand-Bilder |
+| `js/games/` | Space Typer, Startanimation, Tippspiele der Missionen (`typed/`), Anleitung und Ergebnis (`mission-ui.js`), Flug (`sim.js` Physik, `advice.js` Hinweise, `render-*.js` Bild) |
+| `js/ui/` | Bildschirmwechsel, Klick-Aktionen, Zeichnungen (`art.js`), Tastatur- und Hand-Bilder |
+| `css/` | `base.css` Variablen, Raster, Knöpfe, Kopfzeile; `screens.css` die Bildschirme; `flight.css` alles im Vollbild; `typed.css` die Tippspiele; `help.css` die Hilfe; `motion.css` die wenigen Bewegungen |
 | `tests/` | `npm test` und `npm run test:browser` |
 
 Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet sich mit `onAction(...)` an.
@@ -21,7 +22,12 @@ Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet
 - Nur relative Pfade: Das Spiel liegt auf GitHub Pages in einem Unterordner.
 - **Spielstände nie entwerten.** IDs von Lektionen, Teilen und Missionen bleiben gleich. Ändert sich das Format, auch nur um ein Feld, kommt in `js/core/storage.js` ein Schritt zu `MIGRATIONS` dazu und in `tests/storage.test.js` ein Beispiel bei `SAVES`. Ein Test schlägt fehl, wenn das vergessen geht. Vor der Umwandlung legt das Spiel eine Kopie im Browser ab.
 - Eine Lektion darf nur Tasten verlangen, die schon gelernt wurden. Das prüfen die Tests.
+- Aussehen: das Design «Flugplan», ein helles Blatt mit Haarlinien und nachtblauen Fenstern ins All. Farben, Schriften und Abstände stehen als Variablen in `css/base.css`, die Grundsätze in `.claude/agents/spiel-layout.md`. `node tests/browser.js --shots` legt Bilder der wichtigsten Bildschirme in sechs Fenstergrössen nach `tests/shots/`.
 
 ## Neue Mission
 
 Ein Eintrag in `js/data/missions.js` genügt. `npm test` lässt dann einen Bot 200-mal fliegen, der nur der leuchtenden Taste folgt, einmal mit normaler und einmal mit langsamer Reaktion. So bleibt jede Mission schaffbar.
+
+Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
+
+Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein.

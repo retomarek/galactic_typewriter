@@ -77,6 +77,8 @@ function intro(){
   const keys = lesson.useNumpad ? [] : lesson.newKeys.filter(k => k!==' ' && k!=='Shift');
   const marks = Object.fromEntries(lesson.newKeys.map(k => [k,'new']));
   const fingers = lessonFingers(lesson);
+  // Ohne neue Tasten steht rechts ein Blick auf den Text der Übung
+  const words = lesson.practiceText.slice(0,96).split(' '), preview = lesson.practiceText.length>96 ? words.slice(0,-1).join(' ')+' …' : lesson.practiceText;
   root().innerHTML = `${head()}
     <div class="lesson-meter"><div class="progress-bar-wrap"></div></div>
     <div class="lesson-stage intro"><div class="intro-side">
@@ -89,7 +91,7 @@ function intro(){
       ${keys.length?`<div class="intro-keys">${keys.map(k => {
         const f = FINGER_MAP[k];
         return `<div class="intro-key-card" style="--f:${FINGER_COLORS_CSS[f]||'#fff'}"><div class="intro-key-letter">${keyLabel(k)}</div><div class="intro-key-finger">${FINGER_LABELS[f]||'mit Shift'}</div></div>`;
-      }).join('')}</div>`:''}
+      }).join('')}</div>`:`<div class="intro-preview"><p>Das tippst du gleich</p><p class="intro-preview-text">${esc(preview)}</p></div>`}
     </div>
     ${deck(keyboardHtml(lesson,game.player.spelling,marks),fingers.on,fingers.keys)}
     <div class="lesson-tools"><p class="hint">3 Sterne gibt es ab 95 % Genauigkeit, 2 Sterne ab 85 %, bestanden ist ab ${lesson.minAcc} %.</p></div>`;

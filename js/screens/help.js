@@ -1,0 +1,47 @@
+// So geht das Spiel: kommt bei neuen Spielern von selbst und steht danach im Menü
+import { game } from '../core/game.js';
+import { LESSONS } from '../data/lessons.js';
+import { MISSIONS } from '../data/missions.js';
+import { MAX_TICKETS, FREE_RETRIES, BLIND_CREDITS, nextLesson } from '../core/economy.js';
+import { partArt, poster, starArt } from '../ui/art.js';
+import { $, addScreen } from '../ui/dom.js';
+
+const STEPS = [
+  ['Lektion tippen','Zuerst lernst du die Tasten, dann übst du, dann kommt der Test.','<div class="help-keys"><kbd>F</kbd><kbd>J</kbd></div>'],
+  ['Belohnung holen','Für jeden bestandenen Test gibt es Sterne, Credits und ein Ticket.',`<div class="help-stars">${starArt(true).repeat(3)}</div>`],
+  ['Rakete bauen','Mit den Credits kaufst du im Shop Teile für deine Rakete.',`<div class="help-rocket">${['payload_capsule','tank_small','engine_small'].map(partArt).join('')}</div>`],
+  ['Mission fliegen','Ein Ticket, ein Flug: So kommst du Schritt für Schritt bis zum Saturn.',`<div class="help-poster">${poster('saturn')}</div>`],
+];
+
+const KINDS = [
+  ['orbit','Andocken','Fliege mit den Pfeiltasten sanft an eine Station heran.'],
+  ['moon','Landen','Bremse rechtzeitig und setze sanft auf dem Landefeld auf.'],
+  ['telescope','Funkspruch','Tippe genau, dann wird ein verrauschtes Bild klar.'],
+  ['asteroid','Asteroidenfeld','Tippe die Wörter auf den Brocken, bevor sie dich treffen.'],
+  ['mars','Wettflug','Tippe schneller, als der Sandsturm fliegt.'],
+];
+
+const topics = () => [
+  ['Sterne','Je genauer du tippst, desto mehr Sterne bekommst du, höchstens drei pro Lektion. Genau ist wichtiger als schnell. Du kannst jede Lektion wiederholen und dich verbessern.'],
+  ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
+  ['Credits','Credits sind dein Geld im Spiel. Du verdienst sie mit Lektionen und Missionen und kaufst damit Raketenteile. Echtes Geld brauchst du nie.'],
+  ['Shop und Werkstatt','Deine Rakete hat drei Plätze: Aufsatz, Tank und Triebwerk. Jedes Teil kaufst du nur einmal, und es geht nie kaputt. In der Werkstatt baust du um.'],
+  ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem Test mit mindestens 90 % darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
+  ['Blindflug',`Hier verschwindet die Tastatur vom Bildschirm, damit du nicht mehr hinschaust. Er öffnet sich, sobald du in einer Lektion 2 Sterne hast. Beim ersten Mal gibt es ${BLIND_CREDITS} Credits extra.`],
+  ['Knifflige Tasten','Das Spiel merkt sich, wo du dich oft vertippst. Auf der Seite «Lektionen» kannst du genau diese Tasten kurz trainieren.'],
+  ['Spielstand sichern','Alles bleibt nur in diesem Browser. Klicke oben rechts auf deinen Namen, dann auf die drei Punkte und auf «Spielstand sichern». So hast du eine Kopie als Datei.'],
+];
+
+addScreen('help', {render(){
+  const next = nextLesson(game.state), fresh = !Object.values(game.state.lessonProgress).some(p => p.completed);
+  const go = `<button class="btn btn-primary" data-action="lesson" data-id="${next.id}">${fresh?`Los geht's mit Lektion ${next.id}`:`Weiter mit Lektion ${next.id}`}</button>`;
+  $('#screen-help').innerHTML = `
+    <div class="help-head"><div><h1 class="screen-title">So geht das Spiel</h1>
+      <p class="hint">${LESSONS.length} Lektionen, ${MISSIONS.length} Missionen und eine Rakete, die du selber baust.</p></div>${go}</div>
+    <ol class="help-steps">${STEPS.map(([title,text,art],i) => `<li><div class="help-art" aria-hidden="true">${art}</div><h2><span>${i+1}</span>${title}</h2><p>${text}</p></li>`).join('')}</ol>
+    <section class="help-part"><h2 class="sub-title">Diese Missionen warten auf dich</h2>
+      <ul class="help-kinds">${KINDS.map(([id,title,text]) => `<li>${poster(id)}<h3>${title}</h3><p>${text}</p></li>`).join('')}</ul></section>
+    <section class="help-part"><h2 class="sub-title">Gut zu wissen</h2>
+      <dl class="help-topics">${topics().map(([title,text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl></section>
+    <div class="help-end">${go}<button class="btn btn-secondary" data-action="go" data-to="map">Zu den Lektionen</button></div>`;
+}});

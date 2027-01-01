@@ -84,6 +84,10 @@ const SAVES = [
     lessonProgress:{1:{stars:3,accuracy:97,wpm:21,completed:true,gameHighscore:120,gamePlayed:true,blind:true}},
     parts:{owned:['engine_small'],mounted:{engine:'engine_small',tank:null,top:null}},
     missionsCompleted:['orbit'], gamePlays:{1:2}, bestTimes:{moon:40}, freeTries:{moon:1}, keyStats:{f:[9,1]}},
+  {version:3, credits:740, tickets:2, refund:0, lastExport:5, remindedAt:6,
+    lessonProgress:{1:{stars:3,accuracy:97,wpm:21,completed:true,gameHighscore:120,gamePlayed:true,blind:true}},
+    parts:{owned:['engine_small'],mounted:{engine:'engine_small',tank:null,top:null}},
+    missionsCompleted:['orbit'], gamePlays:{1:2}, bestTimes:{moon:40}, oldBestTimes:{orbit:50,mars:31}, freeTries:{moon:1}, keyStats:{f:[9,1]}},
 ];
 const shape = s => [Object.keys(s).sort(), Object.keys(s.lessonProgress[1]).sort(), Object.keys(s.parts).sort(), Object.keys(s.parts.mounted).sort()];
 
@@ -104,4 +108,10 @@ test('Stände aller früheren Versionen werden im Browser umgewandelt und behalt
     if(v<S.SAVE_VERSION) assert.deepEqual(JSON.parse(data[`galacticTyper.backup.${p.id}.v${v}`]), old, 'Kopie des alten Stands');
     assert.deepEqual(S.loadSave(p.id).credits, 740, 'nur einmal umgewandelt');
   });
+});
+
+test('Version 3: Rekorde der neuen Tippspiele beginnen neu, Erfolge und die übrigen Rekorde bleiben', () => {
+  const done = ['telescope','asteroid','mars','moon'];
+  const s = S.parseImport(JSON.stringify({version:2, credits:5, tickets:3, lessonProgress:{}, missionsCompleted:done, bestTimes:{telescope:60,asteroid:30,mars:25,moon:20}, oldBestTimes:{orbit:96}}));
+  assert.deepEqual([s.bestTimes, s.oldBestTimes, s.missionsCompleted, s.credits, s.tickets], [{moon:20}, {orbit:96,telescope:60,asteroid:30,mars:25}, done, 5, 3]);
 });

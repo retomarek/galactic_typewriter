@@ -19,11 +19,30 @@ let current = null;
 export const addScreen = (name, screen) => { screens[name] = screen; };
 export const currentScreen = () => current;
 
+// Zurück-Knopf des Browsers: Jeder Bereich bekommt einen Eintrag im Verlauf. Lektion, Ergebnis und Flug lassen sich
+// nicht fortsetzen: Sie teilen sich einen Eintrag, der zu ihrem Bereich führt, und der nächste Bereich ersetzt ihn.
+const PASSING = {lesson:'map', result:'map', play:'mission'};
+let place = history.state?.place || 0, restoring = false;
+history.scrollRestoration = 'manual';
+function remember(name){
+  if(restoring || name===current && !PASSING[name]) return;
+  const push = current && !PASSING[current];
+  if(push) place++;
+  history[push?'pushState':'replaceState']({screen:PASSING[name]||name, place}, '');
+}
+addEventListener('popstate', e => {
+  if(!e.state?.screen) return;
+  const back = e.state.place<place, name = game.player || game.test ? e.state.screen : 'home';
+  place = e.state.place;
+  if(name===current) return back ? history.back() : history.forward();   // gleicher Bildschirm: einen Schritt weiter
+  restoring = true;
+  try { show(name); } finally { restoring = false; }
+});
+
 export function show(name, arg){
-  const from = ORDER.indexOf(current), to = ORDER.indexOf(name);
+  remember(name);
   if(current) screens[current].leave?.();
   document.activeElement?.blur();   // sonst schluckt der alte Knopf das nächste Enter
-  document.querySelectorAll('.confetti-piece').forEach(c => c.remove());
   current = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id===`screen-${name}`));
   const nav = $('#navbar');
@@ -34,18 +53,16 @@ export function show(name, arg){
   screens[name].render(arg);
   updateWallet();
   window.scrollTo(0,0);
-  enter($(`#screen-${name}`), from<0 || to<0 ? 0 : Math.sign(to-from));
+  enter($(`#screen-${name}`));
 }
 export const refresh = () => { endEnter(); screens[current].render(); updateWallet(); };
 
-// Auftritt: nur eine CSS-Klasse auf dem schon fertigen Bildschirm. Der Inhalt kommt aus der Richtung, in der man sich
-// in der Kopfzeile bewegt. View Transitions gehen hier nicht: sie würden erst nach show() rendern.
-const ORDER = ['home','map','shop','workshop','mission'];
+// Auftritt: nur eine CSS-Klasse auf dem schon fertigen Bildschirm (css/motion.css).
+// View Transitions gehen hier nicht: sie würden erst nach show() rendern.
 let enterTimer;
 function endEnter(){ clearTimeout(enterTimer); document.querySelectorAll('.enter').forEach(s => s.classList.remove('enter')); }
-function enter(screen, dir){
+function enter(screen){
   endEnter();
-  screen.style.setProperty('--dir', dir);
   screen.classList.add('enter');
   enterTimer = setTimeout(endEnter, 1800);
 }
@@ -83,16 +100,4 @@ export function toast(msg){
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
-}
-
-export function confetti(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#ff4b12','#ffc21a','#2f5bea','#1f9a68','#17191c','#d8577f'];
-  for(let i=0; i<40; i++){
-    const el = document.createElement('div');
-    el.className = 'confetti-piece';
-    el.style.cssText = `left:${Math.random()*100}vw;top:-20px;background:${colors[i%6]};animation-delay:${Math.random()}s;animation-duration:${1.5+Math.random()}s`;
-    document.body.append(el);
-    setTimeout(() => el.remove(), 3600);
-  }
 }

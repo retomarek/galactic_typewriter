@@ -1,6 +1,7 @@
 // Alle Zeichnungen des Spiels als SVG: Planeten, Figuren, Raketenteile und die Plakate der Missionen.
 // Flächig, ohne Verläufe. Die Klassen (float, near, flame) bewegt css/motion.css. Farben stehen hier, damit die Bilder zusammenpassen.
-const INK = '#0d1230', PAPER = '#f5f6f8', ORANGE = '#ff4b12', YELLOW = '#ffc21a', BLUE = '#2f5bea', GREY = '#b5bab3';
+// INK ist die Farbe des Himmels: Was vor dem Himmel steht (Beine, Gestänge, Düsen), ist darum STEEL und nie INK.
+const INK = '#0d1230', PAPER = '#f5f6f8', ORANGE = '#ff4b12', YELLOW = '#ffc21a', BLUE = '#2f5bea', GREY = '#b5bab3', STEEL = '#8b92a5', STEEL_DARK = '#5d6479';
 let uid = 0;
 
 const svg = (w, h, body, cls='', slice=false) => `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"${slice?' preserveAspectRatio="xMidYMid slice"':''}>${body}</svg>`;
@@ -16,8 +17,9 @@ const PLANET_COLORS = [['#ff4b12','#c9330a','#ff8a5c'],['#2f5bea','#1f3fae','#7e
 export function planet(id, small){
   const [base, dark, light] = PLANET_COLORS[id*3%7], clip = `p${++uid}`;
   if(small){
-    const mark = [rect(0,42,100,15,dark), circle(36,38,14,dark)+circle(66,66,9,dark), path('M0 50 Q25 34 50 50 T100 46 V68 Q75 80 50 66 T0 72Z',light), rect(0,28,100,11,light)+rect(0,58,100,15,dark), circle(64,36,17,light)][id%5];
-    return svg(100,100,`<clipPath id="${clip}"><circle cx="50" cy="50" r="46"/></clipPath>${circle(50,50,46,base)}<g clip-path="url(#${clip})">${mark}${path('M50 0 A50 50 0 0 1 50 100 A68 68 0 0 0 80 50 A68 68 0 0 0 50 0Z',dark,'opacity=".5"')}</g>`,'planet');
+    // Eine Scheibe, höchstens ein Band, ein Schatten: bei 1.75rem wird alles Feinere fleckig
+    const band = [rect(0,43,100,14,light), '', rect(0,36,100,10,dark)+rect(0,54,100,10,dark), '', rect(0,30,100,12,light)][id%5];
+    return svg(100,100,`<clipPath id="${clip}"><circle cx="50" cy="50" r="46"/></clipPath>${circle(50,50,46,base)}<g clip-path="url(#${clip})">${band}${path('M50 0 A50 50 0 0 1 50 100 A74 74 0 0 0 76 50 A74 74 0 0 0 50 0Z',dark,'opacity=".6"')}</g>`,'planet');
   }
   const marks = [
     rect(0,30,100,9,light)+rect(0,46,100,15,dark)+rect(0,68,100,6,light),
@@ -45,7 +47,6 @@ const FACES = {
   '🦖':['#8a6a4f', path('M32 36 H62 Q72 36 72 48 V54 H54 L70 60 V66 H44 Q32 66 32 54Z','#1f9a68')+circle(46,45,4.5,'#fff')+circle(47,45,2.2,INK)+path('M56 54 l3 5 l3 -5z M64 54 l3 5 l3 -5z','#fff')],
 };
 export const AVATARS = Object.keys(FACES);   // Im Spielstand steht das Zeichen, gezeigt wird die Zeichnung
-export const avatarColor = id => (FACES[id] || FACES[AVATARS[0]])[0];
 export function avatar(id){
   const [suit, face] = FACES[id] || FACES[AVATARS[0]], clip = `a${++uid}`;
   return svg(100,100,`${rect(22,74,56,26,suit,12)}${circle(50,50,40,suit)}<clipPath id="${clip}"><circle cx="50" cy="52" r="30"/></clipPath>
@@ -54,13 +55,14 @@ export function avatar(id){
 
 // ── Raketenteile ──────────────────────────────
 // Alle 120 breit und oben/unten bündig, damit sie in der Werkstatt zu einer Rakete zusammenpassen.
+const HULL = '#fff';
 const TOPS = {
-  payload_capsule:path('M60 6 C78 24 88 52 90 100 H30 C32 52 42 24 60 6Z',PAPER)+path('M60 6 C69 15 76 27 81 42 H39 C44 27 51 15 60 6Z',ORANGE)+circle(60,68,12,INK)+circle(60,68,8,'#7accd8'),
-  lander_module:path('M44 24 H76 L88 50 V74 H32 V50Z',YELLOW)+circle(60,44,9,INK)+rect(32,60,56,6,'#d99a00')+line('M34 74 L20 98 M86 74 L100 98 M12 99 H28 M92 99 H108',INK,4)+rect(50,74,20,26,GREY)+line('M60 24 V8 M52 8 H68',INK,3),
-  heat_lander:path('M44 22 H76 L90 62 H30Z',PAPER)+circle(60,44,9,INK)+circle(60,44,6,'#7accd8')+path('M18 62 H102 Q94 86 60 88 Q26 86 18 62Z',ORANGE)+path('M24 72 H96 L92 78 H28Z','#c9330a')+rect(46,87,28,13,GREY),
+  payload_capsule:path('M60 6 C78 24 88 52 90 100 H30 C32 52 42 24 60 6Z',HULL)+path('M60 6 C69 15 76 27 81 42 H39 C44 27 51 15 60 6Z',ORANGE)+circle(60,68,12,INK)+circle(60,68,8,'#7accd8'),
+  lander_module:path('M44 24 H76 L88 50 V74 H32 V50Z',YELLOW)+circle(60,44,9,INK)+rect(32,60,56,6,'#d99a00')+line('M34 74 L20 98 M86 74 L100 98 M12 99 H28 M92 99 H108',STEEL,4)+rect(50,74,20,26,GREY)+line('M60 24 V8 M52 8 H68',STEEL,3),
+  heat_lander:path('M44 22 H76 L90 62 H30Z',HULL)+circle(60,44,9,INK)+circle(60,44,6,'#7accd8')+path('M18 62 H102 Q94 86 60 88 Q26 86 18 62Z',ORANGE)+path('M24 72 H96 L92 78 H28Z','#c9330a')+rect(46,87,28,13,GREY),
 };
-const tank = (w, stripes) => { const x = 60-w/2; return rect(x,0,w,100,PAPER)+rect(x+w*.72,0,w*.28,100,'#d3d7d0')+stripes.map(y => rect(x,y,w,8,INK)).join('')+rect(x,40,w,20,ORANGE); };
-const engine = (w, bells) => path(`M${60-w/2} 0 H${60+w/2} L${60+w/2-5} 34 H${60-w/2+5}Z`,'#4a5057')+bells.map(x => path(`M${x-7} 34 H${x+7} L${x+15} 66 H${x-15}Z`,INK)+`<g class="flame">${path(`M${x-11} 68 H${x+11} L${x} 98Z`,ORANGE)+path(`M${x-5} 68 H${x+5} L${x} 84Z`,YELLOW)}</g>`).join('');
+const tank = (w, stripes) => { const x = 60-w/2; return rect(x,0,w,100,HULL)+rect(x+w*.72,0,w*.28,100,'#d9dce3')+stripes.map(y => rect(x,y,w,8,INK)).join('')+rect(x,40,w,20,ORANGE); };
+const engine = (w, bells) => path(`M${60-w/2} 0 H${60+w/2} L${60+w/2-5} 34 H${60-w/2+5}Z`,STEEL)+bells.map(x => path(`M${x-7} 34 H${x+7} L${x+15} 66 H${x-15}Z`,STEEL_DARK)+`<g class="flame">${path(`M${x-11} 68 H${x+11} L${x} 98Z`,ORANGE)+path(`M${x-5} 68 H${x+5} L${x} 84Z`,YELLOW)}</g>`).join('');
 const fins = w => path(`M${60-w/2} 0 L${60-w/2-20} 46 H${60-w/2+6}Z M${60+w/2} 0 L${60+w/2+20} 46 H${60+w/2-6}Z`,ORANGE);
 const PARTS = {...TOPS,
   tank_small:tank(44,[14]), tank_medium:tank(60,[12,80]), tank_large:tank(76,[10,24,82]),
@@ -68,12 +70,13 @@ const PARTS = {...TOPS,
 };
 export const partArt = id => svg(120,100,PARTS[id]||'','part-art');
 
+
 // ── Plakate der Missionen ─────────────────────
 const solar = (x, y, w, h) => rect(x,y,w,h,'#1f3fae')+line(`M${x} ${y+h/2} H${x+w} M${x+w/3} ${y} V${y+h} M${x+w*2/3} ${y} V${y+h}`,'#7e9bef',1.5);
-const satellite = solar(-78,-15,46,30)+solar(32,-15,46,30)+rect(-34,-3,68,6,INK)+rect(-20,-24,40,48,PAPER)+rect(-20,-24,40,14,ORANGE)+path('M-16 30 A16 16 0 0 0 16 30Z',INK)+line('M0 30 V46',INK,3)+circle(0,47,3.5,ORANGE);
-const station = [-92,-62,42,72].map(x => solar(x,-50,20,42)+solar(x,8,20,42)).join('')+rect(-96,-4,192,8,INK)+rect(-44,-16,88,32,PAPER,8)+rect(-14,-40,28,80,PAPER,8)+rect(-14,-26,28,8,ORANGE)+[-30,-4,22].map(x => rect(x,-5,9,9,INK,2)).join('');
+const satellite = solar(-78,-15,46,30)+solar(32,-15,46,30)+rect(-34,-3,68,6,STEEL)+rect(-20,-24,40,48,PAPER)+rect(-20,-24,40,14,ORANGE)+path('M-16 30 A16 16 0 0 0 16 30Z',STEEL)+line('M0 30 V46',STEEL,3)+circle(0,47,3.5,ORANGE);
+const station = [-92,-62,42,72].map(x => solar(x,-50,20,42)+solar(x,8,20,42)).join('')+rect(-96,-4,192,8,STEEL)+rect(-44,-16,88,32,PAPER,8)+rect(-14,-40,28,80,PAPER,8)+rect(-14,-26,28,8,ORANGE)+[-30,-4,22].map(x => rect(x,-5,9,9,INK,2)).join('');
 const telescope = solar(-26,-66,44,30)+solar(-26,36,44,30)+rect(-7,-38,6,76,GREY)+rect(-62,-24,48,48,'#8fa0ad',4)+rect(-16,-19,74,38,PAPER)+rect(20,-19,10,38,ORANGE)+`<ellipse cx="58" cy="0" rx="8" ry="19" fill="${INK}"/>`+path('M58 -19 L82 -38 L86 -33 L64 -12Z',GREY);
-const lander = body => path('M-16 -40 H16 L26 -14 V10 H-26 V-14Z',body)+circle(0,-20,8,INK)+rect(-26,-2,52,5,INK)+line('M-22 10 L-36 34 M22 10 L36 34 M-44 35 H-28 M28 35 H44',INK,4)+path('M-8 10 H8 L12 20 H-12Z',INK);
+const lander = body => path('M-16 -40 H16 L26 -14 V10 H-26 V-14Z',body)+circle(0,-20,8,INK)+rect(-26,-2,52,5,STEEL_DARK)+line('M-22 10 L-36 34 M22 10 L36 34 M-44 35 H-28 M28 35 H44',STEEL,4)+path('M-8 10 H8 L12 20 H-12Z',STEEL_DARK);
 const stars = (list, c=PAPER) => list.map(([x,y,r=2]) => circle(x,y,r,c)).join('');
 const S = [[40,30],[90,70,1.5],[150,24,2.5],[230,46],[300,22,1.5],[352,60,2.5],[372,120,1.5],[24,110,1.5],[196,90,1.5]];
 const crater = (x, y, w, c) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.3}" fill="${c}"/>`;
@@ -81,15 +84,15 @@ const flame = path('M-7 22 H7 L0 56Z',YELLOW);
 
 // [Hintergrund, Landschaft, Hauptsache]. Die Hauptsache liegt vorn und schwebt auf den grossen Plakaten.
 const SCENES = {
-  satellite:['#ffc21a', circle(200,420,260,BLUE)+path('M70 210 Q120 176 180 190 T270 178 L300 240 H60Z','#6cc287'), at(210,92,1.05,satellite,-16)],
-  orbit:['#2f5bea', stars(S)+circle(60,330,190,'#7accd8')+circle(60,330,176,PAPER), at(226,98,1.05,station,-8)],
-  telescope:['#17191c', stars(S)+circle(318,62,26,'#d8577f')+`<ellipse cx="318" cy="62" rx="46" ry="9" fill="none" stroke="#f08bb0" stroke-width="4" transform="rotate(-20 318 62)"/>`, at(170,118,1.15,telescope,-14)],
-  moon:['#ff4b12', circle(322,58,28,BLUE)+path('M302 50 Q318 40 330 52 T348 62 Q340 82 318 84Z','#6cc287')+circle(190,560,400,'#d9dcd6')+crater(80,196,30,GREY)+crater(300,190,38,GREY)+crater(210,210,20,GREY), at(160,132,1,lander(YELLOW))],
-  farside:['#3a4150', stars(S)+circle(220,520,370,'#8d95a3')+crater(90,200,34,'#6b7382')+crater(210,182,26,'#6b7382')+crater(330,196,30,'#6b7382')+line('M110 172 V112',PAPER,4)+path('M112 112 H152 L142 124 L152 136 H112Z',ORANGE), at(262,126,.8,lander(YELLOW))],
-  asteroid:['#2b8c9e', stars(S)+path('M60 236 L84 168 L140 132 L214 142 L286 128 L340 176 L352 236Z','#8a6a4f')+path('M214 142 L286 128 L340 176 L352 236 H250Z','#644a35')+crater(150,176,24,'#644a35')+crater(212,206,18,'#4b3626')+path('M350 24 l14 8 l-4 14 l-16 2 l-6 -14z','#8a6a4f'), at(196,100,.85,lander(YELLOW))],
-  mars:['#f6c69a', circle(310,64,24,'#fff3e0')+path('M0 168 L60 120 L104 150 L150 104 L214 168Z','#d9643d')+path('M230 170 L300 118 L346 146 L400 110 V180Z','#d9643d')+rect(0,160,400,60,'#b93a20')+crater(90,192,34,'#8f2a16')+crater(318,196,26,'#8f2a16'), at(208,118,1,flame+lander(PAPER)+path('M-26 2 H26 L18 14 H-18Z',ORANGE))],
-  europa:['#1d3b5c', stars(S)+circle(318,66,62,'#e39a5b')+`<path d="M258 50 H378 M256 70 H380 M264 92 H372" stroke="#b8643a" stroke-width="8"/>`+circle(340,82,9,'#c9330a')+path('M0 168 L70 150 L150 166 L240 148 L320 164 L400 150 V220 H0Z','#dff1f7')+line('M30 220 L90 182 L170 190 L240 168 M90 182 L110 156 M170 190 L210 220 M260 220 L330 184 L400 190','#7accd8',4), at(140,122,.9,lander(ORANGE))],
-  saturn:['#0f4c45', stars(S)+`<g transform="translate(232 112) rotate(-14)"><ellipse rx="136" ry="27" fill="none" stroke="${PAPER}" stroke-width="11"/>${circle(0,0,70,YELLOW)}<path d="M-65 -26 H65 M-70 2 H70 M-62 32 H62" stroke="#d99a00" stroke-width="9"/><path d="M-136 0 A136 27 0 0 0 136 0" fill="none" stroke="${PAPER}" stroke-width="11"/></g>`, at(78,62,.5,station,-14)],
+  satellite:[INK, stars(S)+circle(200,420,260,BLUE)+path('M70 210 Q120 176 180 190 T270 178 L300 240 H60Z','#6cc287'), at(210,92,1.05,satellite,-16)],
+  orbit:[INK, stars(S)+circle(60,330,190,'#7accd8')+circle(60,330,176,PAPER), at(226,98,1.05,station,-8)],
+  telescope:[INK, stars(S)+circle(318,62,26,'#d8577f')+`<ellipse cx="318" cy="62" rx="46" ry="9" fill="none" stroke="#f08bb0" stroke-width="4" transform="rotate(-20 318 62)"/>`, at(170,118,1.15,telescope,-14)],
+  moon:[INK, stars(S)+circle(322,58,28,BLUE)+path('M302 50 Q318 40 330 52 T348 62 Q340 82 318 84Z','#6cc287')+circle(190,560,400,'#d9dcd6')+crater(80,196,30,GREY)+crater(300,190,38,GREY)+crater(210,210,20,GREY), at(160,132,1,lander(YELLOW))],
+  farside:[INK, stars(S)+circle(220,520,370,'#8d95a3')+crater(90,200,34,'#6b7382')+crater(210,182,26,'#6b7382')+crater(330,196,30,'#6b7382')+line('M110 172 V112',PAPER,4)+path('M112 112 H152 L142 124 L152 136 H112Z',ORANGE), at(262,126,.8,lander(YELLOW))],
+  asteroid:[INK, stars(S)+path('M60 236 L84 168 L140 132 L214 142 L286 128 L340 176 L352 236Z','#8a6a4f')+path('M214 142 L286 128 L340 176 L352 236 H250Z','#644a35')+crater(150,176,24,'#644a35')+crater(212,206,18,'#4b3626')+path('M350 24 l14 8 l-4 14 l-16 2 l-6 -14z','#8a6a4f'), at(196,100,.85,lander(YELLOW))],
+  mars:[INK, stars(S)+circle(310,64,13,'#f2dca0')+path('M0 168 L60 120 L104 150 L150 104 L214 168Z','#d9643d')+path('M230 170 L300 118 L346 146 L400 110 V180Z','#d9643d')+rect(0,160,400,60,'#b93a20')+crater(90,192,34,'#8f2a16')+crater(318,196,26,'#8f2a16'), at(208,118,1,flame+lander(PAPER)+path('M-26 2 H26 L18 14 H-18Z',ORANGE))],
+  europa:[INK, stars(S)+circle(318,66,62,'#e39a5b')+`<path d="M258 50 H378 M256 70 H380 M264 92 H372" stroke="#b8643a" stroke-width="8"/>`+circle(340,82,9,'#c9330a')+path('M0 168 L70 150 L150 166 L240 148 L320 164 L400 150 V220 H0Z','#dff1f7')+line('M30 220 L90 182 L170 190 L240 168 M90 182 L110 156 M170 190 L210 220 M260 220 L330 184 L400 190','#7accd8',4), at(140,122,.9,lander(ORANGE))],
+  saturn:[INK, stars(S)+`<g transform="translate(232 112) rotate(-14)"><ellipse rx="136" ry="27" fill="none" stroke="${PAPER}" stroke-width="11"/>${circle(0,0,70,'#e6c067')}<path d="M-65 -26 H65 M-70 2 H70 M-62 32 H62" stroke="#cf9f45" stroke-width="9"/><path d="M-136 0 A136 27 0 0 0 136 0" fill="none" stroke="${PAPER}" stroke-width="11"/></g>`, at(78,62,.5,station,-14)],
 };
 export const poster = id => { const [bg, body, main] = SCENES[id]; return svg(400,220,rect(0,0,400,220,bg)+body+main,'poster',true); };
 // Grosses Plakat in zwei Ebenen: So verschiebt der Browser nur fertige Bilder, statt dauernd neu zu zeichnen
@@ -101,7 +104,7 @@ export const miniRocket = (turn=38) => `<svg class="mini-rocket" viewBox="-32 -3
 
 // Sterne: an ist Gold mit feiner Kante, aus ist ein Umriss
 const STAR = 'M50 6 L63 35 L95 39 L71 61 L78 93 L50 77 L22 93 L29 61 L5 39 L37 35Z';
-export const starArt = on => svg(100,100,path(STAR,on?'#f5b921':'none',`stroke="${on?'#f5b921':'currentColor'}" stroke-width="${on?5:3}" stroke-linejoin="round"`),`star-art ${on?'on':'off'}`);
+export const starArt = on => svg(100,100,path(STAR,on?'#e8a400':'none',`stroke="${on?'#9a6a00':'#8b92a5'}" stroke-width="${on?3:4}" stroke-linejoin="round"`),`star-art ${on?'on':'off'}`);
 export const starIcon = on => svg(100,100,path(STAR,on?'#e8a400':'none',`stroke="${on?'#9a6a00':'#8b92a5'}" stroke-width="7" stroke-linejoin="round"`),`star ${on?'on':''}`);
 
 // ── Saturn: gross im Fenster der Startseite, klein am Ende des Reisebands ──
@@ -116,6 +119,13 @@ function saturn(r, tilt, extra=''){
     ${path(`M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${r*1.7} ${r*1.7} 0 0 0 0 ${-r}Z`,INK,'opacity=".2"')}</g>${rings(f)}${extra}</g>`;
 }
 const EARTH = circle(0,0,50,'#2f5bea')+`<clipPath id="earth"><circle r="50"/></clipPath><g clip-path="url(#earth)">${path('M-44 -18 Q-20 -40 2 -26 T30 -10 Q22 12 -2 8 T-40 14Z M8 26 Q28 14 44 30 L30 52 H10Z','#6cc287')}${path('M0 -50 A50 50 0 0 1 0 50 A72 72 0 0 0 28 0 A72 72 0 0 0 0 -50Z',INK,'opacity=".25"')}</g>`;
+// Fenster im Ergebnis: der Planet der Lektion. near: geschafft, er füllt das Fenster. Sonst steht er noch klein in der Ferne.
+const WSTARS = [[70,90,2.2],[190,40,1.4],[320,150,1.8],[520,60,1.3],[660,170,2],[740,70,1.2],[90,300,1.3],[250,420,1.8],[610,360,1.2],[730,520,1.6],[60,640,1.8],[330,700,1.2],[560,660,1.5],[700,820,1.2],[150,860,1.4],[420,930,1.8],[640,950,1.1],[40,960,1.1],[470,300,1],[380,540,1]];
+export const resultSky = (id, near) => `<div class="mid">${hsvg(stars(WSTARS,'#aab1c8')+spark(610,250,11)+spark(140,520,8))}</div>
+  <div class="near">${hsvg(`<svg x="${near?150:430}" y="${near?170:150}" width="${near?860:230}" height="${near?860:230}" viewBox="0 0 100 100">${planet(id).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`)}</div>`;
+// Ein Wort-Schiff wie im Space Typer, als Bild zur Belohnung
+export const wordShip = word => `<svg class="word-ship" viewBox="0 0 120 64" aria-hidden="true">${path('M28 8 H40 L37 0 H31Z M80 8 H92 L89 0 H83Z',STEEL)}${rect(14,8,92,34,PAPER,5)}${path('M26 42 H94 L80 56 H40Z',ORANGE)}<text x="60" y="26" dy=".35em" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-weight="500" font-size="17" fill="${INK}">${word}</text></svg>`;
+
 // Dünn gesäte Sterne für das Reiseband
 export const bandSky = () => `<svg class="goal-sky" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars([[40,30,1.6],[180,150,1.2],[330,60,1],[470,170,1.5],[610,24,1.2],[700,120,.9],[840,40,1.4],[930,165,1],[1060,20,1.1],[1150,110,.9],[1290,160,1.5],[1380,36,1.1],[1500,90,1.4],[1570,170,1],[260,100,.8],[760,70,.8],[1230,70,.8]],'#aab1c8')}</svg>`;
 export const tripEarth = () => `<svg class="trip-earth" viewBox="-50 -50 100 100" aria-hidden="true">${EARTH.replaceAll('earth',`e${++uid}`)}</svg>`;

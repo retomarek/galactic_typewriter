@@ -4,8 +4,8 @@ import { FINGER_MAP, FINGER_COLORS_CSS as COLORS, NUMPAD_ROWS, NUMPAD_FINGER_MAP
 
 // Linke Hand, die rechte ist gespiegelt. Pro Finger: Ansatz x/y, Spitze x/y, Breite am Ansatz, an der Spitze
 const FINGERS = {p:[56,150,45,88,25,20.5], r:[85,136,79,50,27.5,23], m:[116,130,116,34,28,24], i:[147,136,155,52,28,23.5]};
-const THUMB = [166,214,208,166,35,27.5];
-const W = 240, TOP = -22, BOTTOM = 280, CAP = 30;
+const THUMB = [157,228,213,168,31,24];
+const W = 240, TOP = -22, BOTTOM = 266, CAP = 30;
 const n1 = v => Math.round(v*10)/10;
 
 // Punkt im Finger: t = 0 am Ansatz, 1 an der Spitze (Mitte der Kuppe); v = quer, nach rechts positiv
@@ -23,9 +23,9 @@ const nail = (f, long) => { const {at, w, len} = frame(f), nw = w(.9)*.33, n0 = 
   return `<path class="h-nail" d="M${at(n0,-nw)} L${at(n1t,-nw)} A${n1(nw)} ${n1(nw)} 0 0 1 ${at(n1t,nw)} L${at(n0,nw)} Q${at(n0-2.5/len,0)} ${at(n0,-nw)}Z"/>`; };
 const crease = (f, t, part=.27) => { const {at, w, len} = frame(f), a = w(t)*part; return `<path class="h-crease" d="M${at(t,-a)} Q${at(t+3/len,0)} ${at(t,a)}"/>`; };
 // Getönte Fläche und kräftiger Rand liegen genau auf dem Umriss; am Ansatz schliesst ein Bogen
-const tint = (f, from) => { const {at, w} = frame(f); return `<path class="f-fill" d="${sides(f,from)} Q${at(from-.09,0)} ${at(from,-w(from)/2)}Z"/><path class="f-edge" d="${sides(f,from)}"/>`; };
+const tint = (f, from, round=.09) => { const {at, w} = frame(f); return `<path class="f-fill" d="${sides(f,from)} Q${at(from-round,0)} ${at(from,-w(from)/2)}Z"/><path class="f-edge" d="${sides(f,from)}"/>`; };
 const fingerParts = f => tint(f,0)+crease(f,.42)+crease(f,.7)+nail(f,14.5);
-const thumbParts = () => tint(THUMB,.3)+crease(THUMB,.55)+nail(THUMB,16);
+const thumbParts = () => tint(THUMB,.36,.16)+crease(THUMB,.6)+nail(THUMB,16);
 
 // Umriss in einem Zug: Handkante, vier Finger mit runden Zwischenräumen, Daumenbogen, Daumen, Ballen. Unten offen.
 function outline(){
@@ -35,10 +35,10 @@ function outline(){
   const web = (a, b, drop) => { const A = fr(a), B = fr(b), [ax,ay] = xy(A.at(0,A.w(0)/2)), [bx,by] = xy(B.at(0,-B.w(0)/2));
     return ` C${n1(ax+.3)} ${n1(ay+drop)} ${n1(bx-.3)} ${n1(by+drop)} ${bx} ${by}`; };
   const P = fr(list[0]), I = fr(list[3]);
-  return `M57 ${BOTTOM+10} C55 268 43.5 246 41.5 216 C40.4 198 ${P.at(-.4,-list[0][4]/2)} ${P.at(0,-list[0][4]/2)}`
+  return `M55 ${BOTTOM+10} C54 270 44.5 250 42.5 222 C41 200 ${P.at(-.4,-list[0][4]/2)} ${P.at(0,-list[0][4]/2)}`
     +up(list[0])+web(list[0],list[1],6)+up(list[1])+web(list[1],list[2],5)+up(list[2])+web(list[2],list[3],5)+up(list[3])
-    +` C${I.at(-.28,I.w(0)/2)} ${T.at(.12,-T.w(.12)/2-2)} ${T.at(.3,-T.w(.3)/2)} Q${T.at(.65,-T.w(.65)/2-.5)} ${T.at(1,-T.r)} A${T.r} ${T.r} 0 0 1 ${T.at(1,T.r)} Q${T.at(.5,T.w(.5)/2+.5)} ${T.at(0,T.w(0)/2)}`
-    +` C${T.at(-.25,T.w(0)/2)} 160 256 155 ${BOTTOM+10}`;
+    +` C${I.at(-.5,I.w(0)/2+1)} ${T.at(.08,-T.w(.08)/2-7)} ${T.at(.36,-T.w(.36)/2)} Q${T.at(.68,-T.w(.68)/2-.5)} ${T.at(1,-T.r)} A${T.r} ${T.r} 0 0 1 ${T.at(1,T.r)} Q${T.at(.5,T.w(.5)/2+1)} ${T.at(.02,T.w(0)/2)}`
+    +` C${T.at(-.18,T.w(0)/2+2)} 159 254 158 ${BOTTOM+10}`;
 }
 const OUTLINE = outline();
 

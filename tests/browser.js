@@ -15,6 +15,7 @@ const problems = [];
 async function open(size={width:1366,height:768}, path=''){
   const page = await (await browser.newContext({viewport:size, acceptDownloads:true})).newPage();
   page.setDefaultTimeout(6000);
+  page.setDefaultNavigationTimeout(20000);   // viele Seiten laden gleichzeitig
   page.on('pageerror', e => problems.push(`Fehler: ${e.message}`));
   page.on('console', m => m.type()==='error' && problems.push(`Konsole: ${m.text()}`));
   page.on('request', r => { if(!/^(blob|data):/.test(r.url()) && !r.url().startsWith(new URL(url).origin)) problems.push(`Fremde Anfrage: ${r.url()}`); });
@@ -61,6 +62,9 @@ async function journey(){
     await shot(p,'01-start');
     await p.fill('input[name=name]','Mia <b>');
     await p.click('text=Los geht');
+    assert.match(await p.textContent('#screen-help'), /So geht das Spiel[^]*Ticket[^]*Space Typer/, 'neue Spieler sehen zuerst die Hilfe');
+    await shot(p,'02-hilfe');
+    await p.click('.nav-btns >> text=Lektionen');
     assert.match(await p.textContent('#screen-map h1'), /Hallo Mia <b>!/);
     await shot(p,'02-karte');
   });
@@ -125,12 +129,11 @@ const realFlight = () => step('Flug in Echtzeit: nur der leuchtenden Taste folge
     await p.click('.nav-btns >> text=Missionen');
     const before = await state(p);
     await p.click('[data-action=fly][data-id=satellite]');
-    await p.waitForTimeout(1200); await shot(p,'14-start');
-    await p.keyboard.press('Enter');
-    await p.waitForSelector('#fly-brief'); await shot(p,'15-flug-anleitung');
+    await p.waitForTimeout(600); await shot(p,'14-start');
+    await p.waitForSelector('#fly-brief');   // der Start läuft von selbst durch await shot(p,'15-flug-anleitung');
     await p.keyboard.press('Enter');
     const arrow = {left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
-    for(let i=0; i<600 && !await p.locator('.fly-result').count(); i++){
+    for(let i=0; i<300 && !problems.length && !await p.locator('.fly-result').count(); i++){
       const k = await p.evaluate(() => document.querySelector('.fly-btn.hint')?.dataset.k);
       if(k) await p.keyboard.press(arrow[k],{delay:110});
       if(i===12) await shot(p,'16-flug-andocken');
@@ -168,10 +171,49 @@ const flight = (i,id) => step(`Flug ${id} läuft, Abbrechen geht`, async () => {
       await q.evaluate(async id => { const {show} = await import('./js/ui/dom.js'), {missionById} = await import('./js/data/missions.js'); show('play',{mission:missionById(id),again:true}); }, id);
       await q.waitForTimeout(900);
       await shot(q,`2${i}-flug-${id}`);
-      if(['moon','mars','europa'].includes(id)){ await q.keyboard.down('ArrowDown'); await q.waitForTimeout(1500); await q.keyboard.up('ArrowDown'); await q.waitForTimeout(6500); await shot(q,`2${i}-flug-${id}-tief`); }
+      if(['moon','europa'].includes(id)){ await q.keyboard.down('ArrowDown'); await q.waitForTimeout(1500); await q.keyboard.up('ArrowDown'); await q.waitForTimeout(6500); await shot(q,`2${i}-flug-${id}-tief`); }
       await q.keyboard.press('Escape');
       assert.ok(await q.isVisible('#screen-mission'));
     }
+});
+// Tippspiele der Missionen: mit Ticket starten, Anleitung, fertig tippen, Ergebnis im Spielstand
+const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
+    const done = {satellite:1,orbit:1,telescope:1,moon:1,farside:1,asteroid:1};
+    const before = Object.keys(done).slice(0,['satellite','orbit','telescope','moon','farside','asteroid','mars'].indexOf(id));
+    const q = await withSave({version:2, credits:0, tickets:1, missionsCompleted:before, bestTimes:{[id]:5},
+      lessonProgress:Object.fromEntries(Array.from({length:20},(_,i) => [i+1,{stars:2,completed:true,wpm:20}])),
+      parts:{owned:['engine_large','tank_large','payload_capsule','lander_module','heat_lander'], mounted:{}}});
+    assert.deepEqual((await state(q)).bestTimes, {}, 'alter Rekord zählt nicht mehr');
+    await q.click('.nav-btns >> text=Missionen'); await q.click(`[data-action=fly][data-id=${id}]`);
+    await q.waitForTimeout(300); await q.keyboard.press('Enter');
+    await q.waitForSelector('#fly-brief'); await shot(q,`25-flug-${id}-anleitung`);
+    await q.keyboard.press('Enter');
+    assert.equal(await q.locator('#fly-brief').count(), 0);
+    const key = k => q.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true})), k);
+    for(let i=0; i<900 && !await q.locator('.fly-result').count(); i++){
+      const next = await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight()?.sim; if(!s) return null; if(!s.rocks) return s.next; const r = s.target || [...s.rocks].sort((a,b) => a.d-b.d)[0]; return r?.word[s.target?r.typed:0]; });
+      if(i===12) await key('#');
+      if(next) await key(next); else await q.waitForTimeout(40);
+      if(i===26) await shot(q,`25-flug-${id}`);
+    }
+    await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
+    assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
+    const s = await state(q);
+    assert.ok(s.missionsCompleted.includes(id) && s.bestTimes[id]>0 && s.credits>0 && s.tickets===0);
+});
+const backButton = () => step('Zurück-Knopf des Browsers', async () => {
+    const q = await withSave({version:2, credits:10, tickets:1, lessonProgress:{1:{stars:3,completed:true}}});
+    const at = name => q.waitForSelector(`#screen-${name}.active`);
+    const nav = async (text,name) => { await q.click(`.nav-btns >> text=${text}`); await at(name); };
+    const back = async name => { await q.evaluate(() => history.back()); await at(name); };
+    await at('map'); await nav('Shop','shop'); await nav('Shop','shop'); await nav('Missionen','mission');
+    await back('shop'); await back('map');
+    await q.evaluate(() => history.forward()); await at('shop'); await back('map');
+    await q.click('[data-action=lesson][data-id="1"]'); await at('lesson'); await q.keyboard.press('Enter'); await q.waitForSelector('.finger-check');
+    await back('map');
+    await q.click('[data-action=lesson][data-id="1"]'); await at('lesson'); await nav('Lektionen','map');
+    await back('home');
+    await q.click('.player-main'); await at('map'); await nav('Shop','shop'); await back('map'); await back('home');
 });
 const typer = () => step('Space Typer läuft', async () => {
     const q = await open(undefined,'?test=1');
@@ -182,7 +224,7 @@ const menu = () => step('Menü markiert den sichtbaren Bereich, Space Typer komm
     const q = await open({width:1366,height:768},'?test=1');
     const marked = () => q.evaluate(() => [...document.querySelectorAll('.nav-link[aria-current]')].map(b => b.dataset.to).join());
     const visible = () => q.evaluate(() => [...document.querySelectorAll('.screen')].filter(s => s.offsetHeight).map(s => s.id.slice(7)).join());
-    for(const [text,name] of [['Missionen','mission'],['Shop','shop'],['Werkstatt','workshop'],['Missionen','mission'],['Lektionen','map']]){
+    for(const [text,name] of [['Missionen','mission'],['Shop','shop'],['Werkstatt','workshop'],['Missionen','mission'],['Hilfe','help'],['Lektionen','map']]){
       await q.click(`.nav-btns >> text=${text}`);
       assert.deepEqual([await visible(), await marked()], [name,name]);
     }
@@ -248,6 +290,20 @@ const rename = () => step('Name, Figur und Schreibweise ändern, Spielstand blei
     assert.match(await q.textContent('#nav-player'), /Zoë <i>/);
     assert.deepEqual(await q.evaluate(async () => { const {game} = await import('./js/core/game.js'); return [game.players.list.length, game.player.avatar, game.player.spelling, game.state.credits]; }), [1,'🦊','de',321]);
 });
+const menus = () => step('⋯-Menü schliesst beim Klick daneben, nach der Wahl und mit Esc', async () => {
+    const q = await withSave({version:2, credits:10, tickets:1, lessonProgress:{1:{stars:3,completed:true}}});
+    await q.evaluate(async () => { const s = await import('./js/core/storage.js'), {game} = await import('./js/core/game.js'), {refresh} = await import('./js/ui/dom.js'); s.addPlayer(game.players,{name:'Zwei',avatar:'👽',spelling:'ch'}); refresh(); });
+    await q.click('#nav-player');
+    const dots = q.locator('.player-menu summary'), open = () => q.locator('.player-menu[open]').count();
+    await dots.nth(0).click(); assert.equal(await open(), 1);
+    await q.mouse.click(300,20); assert.equal(await open(), 0, 'Klick daneben');
+    await dots.nth(0).click(); await dots.nth(0).click(); assert.equal(await open(), 0, 'nochmals auf die Punkte');
+    await dots.nth(1).click(); await dots.nth(0).focus(); assert.equal(await open(), 0, 'Fokus woanders');
+    await dots.nth(0).click(); await q.keyboard.press('Escape'); assert.equal(await open(), 0, 'Esc');
+    await dots.nth(0).click(); await Promise.all([q.waitForEvent('download'), q.click('.player-menu[open] [data-action=export]')]); assert.equal(await open(), 0, 'nach der Wahl');
+    await dots.nth(0).click(); await q.click('.player-menu[open] [data-action=edit-player]'); assert.equal(await q.locator('#new-player').count(), 1);
+    await q.keyboard.press('Escape'); assert.equal(await q.locator('#new-player').count(), 0, 'Formular schliesst mit Esc');
+});
 const tabs = () => step('Zwei Tabs und Testmodus überschreiben nichts', async () => {
     const p = await withSave({version:2, credits:500, tickets:3, lessonProgress:{1:{stars:3,completed:true}}});
     const q = await p.context().newPage();
@@ -282,7 +338,7 @@ const hints = () => step('Hilfe nach Fehlern: richtige Taste, Feststelltaste, sc
     await q.setViewportSize({width:911,height:512}); await q.click('.nav-btns >> text=Missionen'); await shot(q,'52-zoom-150');
 });
 
-// Nur mit --shots: die Bildschirme des neuen Designs in allen Fenstergrössen
+// Nur mit --shots: die Bildschirme in allen Fenstergrössen
 const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
   if(!SHOTS) return;
   const show = (q, ...a) => q.evaluate(async a => (await import('./js/ui/dom.js')).show(...a), a);
@@ -290,6 +346,7 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
     const home = await open({width,height}); await shot(home,`w${width}-start`); await home.close();
     const q = await open({width,height},'?test=1');
     await shot(q,`w${width}-karte`);
+    for(const s of ['help','shop','workshop','mission']){ await show(q,s); await shot(q,`w${width}-${s}`); }
     await show(q,'lesson',{id:10}); await shot(q,`w${width}-erklaerung`);
     await show(q,'lesson',{id:10,mode:'practice'}); await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor'); await q.keyboard.press('f'); await q.keyboard.press('x');
     await shot(q,`w${width}-uebung`);
@@ -299,7 +356,8 @@ const sizes = () => step('Bilder in sechs Fenstergrössen', async () => {
   }));
 });
 
-const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), sharpS(),
+const results = await Promise.allSettled([journey(), sizes(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), sharpS(),
+  ...['telescope','asteroid','mars'].map(typed),
   ...['orbit','telescope','moon','asteroid','mars','europa','saturn'].map((id,i) => flight(i,id))]);
 const failed = results.filter(r => r.status==='rejected').map(r => r.reason.message).concat(problems);
 if(failed.length){ console.error('✖ '+failed.join('\n✖ ')); process.exitCode = 1; } else console.log('Alles in Ordnung.');

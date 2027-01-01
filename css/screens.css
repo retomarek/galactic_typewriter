@@ -118,7 +118,7 @@
 .planet-icon{position:relative;z-index:1;width:1.75rem;height:1.75rem;display:grid;place-items:center;}
 .planet{width:100%;}
 .planet-no{font:400 .875rem/1 var(--mono);color:var(--ink-2);}
-.planet-name{font-weight:500;}
+.planet-name{font-weight:500;hyphens:auto;}
 .planet-stars{display:flex;align-items:center;gap:.125rem;color:var(--ink-2);}
 .planet-stars .i{margin-right:.375rem;}
 .planet-next{font-size:.875rem;font-weight:500;color:var(--signal-text);white-space:nowrap;}
@@ -130,7 +130,15 @@
 .next .planet-name{font-weight:600;}
 .lesson-planet .mini-rocket{position:absolute;z-index:2;right:-.875rem;top:-.75rem;width:1.5rem;}
 @media (min-width:1800px) and (max-width:2199px){.lesson-planet{grid-template-columns:1.75rem 1.375rem minmax(0,1fr) auto 7rem;}.planet-credits{display:block;grid-column:5;}}
-@media (min-width:2200px){.stages{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (min-width:2200px){.stages{grid-template-columns:repeat(6,minmax(0,1fr));} .planet-icon,.planet-no{grid-row:1/span 2;} .planet-next{grid-column:3;grid-row:2;} .next:has(.planet-next) .planet-name{align-self:end;}}
+/* Grosser Bildschirm: Das Fenster zur Reise wird höher und die Zeilen luftiger, damit das Blatt bis unten gefüllt ist */
+@media (min-width:2200px) and (min-height:1200px){
+  .goal{min-height:18rem;padding-block:2rem;} .goal h2{font-size:2rem;} .goal p{font-size:1.125rem;max-width:30rem;} .goal .btn{margin-top:1.5rem;}
+  .trip{padding-bottom:3rem;} .trip-earth{width:4rem;} .trip-saturn{width:13rem;margin-left:-1.5rem;} .trip-stop span{top:1.75rem;font-size:1rem;} .trip-fly .mini-rocket{left:-1.25rem;top:-1.25rem;width:2.5rem;}
+  .stages{margin-top:2rem;} .stage-head{padding-bottom:.75rem;margin-bottom:.5rem;} .lesson-planet{min-height:2.75rem;font-size:1rem;}
+}
+/* Wenig Platz: die Namen stehen abwechselnd unter und über der Strecke */
+@media (min-width:1101px) and (max-width:1500px){.trip{padding-bottom:0;} .trip-stop span{left:-1.5rem;right:-1.5rem;} .trip-stop:nth-of-type(even) span{top:auto;bottom:1.375rem;}}
 @media (max-width:1100px){.trip-stop:not(.target) span{display:none;}.trip-stop.target span{left:-3rem;right:-3rem;}.trip-saturn{width:5rem;}.goal-text{grid-column:1/6;}.trip{grid-column:6/-1;}}
 
 /* ── LEKTION: Text auf Papier, darunter Hände und Tastatur ── */
@@ -211,10 +219,11 @@
 /* Erklärung: links der Text, rechts die neuen Tasten gross */
 .lesson-stage.intro{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);justify-items:start;align-items:center;}
 .intro-side{grid-column:1/7;display:grid;gap:1.25rem;justify-items:start;}
-.intro-side:only-child{grid-column:1/8;}
 .intro-text{font-size:1.125rem;line-height:1.55;max-width:60ch;}
 .intro-text em{font-style:normal;font-weight:600;}
 .intro-keys{grid-column:8/-1;display:flex;flex-wrap:wrap;gap:1.5rem;}
+.intro-preview{grid-column:8/-1;align-self:center;display:grid;gap:.5rem;padding-left:1.5rem;border-left:1px solid var(--line);font-size:.875rem;color:var(--ink-2);}
+.intro-preview-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font:400 1.25rem/1.6 var(--mono);font-variant-ligatures:none;color:var(--done);overflow-wrap:break-word;}
 .intro-key-card{width:6rem;}
 .intro-key-letter{display:grid;place-items:center;height:6rem;border:1px solid color-mix(in srgb,var(--f) 55%,var(--ink));border-radius:.5rem;background:color-mix(in srgb,var(--f) 45%,#fff);font:400 3.5rem/1 var(--mono);}
 .intro-key-finger{margin-top:.5rem;font-size:.875rem;line-height:1.3;color:var(--ink-2);}
@@ -242,86 +251,146 @@
   .intro-key-card{width:5.5rem;} .intro-key-letter{width:3.5rem;height:3.5rem;font-size:2rem;} .intro-keys{gap:.75rem;}
   .keyboard{font-size:.875rem;} .key[class*=finger-]::before{inset:auto .1875rem .125rem;height:2px;} .key-home::after{bottom:.1875rem;width:.5rem;height:1.5px;} .key-known.key-home::after{bottom:.125rem;} .done-box h2{font-size:1.25rem;} .done-box .btn-line{margin-top:.25rem;}
   .lesson-tools .hint{display:none;} .lesson-tools .hint:only-child{display:block;}
-  #screen-lesson{padding-bottom:.25rem;} .lesson-stage{min-height:calc(var(--type)*6.4 + 1.5rem);} .intro-side{grid-column:1/9;} .intro-side:only-child{grid-column:1/-1;} .intro-keys{grid-column:9/-1;} .intro-text{max-width:none;line-height:1.35;}
+  #screen-lesson{padding-bottom:.25rem;} .lesson-stage{min-height:calc(var(--type)*6.4 + 1.5rem);} .intro-side{grid-column:1/9;} .intro-keys{grid-column:9/-1;} .intro-preview{display:none;} .intro-side:has(+.intro-preview){grid-column:1/-1;} .intro-text{max-width:none;line-height:1.35;}
 }
 
-/* ── ERGEBNIS (noch nicht umgebaut, nur auf das neue Grundsystem gestellt) ── */
-.result-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1rem;min-height:16rem;margin:-2rem calc(var(--margin)*-1) 0;padding:2.5rem var(--margin);background:var(--night);color:var(--on-night);}
-.result-planet{position:absolute;right:var(--margin);top:50%;width:26rem;margin-top:-11rem;}
-.result-planet .planet{width:100%;}
-.result-title{position:relative;font-size:3.5rem;line-height:1.05;letter-spacing:-.03em;}
-.result-stars{position:relative;display:flex;gap:.5rem;color:var(--on-night-2);}
-.star-art{width:2.5rem;overflow:visible;}
-.rewards{position:relative;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;font:500 1rem/1.5 var(--mono);}
-.chip-credits{color:var(--gold-night);}
-.result-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start;margin-top:2rem;}
-.result-stats{grid-column:1/5;} .result-side{grid-column:6/-1;}
-.gauge{width:100%;max-width:18rem;overflow:visible;} .gauge text{font:500 11px var(--mono);fill:var(--ink);}
-.needle{transform-box:view-box;transform-origin:100px 104px;transform:rotate(var(--a));}
-.result-counters{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line);}
-.result-stat-val{font:400 2.5rem/1 var(--mono);letter-spacing:-.02em;} .result-stat-lbl{margin-top:.25rem;font-size:.875rem;color:var(--ink-2);}
-.result-feedback{display:grid;gap:.375rem;max-width:60ch;margin-bottom:1.5rem;}
-.result-feedback p:first-child{font-size:1.25rem;font-weight:600;line-height:1.3;}
-.result-side .hint{margin-top:1rem;} .result-goal{margin:0 0 1.5rem;}
+/* ── ERGEBNIS: links das Blatt mit den Zahlen, rechts das Fenster mit dem Planeten der Lektion ── */
+#screen-result{padding-top:var(--nav);padding-bottom:0;}
+.result-main{grid-column:1/8;padding:2rem 0 3rem;}
+.result-window{grid-column:8/-1;align-self:start;position:sticky;top:var(--nav);height:calc(100vh - var(--nav));margin:0 calc(var(--margin)*-1) 0 1.5rem;overflow:hidden;background:var(--night);color:var(--on-night);}
+.result-window :focus-visible{outline-color:var(--focus-night);}
+.window-art,.window-art>div,.window-art svg{position:absolute;inset:0;width:100%;height:100%;}
+.window-caption{position:absolute;left:1.5rem;top:1.5rem;font:400 .875rem/1.4 var(--mono);color:var(--on-night-2);}
+.result-title{font-size:3.5rem;line-height:1.05;letter-spacing:-.03em;}
+.result-stars{display:flex;gap:.5rem;margin-top:1rem;}
+.star-art{width:2rem;overflow:visible;}
+.result-counters{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin-top:1.5rem;padding:1rem 0;border-block:1px solid var(--line);}
+.result-stat-val{font:400 2.5rem/1 var(--mono);letter-spacing:-.02em;white-space:nowrap;} .result-stat-lbl{margin-top:.25rem;font-size:.875rem;color:var(--ink-2);}
+/* Massstab von 50 bis 100 %: die Linie füllt sich wie der Fortschritt in der Lektion */
+.scale{margin:1.5rem 2rem 0 0;padding-top:.75rem;}
+.scale-line{position:relative;height:2px;}
+.scale-line::before{content:'';position:absolute;inset:auto 0 0;border-top:1px solid var(--line-2);}
+.scale-fill{position:absolute;inset:0 auto 0 0;background:var(--ink);transform-origin:0 50%;}
+.scale-tick{position:absolute;top:-.25rem;width:1px;height:.75rem;background:var(--ink-2);}
+.scale-mark{position:absolute;top:-.75rem;width:.75rem;height:.5rem;margin-left:-.375rem;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%);}
+.scale-labels{position:relative;height:1.25rem;margin-top:.75rem;font-size:.875rem;line-height:1.25rem;color:var(--ink-2);}
+.scale-labels span{position:absolute;top:0;display:flex;align-items:center;gap:.125rem;white-space:nowrap;}
+.scale-labels .end{transform:translateX(-100%);padding-right:.5rem;gap:.25rem;}
+.scale-labels b{margin-right:.25rem;font:500 1em var(--mono);color:var(--ink);} .scale-labels .end b{margin:0;}
+.scale-labels .got{color:var(--ink);}
+.rewards{display:flex;flex-wrap:wrap;gap:.25rem 2rem;margin-top:1.5rem;font:500 1rem/1.5 var(--mono);}
+.rewards:not(:has(.chip)){display:none;}
+.chip-note{font-family:var(--font);font-weight:400;color:var(--ink-2);}
+.result-feedback{display:grid;gap:.25rem;max-width:60ch;margin-top:1.5rem;}
+.result-feedback p:first-child{font-size:1.25rem;font-weight:600;line-height:1.3;letter-spacing:-.01em;}
+.result-goal,.result-actions{margin-top:1.5rem;}
 .heatmap-wrap{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line);} .heatmap-wrap .keyboard{margin-top:1rem;width:fit-content;}
+/* Die Belohnung steht im Fenster: unten ein Streifen Nacht, der den Planeten anschneidet */
+.bonus{position:absolute;inset:auto 0 0;display:flex;gap:1.5rem;align-items:flex-start;padding:1.5rem;background:var(--night);border-top:1px solid var(--night-line);}
+.word-ship{flex:none;width:6rem;margin-top:.25rem;}
+.bonus h2{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
+.bonus p{max-width:28rem;font-size:.9375rem;line-height:1.45;color:var(--on-night-2);} .bonus h2+p{margin-top:.25rem;}
+.bonus .bonus-record{font:400 .875rem/1.45 var(--mono);} .bonus .btn+.bonus-record,.bonus p+.bonus-record{margin-top:.75rem;}
+.bonus.locked .word-ship{opacity:.5;}
+.btn-bonus{margin-top:1rem;background:var(--paper);border-color:var(--paper);color:var(--ink);}
+.btn-bonus:hover{background:var(--white);border-color:var(--white);}
+/* Sehr breit: Die Fehlerkarte rückt rechts neben die Zahlen */
+@media (min-width:2400px){
+  .result-main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-content:start;padding-top:3rem;} .result-main>*{grid-column:1;} .result-main>.result-title,.result-main>.result-stars{grid-column:1/-1;} .result-main>.result-counters{margin-top:2rem;}
+  .result-main>.heatmap-wrap{grid-column:2;grid-row:3/span 12;align-self:start;margin:2rem 0 0;padding:0 0 0 3rem;border-top:none;border-left:1px solid var(--line);--key:2.5rem;}
+  .result-main>.heatmap-wrap .keyboard{font-size:.875rem;}
+}
+@media (max-height:800px){.result-title{font-size:3rem;}.result-main{padding-top:1.5rem;}}
+@media (max-width:1100px){.result-title{font-size:2.5rem;}.result-counters{gap:.75rem 2rem;}.result-stat-val{font-size:2rem;}.word-ship{display:none;}.bonus{padding:1rem;}.window-caption{left:1rem;top:1rem;}.result-window{margin-left:.5rem;}}
 
-/* ── SHOP ──────────────────────────────────── */
-.shelf{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);padding:1.5rem 0;border-top:1px solid var(--line);}
-.hint+.shelf,.banner+.shelf{margin-top:1.5rem;}
-.shop-section-title{grid-column:1/3;font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
-.shop-grid{grid-column:3/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter);}
-.shop-item{display:grid;grid-template-columns:6rem minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:1rem;padding-top:.75rem;border-top:2px solid transparent;}
+/* ── TEILE: Zeichnung auf Papier, weisse Flächen mit Strich ── */
+.part-art{overflow:visible;}
+.part-art :not([fill=none]){stroke:var(--ink);stroke-width:1.25;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+.rocket-slot .flame{display:none;}
+
+/* ── SHOP: eine Tafel in der Reihenfolge der Rakete ── */
+.shop{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start;margin-top:2rem;}
+.note+.shop{margin-top:1.5rem;}
+.shop-table{grid-column:1/-1;border-bottom:1px solid var(--line);}
+.shelf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);column-gap:var(--gutter);padding:1.5rem 0;border-top:1px solid var(--line);}
+.shelf:first-child{border-top-color:var(--ink);}
+.shop-section-title{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter);}
+/* Was man fürs Ziel braucht, trägt oben die Signal-Linie, genau auf der Haarlinie der Tafel */
+.shop-item{display:grid;grid-template-columns:6rem minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:1rem;margin-top:calc(-1.5rem - 1px);padding-top:1.5rem;border-top:2px solid transparent;}
 .wanted{border-top-color:var(--signal);}
-.shop-icon{grid-row:1/3;align-self:start;display:grid;place-items:center;width:6rem;height:6rem;border-radius:.5rem;background:var(--night);}
-.shop-icon svg{width:4.75rem;}
+.shop-icon{grid-row:1/3;align-self:start;width:6rem;}
 .shop-name{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
-.shop-desc{font-size:.9375rem;line-height:1.45;} .shop-use,.shop-later{font-size:.875rem;color:var(--ink-2);}
+.shop-desc{margin-top:.25rem;font-size:.9375rem;line-height:1.45;} .shop-use,.shop-later{font-size:.875rem;line-height:1.45;color:var(--ink-2);}
 .shop-buy{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.75rem;}
 .shop-price{font:500 1rem var(--mono);}
 .wanted-tag{font-size:.875rem;font-weight:500;color:var(--signal-text);}
 .owned-tag{font-size:.9375rem;font-weight:500;color:var(--green);}
+.shop-rocket{display:none;}
+@media (min-width:1800px){
+  .shop-table{grid-column:1/10;}
+  .shop-rocket{display:block;grid-column:10/-1;position:sticky;top:calc(var(--nav) + 2rem);padding-top:1.5rem;border-top:1px solid var(--ink);--slot:7.5rem;}
+  .shop-rocket .rocket-preview{margin-top:1.5rem;padding-left:0;} .shop-rocket .callout{width:12rem;padding-left:2rem;} .shop-rocket .callout::before{right:calc(100% - 1.5rem);}
+}
 
-/* ── WERKSTATT ─────────────────────────────── */
+/* ── WERKSTATT: die Rakete mit Masslinien, die Teile als Kacheln, die Missionen als Liste ── */
+:root{--slot:9.5rem;}
 .workshop{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start;margin-top:2rem;}
-.rocket-preview{grid-column:1/6;position:relative;padding:2rem 0;border-radius:1rem;background:var(--night);color:var(--on-night);}
-.rocket-slot{position:relative;height:9.5rem;width:11.4rem;margin-left:2rem;display:grid;place-items:center;}
-.rocket-slot svg{height:9.5rem;width:11.4rem;overflow:visible;}
-.callout{position:absolute;left:calc(100% - .5rem);top:50%;width:13rem;padding-left:3.25rem;transform:translateY(-50%);font-weight:600;line-height:1.25;}
-.callout small{display:block;font-size:.875rem;font-weight:400;color:var(--on-night-2);}
-.callout::before{content:'';position:absolute;left:0;top:50%;width:2.75rem;border-top:1px solid var(--on-night);} .callout::after{content:'';position:absolute;left:-.1875rem;top:calc(50% - .1875rem);width:.4375rem;height:.4375rem;border-radius:50%;background:var(--on-night);}
-.rocket-slot:not(.filled){border:1px dashed var(--on-night-2);border-radius:.5rem;width:9.4rem;height:8rem;margin:.75rem 0 .75rem 3rem;text-align:center;color:var(--on-night-2);}
-.workshop-parts{grid-column:6/10;display:flex;flex-direction:column;gap:.5rem;} .workshop-missions{grid-column:10/-1;}
-.workshop-parts .sub-title:not(:first-child){margin-top:1rem;}
-.part-btn{display:flex;align-items:center;gap:.75rem;min-height:4.5rem;padding:.5rem .75rem .5rem .5rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--paper);cursor:pointer;text-align:left;font-weight:500;line-height:1.25;transition:background-color .12s,border-color .12s;}
-.part-btn:hover{background:var(--white);border-color:var(--ink);} .part-btn.selected{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:-2px;}
-.part-btn svg{width:3.5rem;flex:none;padding:.25rem;border-radius:.25rem;background:var(--night);} .part-btn b{margin-left:auto;font-size:.875rem;font-weight:500;color:var(--green);}
-.part-btn.empty{padding-left:.75rem;color:var(--ink-2);}
-.workshop-missions h2{padding-bottom:.5rem;border-bottom:1px solid var(--ink);}
-.mission-check{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 .75rem;min-height:3rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-weight:500;line-height:1.25;}
-.mission-check small{grid-column:2/-1;font-size:.875rem;font-weight:400;color:var(--ink-2);}
-.mission-check .btn{height:2rem;padding:0;border:none;background:none;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em;}
-.lamp{width:.5rem;height:.5rem;border-radius:50%;background:var(--red);} .mission-check.can .lamp{background:var(--green);} .mission-check:has([data-action=mount-for]) .lamp{background:var(--gold);}
+.rocket-preview{grid-column:1/6;padding-left:clamp(1.5rem,7%,7rem);}
+.rocket-slot{position:relative;width:calc(var(--slot)*1.2);height:var(--slot);display:grid;place-items:center;}
+.rocket-slot svg{width:100%;height:100%;}
+.slot-empty{display:grid;place-items:center;width:70%;height:80%;border:1px dashed var(--line-2);border-radius:.5rem;font-size:.875rem;color:var(--ink-2);text-align:center;}
+/* Die Masslinie beginnt auf dem Teil (auch auf dem schmalsten Tank) und führt zur Beschriftung */
+.callout{position:absolute;left:100%;top:50%;width:14rem;padding-left:3rem;transform:translateY(-50%);font-weight:600;line-height:1.25;}
+.callout small{display:block;font-size:.875rem;font-weight:400;color:var(--ink-2);}
+.callout::before{content:'';position:absolute;left:calc(var(--slot)*-.45);right:calc(100% - 2.5rem);top:50%;border-top:1px solid var(--ink);}
+.callout::after{content:'';position:absolute;left:calc(var(--slot)*-.45 - .1875rem);top:calc(50% - .1875rem);width:.375rem;height:.375rem;border-radius:50%;background:var(--ink);}
+.rocket-slot:not(.filled) .callout{color:var(--ink-2);font-weight:400;} .rocket-slot:not(.filled) .callout::before{left:calc(var(--slot)*-.18);border-top-style:dashed;border-color:var(--line-2);} .rocket-slot:not(.filled) .callout::after{display:none;}
+.workshop-parts{grid-column:6/10;} .workshop-missions{grid-column:10/-1;}
+.workshop-parts .sub-title,.workshop-missions .sub-title{padding-bottom:.5rem;border-bottom:1px solid var(--ink);}
+.workshop-parts .sub-title:not(:first-child){margin-top:1.5rem;}
+.part-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.75rem;}
+.part-btn{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;min-height:7rem;padding:.5rem .75rem .75rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--paper);cursor:pointer;text-align:left;font-size:.9375rem;font-weight:500;line-height:1.25;transition:background-color .12s,border-color .12s;}
+.part-btn:hover{background:var(--white);border-color:var(--ink);} .part-btn.selected{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:-2px;background:var(--white);}
+.part-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.part-btn svg{width:3.75rem;flex:none;margin-bottom:.25rem;} .part-btn b{margin-top:auto;font-size:.875rem;font-weight:500;color:var(--green);}
+.part-btn.empty{grid-column:1/-1;flex-direction:row;align-items:center;min-height:3rem;border-style:dashed;color:var(--ink-2);}
+.mission-check{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 .75rem;min-height:2.75rem;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:500;line-height:1.5rem;}
+.mission-check small{flex-basis:100%;font-size:.875rem;font-weight:400;line-height:1.25;color:var(--ink-2);padding-bottom:.25rem;}
+.mission-check .btn{height:2rem;padding:0;border:none;border-radius:.25rem;background:none;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em;}
+.mission-check .btn:hover{text-decoration-color:currentColor;}
+.mission-check.can .btn{color:var(--green);}
+@media (min-width:1800px){:root{--slot:10.5rem;}}
+@media (min-width:2400px) and (min-height:1200px){:root{--slot:13rem;} .shop-rocket{--slot:9.5rem;} .part-btn{min-height:8rem;} .part-btn svg{width:4.5rem;}}
 
-/* ── MISSIONEN ─────────────────────────────── */
-.mission-main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:center;margin-top:1.5rem;}
-.mission-art{position:relative;overflow:hidden;}
-.mission-main .mission-art{grid-column:1/8;aspect-ratio:16/9;border-radius:1rem;background:var(--night);}
-.mission-main .poster,:is(.goal-art,.mission-art) .near{position:absolute;inset:0;width:100%;height:100%;}
-.mission-body{display:flex;flex-direction:column;align-items:flex-start;gap:.375rem;}
-.mission-main .mission-body{grid-column:8/-1;gap:.625rem;}
-.mission-tag{font-size:.875rem;color:var(--ink-2);}
+/* ── MISSIONEN: das Ziel im Fenster, alle anderen als Zeilen wie auf einer Abflugtafel ── */
+.mission-main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:center;margin-top:2rem;}
+.mission-art{position:relative;overflow:hidden;background:var(--night);}
+.mission-main .mission-art{grid-column:1/8;aspect-ratio:16/9;border-radius:1rem;}
+.mission-main .poster,.mission-art .near{position:absolute;inset:0;width:100%;height:100%;}
+.mission-body{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;min-width:0;}
+.mission-main .mission-body{grid-column:8/-1;gap:.75rem;padding-left:1.5rem;}
+.mission-tag{font-size:.875rem;color:var(--ink-2);margin-bottom:-.5rem;}
 .mission-name{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;}
 .mission-main .mission-name{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;}
-.mission-desc{font-size:.9375rem;line-height:1.45;} .mission-main .mission-desc{font-size:1rem;}
-.mission-list{list-style:none;display:flex;flex-wrap:wrap;gap:0 1rem;font-size:.9375rem;} .mission-list .ok{color:var(--green);}
+.mission-desc{font-size:.9375rem;line-height:1.45;max-width:60ch;} .mission-main .mission-desc{font-size:1.125rem;line-height:1.5;}
+.mission-done-tag{font-size:.9375rem;font-weight:500;color:var(--green);}
+.mission-list{list-style:none;display:flex;flex-wrap:wrap;gap:0 1rem;font-size:.9375rem;line-height:1.45;} .mission-list .ok{color:var(--green);} .mission-list .buy{font-weight:500;}
 .mission-reward{font:400 .875rem/1.45 var(--mono);color:var(--ink-2);}
-.mission-main .btn{margin-top:.5rem;}
-.wall-title{margin-top:2.5rem;padding-bottom:.5rem;border-bottom:1px solid var(--ink);}
+.mission-main .mission-reward{font-size:1rem;color:var(--ink);}
+.mission-main .btn{margin-top:.75rem;}
+.wall-title{margin-top:3rem;padding-bottom:.5rem;border-bottom:1px solid var(--ink);}
 .mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);}
-.mission-grid .mission-card{display:grid;grid-template-columns:9rem minmax(0,1fr);column-gap:1rem;align-items:start;padding:1rem 0;border-bottom:1px solid var(--line);}
-.mission-grid .mission-art{border-radius:.5rem;} .mission-grid .poster{width:100%;aspect-ratio:16/9;}
-.mission-grid .btn{height:2rem;padding:0 .75rem;margin-top:.25rem;}
-.stamp{position:absolute;left:.375rem;bottom:.375rem;padding:0 .375rem;border-radius:.25rem;background:var(--paper);color:var(--green);font-size:.875rem;font-weight:500;line-height:1.5;}
-.mission-locked{color:var(--ink-2);} .mission-locked .poster{filter:grayscale(1) opacity(.55);}
-@media (min-width:2200px){.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media (max-width:1100px){.rocket-preview{grid-column:1/8;}.workshop-parts{grid-column:8/-1;}.workshop-missions{grid-column:1/-1;margin-top:2rem;}.callout{width:10rem;padding-left:2.25rem;}.callout::before{width:1.75rem;}.result-planet{width:16rem;margin-top:-7rem;}.shop-item{grid-template-columns:minmax(0,1fr);}.shop-icon{grid-row:auto;width:4.5rem;height:4.5rem;margin-bottom:.5rem;}.shop-icon svg{width:3.5rem;}.shop-buy{grid-column:1;}}
+.mission-grid .mission-card{display:grid;grid-template-columns:9rem minmax(0,1fr) auto;column-gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line);}
+.mission-grid .mission-art{align-self:start;border-radius:.5rem;} .mission-grid .poster{width:100%;aspect-ratio:16/9;}
+.mission-grid .btn{height:2rem;padding:0 .75rem;}
+.mission-locked{color:var(--ink-2);} .mission-locked .poster{filter:grayscale(1);opacity:.5;} .mission-locked .mission-art{background:var(--line-2);}
+@media (min-width:2200px){.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr));} .mission-main .mission-art{grid-column:1/7;aspect-ratio:5/2;} .mission-main .mission-body{grid-column:7/-1;}}
+@media (max-width:1100px){
+  .rocket-preview{grid-column:1/7;padding-left:0;}.workshop-parts{grid-column:7/-1;}.workshop-missions{grid-column:1/-1;margin-top:2rem;columns:2;column-gap:var(--gutter);}.workshop-missions h2{column-span:all;}.mission-check{break-inside:avoid;}
+  .callout{width:9rem;padding-left:2rem;}.callout::before{right:calc(100% - 1.5rem);}
+  .shelf{grid-template-columns:minmax(0,1fr);row-gap:1.5rem;}.shop-item{grid-template-columns:4.5rem minmax(0,1fr);column-gap:.75rem;}.shop-icon{width:4.5rem;}.shop-name{font-size:1.125rem;}
+  .mission-main .mission-name{font-size:2rem;}.mission-main .mission-desc{font-size:1rem;}.mission-main .mission-body{padding-left:0;}
+  .mission-grid .mission-card{grid-template-columns:7rem minmax(0,1fr);}.mission-grid .btn{grid-column:2;justify-self:start;margin-top:.5rem;}
+}
+@media (max-height:640px){:root{--slot:6.5rem;}.part-btn{min-height:6rem;}.part-btn svg{width:3rem;}}

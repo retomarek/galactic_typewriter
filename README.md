@@ -69,7 +69,7 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test, au
 
 Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
-**Steuerung:** Pfeiltasten oder W A S D. Die gelb leuchtende Taste zeigt dir, was du drücken sollst.
+**Steuerung beim Andocken und Landen:** Pfeiltasten oder W A S D. Die orange leuchtende Taste zeigt dir, was du drücken sollst.
 
 **Andocken**
 1. Tippe kurz **→** und gleite zum Ziel. Im All bremst nichts von allein!
@@ -81,6 +81,14 @@ Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 1. Löse dich mit **↓** vom Mutterschiff.
 2. Steuere mit **←** und **→** zum grünen Landefeld. Ein Pfeil zeigt dir den Weg.
 3. Bremse mit **↑**. Setze langsamer als 1.5 auf.
+
+**Funkspruch (Weltraum-Teleskop):** Ein Bild kommt verrauscht an. Jede richtige Taste klärt ein Stück, jeder Fehler schwächt das Signal. Genau ist hier wichtiger als schnell.
+
+**Asteroidenfeld (Asteroid):** Tippe das Wort auf einem Brocken, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
+
+**Wettflug (Mars):** Ein Sandsturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
+
+Bei diesen drei Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % sogar 50 % mehr.
 
 ### 5. Space Typer
 
@@ -116,4 +124,4 @@ npm run test:browser   # spielt das Spiel in Chrome durch
 
 ## Lizenz
 
-[MIT](LICENSE). Schriften: Archivo und Martian Mono, [SIL Open Font License](assets/fonts/).
+[MIT](LICENSE). Schriften: Instrument Sans und IBM Plex Mono, [SIL Open Font License](assets/fonts/).

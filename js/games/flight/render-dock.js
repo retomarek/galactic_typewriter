@@ -3,7 +3,7 @@ import { CORRIDOR, PORT_X } from './sim.js';
 
 const PLANETS = {
   earth:['#2f5bea','#2f5bea','#2f5bea','rgba(122,204,216,'],
-  saturn:['#ff4b12','#ff4b12','#ff4b12','rgba(255,225,160,'],
+  saturn:['#e6c067','#e6c067','#cf9f45','rgba(242,220,160,'],
 };
 
 export function renderDock(c, g){
@@ -14,9 +14,9 @@ export function renderDock(c, g){
 
   // Flugbahn: wird rot, wenn man an den Rand kommt
   const edge = Math.max(0, (Math.abs(s.y)-CORRIDOR*.5)/(CORRIDOR*.5));
-  c.fillStyle = edge ? `rgba(255,75,18,${edge*.14})` : 'rgba(238,240,235,.05)';
+  c.fillStyle = edge ? `rgba(255,106,61,${edge*.14})` : 'rgba(245,246,248,.05)';
   c.fillRect(left, port.y-w, port.x-left, w*2);
-  c.strokeStyle = edge ? '#ff4b12' : 'rgba(238,240,235,.75)';
+  c.strokeStyle = edge ? '#ff6a3d' : 'rgba(245,246,248,.75)';
   c.lineWidth = 2; c.setLineDash([10,8]);
   for(const y of [port.y-w, port.y+w]){ c.beginPath(); c.moveTo(left,y); c.lineTo(port.x,y); c.stroke(); }
   c.setLineDash([3,9]); c.strokeStyle = 'rgba(255,255,255,.35)';
@@ -26,15 +26,15 @@ export function renderDock(c, g){
   // Stopps als Tore quer zur Flugbahn
   s.stops.forEach((st,i) => {
     const done = i<s.stopIndex, now = i===s.stopIndex, x = g.toScreen(-st.at-6,0).x;
-    const color = done ? '#6ce0a0' : now ? '#ffc21a' : 'rgba(181,186,179,.6)';
+    const color = done ? '#6cdc9c' : now ? '#f5b921' : 'rgba(170,177,200,.6)';
     if(now){
       const a = g.toScreen(-st.zone[1]-6,0).x, b = g.toScreen(-st.zone[0]-6,0).x;
-      c.fillStyle = `rgba(255,194,26,${s.holding ? .2+.08*Math.sin(g.time*.006) : .1})`;
+      c.fillStyle = `rgba(245,185,33,${s.holding ? .2+.08*Math.sin(g.time*.006) : .1})`;
       c.fillRect(a, port.y-w, b-a, w*2);
     }
     c.strokeStyle = color; c.lineWidth = now ? 4 : 2;
     c.beginPath(); c.moveTo(x,port.y-w-8); c.lineTo(x,port.y+w+8); c.stroke();
-    c.fillStyle = color; c.font = '600 15px "Instrument Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = color; c.font = '500 15px "Instrument Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     c.fillText(done ? '✓' : s.stops.length>1 ? `Stopp ${i+1}` : 'Stopp', x, port.y+w+26);
   });
 
@@ -45,7 +45,7 @@ export function renderDock(c, g){
 
   // Andock-Punkt
   const pulse = .6+.4*Math.sin(g.time*.005), r = Math.max(7,4*z);
-  c.strokeStyle = `rgba(108,224,160,${pulse})`; c.lineWidth = 3;
+  c.strokeStyle = `rgba(108,220,156,${pulse})`; c.lineWidth = 3;
   c.beginPath(); c.arc(port.x,port.y,r,0,7); c.stroke();
 
   if(!s.crashed) capsule(c, g);
@@ -59,10 +59,10 @@ function planet(c, g, name){
   c.fillStyle = grad; c.beginPath(); c.arc(x,y,R,0,7); c.fill();
   if(name==='saturn'){
     c.save(); c.translate(g.W*.8,g.H*.3); c.rotate(-.35);
-    for(const [r,a] of [[150,.5],[172,.3],[196,.4]]){ c.strokeStyle = `rgba(240,217,160,${a})`; c.lineWidth = 12; c.beginPath(); c.ellipse(0,0,r,r*.2,0,0,7); c.stroke(); }
-    c.fillStyle = '#d9b877'; c.beginPath(); c.arc(0,0,72,0,7); c.fill();
-    c.fillStyle = '#b8935a'; c.fillRect(-69,-22,138,7); c.fillRect(-60,-42,120,5);
-    for(const [r,a] of [[150,.9],[172,.6],[196,.8]]){ c.strokeStyle = `rgba(240,217,160,${a})`; c.lineWidth = 12; c.beginPath(); c.ellipse(0,0,r,r*.2,0,0,Math.PI); c.stroke(); }
+    for(const [r,a] of [[150,.5],[172,.3],[196,.4]]){ c.strokeStyle = `rgba(245,246,248,${a})`; c.lineWidth = 12; c.beginPath(); c.ellipse(0,0,r,r*.2,0,0,7); c.stroke(); }
+    c.fillStyle = '#e6c067'; c.beginPath(); c.arc(0,0,72,0,7); c.fill();
+    c.fillStyle = '#cf9f45'; c.fillRect(-69,-22,138,7); c.fillRect(-60,-42,120,5);
+    for(const [r,a] of [[150,.9],[172,.6],[196,.8]]){ c.strokeStyle = `rgba(245,246,248,${a})`; c.lineWidth = 12; c.beginPath(); c.ellipse(0,0,r,r*.2,0,0,Math.PI); c.stroke(); }
     c.restore();
   } else {
     c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 7; c.lineCap = 'round';

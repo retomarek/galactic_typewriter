@@ -1,0 +1,9 @@
+/* Tippspiele in den Missionen: Textzeile über der Leiste, drei Messwerte */
+#typed-line{position:absolute;inset:auto 0 4rem;height:5.5rem;padding:1.6rem var(--margin) 0;text-align:center;white-space:pre-wrap;background:var(--night);border-top:1px solid var(--night-line);font:400 1.5rem/1.5 var(--mono);font-variant-ligatures:none;color:var(--on-night);}
+#typed-line .char-correct{color:#737b99;}
+#typed-line .char-cursor{background:var(--on-night);color:var(--night);}
+#typed-line .char-cursor.miss{background:var(--red);color:var(--white);}
+#fly-hud.hud-typed{grid-template-columns:repeat(3,6.5rem);}
+@media (max-width:1300px){#typed-line{font-size:1.125rem;}}
+@media (max-width:1000px){#typed-line{font-size:1rem;}}
+@media (max-height:640px){#typed-line{height:4rem;padding-top:1.1rem;}}

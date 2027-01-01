@@ -1,0 +1,72 @@
+// Ein Bot tippt die drei Tippspiele in kindlichem Tempo und mit Fehlern. So bleibt jedes schaffbar, aber Drauflostippen reicht nicht.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RadioSim, RaceSim, AsteroidSim } from '../js/games/typed/sim.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson } from '../js/games/typed/text.js';
+import { learnedKeys, canType } from '../js/core/typing.js';
+
+const random = seed => () => { seed = (seed*1664525+1013904223)>>>0; return seed/4294967296; };
+const LENGTH = {radio:75, race:80};
+const make = (type, lesson, pace, rnd, variant='ch') => type==='asteroids'
+  ? new AsteroidSim({count:5,shields:3},{words:missionWords(lesson,variant),pace,rnd})
+  : type==='race' ? new RaceSim({},{text:raceText(LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(LENGTH.radio,lesson,variant,rnd),pace,rnd});
+
+// wpm: Tempo des Bots, miss: Anteil Fehlgriffe, react: Sekunden bis zum nächsten Ziel
+function play(s, {wpm, miss, react=.8, mash=false}, rnd){
+  let wait = 1;
+  for(let t=0; t<1200 && !s.over; t+=.05){
+    s.update(.05);
+    if((wait -= .05)>0 || s.over) continue;
+    wait = 60/(wpm*5)*(.6+rnd()*.8);
+    let want;
+    if(s.rocks){
+      if(!s.target) wait += react;
+      const r = s.target || [...s.rocks].sort((a,b) => a.d-b.d)[0];
+      want = r ? r.word[s.target?r.typed:0] : null;
+    } else want = s.next;
+    if(mash) s.press('abcdefghijklmnopqrstuvwxyz '[Math.floor(rnd()*27)]);
+    else if(want) s.press(rnd()<miss ? '#' : want);
+  }
+  return s;
+}
+const rate = (type, lesson, pace, bot, n=150) => {
+  const rnd = random(11); let wins = 0, time = 0;
+  for(let i=0; i<n; i++){ const s = play(make(type,lesson,pace,rnd),bot,rnd); if(s.success){ wins++; time += s.elapsed; } }
+  return {wins:Math.round(wins/n*100), time:Math.round(time/wins)};
+};
+
+for(const [type,lesson] of [['radio',7],['asteroids',17],['race',20]]){
+  test(`${type}: schaffbar, aber nicht durch Drauflostippen`, t => {
+    for(const pace of [8,12,25,45]) for(const l of [lesson,37]){
+      const normal = rate(type,l,pace,{wpm:pace,miss:.06}), slow = rate(type,l,pace,{wpm:pace*.8,miss:.12,react:1.3});
+      t.diagnostic(`Lektion ${l}, ${pace} W/min: normal ${normal.wins} % in ${normal.time} s, langsam ${slow.wins} % in ${slow.time} s`);
+      assert.ok(normal.wins>=95, `normal nur ${normal.wins} %`);
+      assert.ok(slow.wins>=70, `langsam nur ${slow.wins} %`);
+    }
+    assert.ok(rate(type,lesson,12,{wpm:40,mash:true}).wins<=5, 'Drauflostippen');
+  });
+}
+
+test('Texte: nur gelernte Tasten, immer gleich lang', () => {
+  const rnd = random(5);
+  for(const variant of ['ch','de']) for(let l=7; l<=37; l++){
+    const keys = learnedKeys(l,variant);
+    for(let i=0; i<5; i++) for(const [text,len] of [[radioText(75,l,variant,rnd),75],[raceText(80,l,variant,rnd),80]]){
+      assert.ok(canType(text,keys), `L${l}: ${text}`);
+      assert.equal(text.length, len, `L${l}: ${text}`);
+    }
+  }
+});
+
+test('nichts läuft vor dem ersten Tastendruck, Rücktaste lässt das Ziel los', () => {
+  for(const type of ['radio','asteroids','race']){ const s = make(type,20,12,random(2)); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, type); }
+  const s = make('asteroids',20,12,random(2)), r = s.rocks[0];
+  s.press(r.word[0]); assert.equal(s.target,r);
+  s.release(); assert.deepEqual([s.target,r.typed],[null,0]);
+});
+
+test('Tempo und Stand kommen aus den Lektionen', () => {
+  const s = {lessonProgress:{1:{completed:true,wpm:null},5:{completed:true,wpm:14},6:{completed:true,wpm:20},7:{completed:false,wpm:3}}};
+  assert.deepEqual([reachedLesson(s),typicalPace(s)],[6,20]);
+  assert.equal(typicalPace({lessonProgress:{}}),10);
+});

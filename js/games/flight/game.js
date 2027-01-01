@@ -1,10 +1,8 @@
 // Flugspiel im Browser: Leinwand, Tasten, Anzeigen und Ergebnis. Physik in sim.js, Tipps in advice.js.
-import { game, save } from '../../core/game.js';
-import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../../core/economy.js';
 import { fitCanvas } from '../../ui/canvas.js';
-import { poster } from '../../ui/art.js';
-import { $, onAction, show, confetti } from '../../ui/dom.js';
+import { $, show } from '../../ui/dom.js';
 import { clock } from '../../screens/mission.js';
+import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
 import { createSim, LAND_MAX_SPEED } from './sim.js';
 import { advise, speedLimit } from './advice.js';
 import { renderDock } from './render-dock.js';
@@ -15,6 +13,7 @@ const LABELS = [['left','←','links'],['up','↑','hoch'],['down','↓','runter
 // Pfeile im Text als Tasten zeigen
 const keys = html => html.replace(/(<b>)?([←→↑↓])(<\/b>)?/g,'<kbd>$2</kbd>');
 let active = null;
+const NIGHT = '#0d1230';   // der Himmel ist überall derselbe wie in den Fenstern (css/base.css)
 
 function burst(c, x, y){
   for(const [r,color] of [[40,'#ff4b12'],[22,'#ffc21a']]){
@@ -61,7 +60,7 @@ export class FlightGame {
 
   onKey(e, down){
     if(down && e.key==='Escape') return show('mission');
-    if(down && e.key==='Enter' && this.briefing){ e.preventDefault(); if(!e.repeat) this.endBriefing(); return; }
+    if(down && e.key==='Enter' && this.briefing){ e.preventDefault(); if(!e.repeat) closeBriefing(); return; }
     const k = KEYS[e.key.length===1 ? e.key.toLowerCase() : e.key];
     if(!k || this.sim.over) return;
     e.preventDefault();
@@ -103,14 +102,8 @@ export class FlightGame {
       `Setze langsamer als <b>${LAND_MAX_SPEED}</b> auf. Je sanfter, desto mehr Credits!`,
       'Ab 40 % Treibstoff im Tank gibt es einen Bonus.',
     ];
-    const el = document.createElement('div');
-    el.id = 'fly-brief';
-    el.innerHTML = `<div class="card">${poster(this.mission.id)}<h2>${this.mission.name}</h2><ol>${steps.map(s => `<li>${keys(s)}</li>`).join('')}</ol>
-      <p class="brief-tip">Die gelb leuchtende Taste zeigt dir, was du drücken sollst.</p>
-      <div class="btn-line"><button class="btn btn-green" data-action="end-briefing">Los geht's! (Enter)</button></div></div>`;
-    $('#play-ui').append(el);
+    showBriefing(this.mission, steps.map(keys), 'Die orange leuchtende Taste zeigt dir, was du drücken sollst.', () => { this.briefing = false; this.sim.keys = {}; });
   }
-  endBriefing(){ this.briefing = false; this.sim.keys = {}; $('#fly-brief')?.remove(); }
 
   updateCoach(){
     const s = this.sim, a = advise(s,this.mission), el = $('#fly-coach');
@@ -179,9 +172,9 @@ export class FlightGame {
     const c = this.ctx, s = this.sim;
     c.save();
     if(this.shake>0){ c.translate((Math.random()-.5)*this.shake,(Math.random()-.5)*this.shake); this.shake--; }
-    c.fillStyle = this.mission.look.sky || '#17191c';
+    c.fillStyle = NIGHT;
     c.fillRect(-20,-20,this.W+40,this.H+40);
-    c.fillStyle = '#fff';
+    c.fillStyle = '#aab1c8';
     for(const st of this.stars){ c.globalAlpha = .35+Math.sin(this.time*.002+st.b)*.25; c.beginPath(); c.arc(st.x,st.y,st.r,0,7); c.fill(); }
     c.globalAlpha = 1;
     (s.type==='dock' ? renderDock : renderLand)(c, this);
@@ -192,43 +185,12 @@ export class FlightGame {
   }
 
   finish(){
-    const s = this.sim, m = this.mission, st = game.state;
+    const s = this.sim;
     $('#fly-controls').remove(); $('#fly-coach').remove(); $('#fly-exit').remove();
-    let html;
-    if(s.success){
-      const r = finishFlight(st,m,{time:s.elapsed, speed:s.touchdownSpeed, fuelPct:s.fuelPct});
-      save();
-      if(r.credits) confetti();
-      html = `<h2 class="good">Geschafft: ${m.name}!</h2>
-        <p>${clock(s.elapsed)}${r.first?'':r.isRecord?` · <i class="i i-trophy"></i> Neuer Rekord! Vorher ${clock(r.best)}`:` · Dein Rekord: ${clock(r.best)}`}</p>
-        ${r.lines.map(l => `<p>${l}</p>`).join('')}
-        ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:'<p>Werde 3 Sekunden schneller und hol dir Credits!</p>'}`;
-    } else {
-      if(s.crashed){
-        this.shake = 18;
-        for(let i=0; i<30; i++) this.particles.push({x:s.x, y:s.y, vx:(Math.random()-.5)*6/this.cam.zoom, vy:(Math.random()-.5)*6/this.cam.zoom, life:1, color:['#d8577f','#ff4b12','#ffc21a'][i%3]});
-      }
-      html = `<h2 class="bad">${s.crashed?'':''}${s.failReason}</h2><p class="fail-tip">${s.failTip}</p>`;
+    if(s.crashed){
+      this.shake = 18;
+      for(let i=0; i<30; i++) this.particles.push({x:s.x, y:s.y, vx:(Math.random()-.5)*6/this.cam.zoom, vy:(Math.random()-.5)*6/this.cam.zoom, life:1, color:['#d8577f','#ff4b12','#ffc21a'][i%3]});
     }
-    const free = freeTries(st,m.id), lesson = nextLesson(st);
-    const again = free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
-      : st.tickets>0 ? `<button class="btn ${s.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${s.success?'Rekord verbessern':'Nochmal'} (1 Ticket)</button>` : '';
-    const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein Ticket</button>`;
-    const goal = nextMission(st), open = goal && isMissionUnlocked(st,goal.id);
-    const next = open ? `<button class="btn btn-green" data-action="go" data-to="mission">Weiter: ${goal.name}</button>` : learn;
-    const buttons = s.success ? next+again : again||learn;
-    const all = `<button class="btn btn-secondary" data-action="go" data-to="mission">Zu den Missionen</button>`;
-    const el = document.createElement('div');
-    el.className = 'fly-result';
-    el.innerHTML = `${html}<div class="btn-line">${buttons}${s.success && open?'':all}</div>`;
-    $('#play-ui').append(el);
+    showOutcome(this.mission,{success:s.success, time:s.elapsed, speed:s.touchdownSpeed, fuelPct:s.fuelPct, failReason:s.failReason, failTip:s.failTip});
   }
 }
-
-onAction('end-briefing', () => active?.endBriefing());
-onAction('fly-again', () => {
-  const m = active.mission;
-  if(!startFlight(game.state,m)) return show('mission');
-  save();
-  show('play',{mission:m, again:true});
-});

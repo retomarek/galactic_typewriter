@@ -1,0 +1,52 @@
+// Anleitung vor dem Flug und Ergebnis danach, für alle Missionsspiele gleich
+import { game, save } from '../core/game.js';
+import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../core/economy.js';
+import { RECORD_STEP } from '../data/missions.js';
+import { poster } from '../ui/art.js';
+import { $, onAction, show } from '../ui/dom.js';
+import { clock } from '../screens/mission.js';
+
+let endBriefing = null, mission = null;
+
+export function showBriefing(m, steps, tip, onEnd){
+  const el = document.createElement('div');
+  el.id = 'fly-brief';
+  el.innerHTML = `<div class="card">${poster(m.id)}<h2>${m.name}</h2><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <p class="brief-tip">${tip}</p>
+    <div class="btn-line"><button class="btn btn-green" data-action="end-briefing">Los geht's! (Enter)</button></div></div>`;
+  $('#play-ui').append(el);
+  endBriefing = () => { endBriefing = null; el.remove(); onEnd(); };
+}
+export const closeBriefing = () => endBriefing?.();
+onAction('end-briefing', closeBriefing);
+
+// result: {success, time, failReason, failTip} und je nach Spiel speed/fuelPct oder accuracy
+export function showOutcome(m, result){
+  const st = game.state;
+  mission = m;
+  let html;
+  if(result.success){
+    const r = finishFlight(st,m,result);
+    save();
+    html = `<h2 class="good">Geschafft: ${m.name}!</h2>
+      <p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>
+      ${r.lines.map(l => `<p>${l}</p>`).join('')}
+      ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
+  } else html = `<h2 class="bad">${result.failReason}</h2><p class="fail-tip">${result.failTip}</p>`;
+  const free = freeTries(st,m.id), lesson = nextLesson(st);
+  const again = free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
+    : st.tickets>0 ? `<button class="btn ${result.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${result.success?'Rekord verbessern':'Nochmal'} (1 Ticket)</button>` : '';
+  const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein Ticket</button>`;
+  const goal = nextMission(st), open = goal && isMissionUnlocked(st,goal.id);
+  const next = open ? `<button class="btn btn-green" data-action="go" data-to="mission">Weiter: ${goal.name}</button>` : learn;
+  const all = `<button class="btn btn-secondary" data-action="go" data-to="mission">Zu den Missionen</button>`;
+  const el = document.createElement('div');
+  el.className = 'fly-result';
+  el.innerHTML = `${html}<div class="btn-line">${result.success ? next+again : again||learn}${result.success && open?'':all}</div>`;
+  $('#play-ui').append(el);
+}
+onAction('fly-again', () => {
+  if(!startFlight(game.state,mission)) return show('mission');
+  save();
+  show('play',{mission, again:true});
+});
