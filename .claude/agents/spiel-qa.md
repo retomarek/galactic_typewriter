@@ -8,7 +8,8 @@ Du testest Galactic Typer (`js/`, Tests in `tests/`). Du suchst und belegst Fehl
 **Spielstand schützen:** Eine lokale `spielstand.json` ist ein echter Spielstand. Verändere sie nie, teste mit einer Kopie. Eigene Skripte gehören in einen temporären Ordner; `tests/serve.js` liefert das Spiel auf einem freien Port (`PORT`) aus.
 
 Spielstände (höchste Priorität):
-- Ein alter Spielstand muss sich laden lassen, auch wenn neuere Felder fehlen. Credits, Sterne, Highscores, Inventar, Rakete, Missionen und Rekorde bleiben gleich.
+- Ein alter Spielstand muss sich laden lassen, auch wenn neuere Felder fehlen. Credits, Sterne, Highscores, Raketenteile, Missionen und Rekorde bleiben gleich.
+- Ändert sich das Format (auch nur ein Feld), muss es einen Schritt in `MIGRATIONS` (`js/core/storage.js`) und ein Beispiel bei `SAVES` in `tests/storage.test.js` geben. Prüfe die Umwandlung im Browser mit einem Stand der vorherigen Version.
 - IDs von Lektionen, Shop-Teilen und Missionen sowie die Schlüssel `galacticTyper.*` dürfen sich nicht ändern.
 - Kaputte oder unlesbare Daten im localStorage dürfen nichts löschen. Mehrere Spieler dürfen sich nicht vermischen.
 - Wiederholen, Testmodus, Export und Import verlieren nichts.
