@@ -1,26 +1,35 @@
 // Tempo-Test: eine Minute tippen. Gemessen werden richtige Anschläge pro Minute, verglichen wird nur mit sich selbst.
 import { game, save } from '../core/game.js';
 import { SPEED_MIN_ACC, SPEED_LESSON, SPEED_STEPS, SPEED_CREDITS, isSpeedOpen, finishSpeed } from '../core/economy.js';
-import { TypingRound, updateKeyStats } from '../core/typing.js';
+import { LESSONS } from '../data/lessons.js';
+import { TypingRound, updateKeyStats, learnedLetters } from '../core/typing.js';
 import { reachedLesson, speedText } from '../games/typed/text.js';
 import { cheer } from '../ui/cheer.js';
 import { $, esc, addScreen, onAction, refresh } from '../ui/dom.js';
 
 const SECONDS = 60, LINE = 40, SHOWN = 20;
-let phase = 'idle', round = null, lines = [], checked = null, timer = null, last = null;
+let phase = 'idle', round = null, lines = [], checked = null, timer = null, last = null, lesson = 0;
+
+const SHIFT_LESSON = LESSONS.find(l => l.newKeys.includes('Shift')).id;
+const letters = run => run[3] ? learnedLetters(run[3],game.player.spelling) : 0;   // 0: aus der Zeit, als das noch nicht gespeichert wurde
 
 const day = t => new Date(t).toLocaleDateString('de-CH',{day:'numeric',month:'long'});
-const readout = ([t,apm,acc]) => `${day(t)}: <b>${apm}</b> Anschläge, ${acc} % genau`;
+const readout = run => `${day(run[0])}: <b>${run[1]}</b> Anschläge, ${run[2]} % genau${letters(run)?`, mit ${letters(run)} Buchstaben`:''}`;
 
 // ── Übersicht mit Kurve ───────────────────────
 function chart(runs, best){
-  const W = 720, H = 240, L = 44, R = 14, T = 24, B = 30, n = runs.length;
+  const W = 720, H = 272, L = 92, R = 14, T = 32, B = 58, n = runs.length;
   const top = Math.ceil(Math.max(best,40)*1.1/40)*40;
   const x = i => n===1 ? (L+W-R)/2 : L+10+i*(W-R-L-20)/(n-1), y = v => H-B-v/top*(H-T-B);
   const grid = [0,top/2,top].map(v => `<path class="c-grid" d="M${L} ${y(v)}H${W-R}"/><text class="c-text" x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  // Unter der Kurve: wie viele Buchstaben man kannte. Steht nur da, wo es mehr werden.
+  const known = runs.map((r,i) => letters(r) && letters(r)!==(i && letters(runs[i-1])) ? `<text class="c-text c-letters" x="${x(i).toFixed(1)}" y="${H-32}" text-anchor="middle">${letters(r)}</text>` : '').join('');
+  const caps = runs.findIndex((r,i) => i && r[3]>=SHIFT_LESSON && runs[i-1][3] && runs[i-1][3]<SHIFT_LESSON), cx = caps>0 ? (x(caps)+x(caps-1))/2 : 0;
+  const shift = caps>0 ? `<path class="c-caps" d="M${cx.toFixed(1)} 6V${H-B}"/><text class="c-text c-caps-text" x="${(cx+(cx<W/2?8:-8)).toFixed(1)}" y="16" ${cx<W/2?'':'text-anchor="end"'}>ab hier mit Grossbuchstaben</text>` : '';
   const step = (W-R-L)/Math.max(1,n-1);
   return `<figure class="speed-chart"><figcaption><b>${n===1?'Dein erster Tempo-Test':`Deine letzten ${n} Tempo-Tests`}</b><span id="speed-readout">${readout(runs.at(-1))}</span></figcaption>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Anschläge pro Minute: ${runs.map(r => r[1]).join(', ')}">${grid}
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Anschläge pro Minute: ${runs.map(r => r[1]).join(', ')}">${grid}${shift}
+      ${known?`<text class="c-text" x="${L-8}" y="${H-32}" text-anchor="end">Buchstaben</text>${known}`:''}
       <path class="c-best" d="M${L} ${y(best)}H${W-R}"/><text class="c-text c-best-text" x="${L+4}" y="${y(best)-7}">Rekord ${best}</text>
       <path class="c-line" d="${runs.map((r,i) => `${i?'L':'M'}${x(i).toFixed(1)} ${y(r[1]).toFixed(1)}`).join('')}"/>
       ${runs.map((r,i) => `<g class="c-point" data-run="${i}"><rect x="${(x(i)-Math.min(step,80)/2).toFixed(1)}" y="0" width="${Math.min(step,80).toFixed(1)}" height="${H}"/><circle cx="${x(i).toFixed(1)}" cy="${y(r[1]).toFixed(1)}" r="4.5"/></g>`).join('')}
@@ -61,7 +70,8 @@ function start(){
   if(!isSpeedOpen(game.state)) return;
   clearInterval(timer);
   phase = 'check'; checked = new Set();
-  const text = speedText(reachedLesson(game.state), game.player.spelling);
+  lesson = reachedLesson(game.state);
+  const text = speedText(lesson, game.player.spelling);
   round = new TypingRound(text);
   lines = [];
   for(let from=0; from<text.length;){
@@ -100,7 +110,7 @@ function finish(){
   round.endTime = round.startTime+SECONDS*1000;
   const apm = round.apm(), accuracy = round.accuracy;
   updateKeyStats(game.state.keyStats, round);
-  last = {apm, accuracy, ...finishSpeed(game.state,{apm,accuracy})};
+  last = {apm, accuracy, ...finishSpeed(game.state,{apm,accuracy,lesson})};
   save();
   $('#speed-text').innerHTML = '<div class="finger-check"><h2>Die Zeit ist um!</h2></div>';
   timer = setTimeout(() => { phase = 'idle'; refresh();

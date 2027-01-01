@@ -50,9 +50,9 @@ Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Dabei helfen 
 - **Test ohne Hilfe:** Im Test sind Tastatur und Hände auf dem Bildschirm weg. Willst du es richtig wissen? Leg ein Tuch über deine Hände.
 - **Tasten-Training:** Das Spiel merkt sich deine kniffligen Tasten und macht daraus eine kurze Übung. Du startest sie auf der Seite «Lektionen» oder direkt nach einem Test. Für jede knifflige Taste, die danach sitzt, gibt es 20 Credits.
 
-Ab Lektion 14 erzählen die Texte eine Geschichte in sieben Teilen: **Major Tom** fliegt ins All, verliert den Kontakt zur Erde und muss wieder nach Hause finden.
+Ab Lektion 14 erzählen die Texte eine Geschichte: **Major Tom** fliegt ins All, verliert den Kontakt zur Erde und muss wieder nach Hause finden.
 
-**Tempo-Test:** Nach Lektion 13 kannst du eine Minute lang auf Zeit tippen. Gezählt werden die richtigen **Anschläge pro Minute**, gültig ab 90 % Genauigkeit. Eine Kurve zeigt, wie du schneller wirst. Für 50, 75, 100, 125, 150, 175, 200, 250 und 300 Anschläge gibt es je einmal 50 Credits. In den Lektionen hat das Tempo keinen Einfluss auf Sterne und Credits.
+**Tempo-Test:** Nach Lektion 13 kannst du eine Minute lang auf Zeit tippen. Gezählt werden die richtigen **Anschläge pro Minute**, gültig ab 90 % Genauigkeit. Es kommen nur Buchstaben vor, die du schon gelernt hast. Eine Kurve zeigt, wie du schneller wirst, wie viele Buchstaben du jeweils konntest und ab wann Grossbuchstaben dabei sind. Für 50, 75, 100, 125, 150, 175, 200, 250 und 300 Anschläge gibt es je einmal 50 Credits. In den Lektionen hat das Tempo keinen Einfluss auf Sterne und Credits.
 
 ### 3. Rakete bauen
 

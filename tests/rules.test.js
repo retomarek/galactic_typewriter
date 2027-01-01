@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../js/core/economy.js';
 import * as S from '../js/core/storage.js';
-import { TypingRound, learnedKeys, canType, updateKeyStats, weakKeys, trainingText, gameWords } from '../js/core/typing.js';
+import { TypingRound, learnedKeys, learnedLetters, canType, updateKeyStats, weakKeys, trainingText, gameWords } from '../js/core/typing.js';
 import { localizeLesson, spell } from '../js/core/spelling.js';
 import { speedText } from '../js/games/typed/text.js';
 import { LESSONS } from '../js/data/lessons.js';
@@ -117,6 +117,12 @@ test('Tempo-Test: zählt ab 90 %, jeder Meilenstein zahlt einmal', () => {
   assert.equal(E.finishSpeed(s,{apm:100,accuracy:95}).credits, E.SPEED_CREDITS);
   for(let i=0; i<150; i++) E.finishSpeed(s,{apm:60,accuracy:95});
   assert.deepEqual([s.speed.best, s.speed.runs.length], [100,S.SPEED_RUNS]);
+});
+
+test('gelernte Buchstaben zählen', () => {
+  assert.deepEqual([1,13,19,37].map(l => learnedLetters(l,'ch')), [2,21,29,29]);
+  assert.equal(learnedLetters(37,'de'), 30);
+  const s = S.newSave(); E.finishSpeed(s,{apm:60,accuracy:95,lesson:15},7); assert.deepEqual(s.speed.runs, [[7,60,95,15]]);
 });
 
 test('Tempo-Text: nur gelernte Tasten, lang genug', () => {

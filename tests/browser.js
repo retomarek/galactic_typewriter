@@ -378,9 +378,9 @@ const trainer = () => step('Tasten-Training, neue Tasten in der Übersicht, kein
     assert.match(await q.textContent('#screen-lesson h1'), /Tasten-Training/);
 });
 const speed = () => step('Tempo-Test: eine Minute tippen, Rekord, Kurve', async () => {
-    const runs = [72,80,78,91,88,97].map((a,i) => [Date.now()-(40-i*6)*864e5,a,94]);
-    const q = await withSave({version:4, credits:100, tickets:0, lessonProgress:Object.fromEntries(Array.from({length:14},(_,i) => [i+1,{stars:2,completed:true,wpm:18}])), speed:{best:97,runs}});
-    await q.click('[data-action=go][data-to=speed]'); await q.waitForSelector('.speed-chart'); await shot(q,'60-tempo');
+    const runs = [72,80,78,91,88,97].map((a,i) => [Date.now()-(40-i*6)*864e5,a,94,[0,13,14,16,19,23][i]]);
+    const q = await withSave({version:5, credits:100, tickets:0, lessonProgress:Object.fromEntries(Array.from({length:23},(_,i) => [i+1,{stars:2,completed:true,wpm:18}])), speed:{best:97,runs}});
+    await q.click('[data-action=go][data-to=speed]'); await q.waitForSelector('.speed-chart'); assert.deepEqual(await q.locator('.c-letters').allTextContents(), ['21','25','29']); assert.equal(await q.locator('.c-caps').count(), 1); await shot(q,'60-tempo');
     await q.clock.install(); await q.keyboard.press('Enter');
     await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('#speed-text .char-cursor'); await shot(q,'61-tempo-tippen');
     const key = k => q.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})), k);

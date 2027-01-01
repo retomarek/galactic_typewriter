@@ -136,10 +136,10 @@ export const LESSONS = [
   },
   {
     id:14, stage:'Geschichten',
-    title:'Geschichte, Teil 1',
-    subtitle:'Ein Pilot fliegt ins All',
+    title:'Start ins All',
+    subtitle:'Hier beginnt die Geschichte',
     newKeys:[],
-    intro:'Hier beginnt eine Geschichte in sieben Teilen. Ein Pilot fliegt allein ins All. Wie er heisst, erfährst du bald! Lies das Wort zuerst, tippe es, lies das nächste.',
+    intro:'Hier beginnt eine Geschichte, die dich bis zur letzten Lektion begleitet. Ein Pilot fliegt allein ins All. Wie er heisst, erfährst du bald! Lies das Wort zuerst, tippe es, lies das nächste.',
     practiceText:'der pilot sitzt startklar da die luft ist klar jetzt geht es los',
     testText:'es geht los die rakete steigt auf der pilot sitzt still die erde ist weit weg er fliegt weiter',
     wpmVisible:true, minAcc:75
@@ -166,8 +166,8 @@ export const LESSONS = [
   },
   {
     id:17, stage:'Geschichten',
-    title:'Geschichte, Teil 2',
-    subtitle:'Major Tom fliegt am Mond vorbei',
+    title:'Am Mond vorbei',
+    subtitle:'Wie heisst der Pilot?',
     newKeys:[],
     intro:'Jetzt kennst du genug Tasten für seinen Namen: Der Pilot ist <b>Major Tom</b>! Er fliegt am Mond vorbei. Dort gibt es wirklich keinen Wind und keine Luft.',
     practiceText:'major tom ist der pilot er funkt nach hause alles ist gut',
@@ -202,7 +202,7 @@ export const LESSONS = [
   {
     id:20, stage:'Untere Reihe',
     title:'Test: Alle Buchstaben',
-    subtitle:'Geschichte, Teil 3',
+    subtitle:'Major Tom steigt aus',
     newKeys:[],
     intro:'Jetzt kennst du alle Buchstaben! Dieser Test prüft alles. Und Major Tom steigt aus seiner Rakete aus. Ob das gut geht?',
     practiceText:'major tom schwebt aus der rakete und sieht die ganze erde',
@@ -273,7 +273,7 @@ export const LESSONS = [
   {
     id:27, stage:'Grossbuchstaben',
     title:'Test: Grossbuchstaben',
-    subtitle:'Geschichte, Teil 4',
+    subtitle:'Major Tom treibt durchs All',
     newKeys:[],
     intro:'Jetzt wird alles kombiniert: Satzanfänge, Namen und Nomen. Major Tom treibt allein durchs All, und auf der Erde machen sich alle Sorgen.',
     practiceText:'Major Tom treibt durch das All Die Erde ruft ihn',
@@ -283,7 +283,7 @@ export const LESSONS = [
   },
   {
     id:28, stage:'Geschichten',
-    title:'Geschichte, Teil 5',
+    title:'Die Entdeckung',
     subtitle:'Major Tom entdeckt etwas',
     newKeys:[],
     intro:'Major Tom entdeckt etwas! Tippe die Geschichte mit korrekter Gross- und Kleinschreibung.',
@@ -324,9 +324,9 @@ export const LESSONS = [
     title:'Satzzeichen',
     subtitle:'Neu: . , ! ?',
     newKeys:['.', ',', '!', '?'],
-    intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>?</b> ist Shift und die Taste rechts neben der 0. <b>!</b> ist Shift und die Taste rechts neben dem Ü. Damit antwortet die Erde endlich: <b>Geschichte, Teil 6</b>.',
+    intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>?</b> ist Shift und die Taste rechts neben der 0. <b>!</b> ist Shift und die Taste rechts neben dem Ü. Damit kann die Erde endlich mit <b>Major Tom</b> sprechen.',
     de:{
-      intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>!</b> ist Shift und 1. <b>?</b> ist Shift und ß. Damit antwortet die Erde endlich: <b>Geschichte, Teil 6</b>.',
+      intro:'Den <b>Punkt</b> tippt dein rechter Ringfinger, das <b>Komma</b> dein rechter Mittelfinger. <b>!</b> ist Shift und 1. <b>?</b> ist Shift und ß. Damit kann die Erde endlich mit <b>Major Tom</b> sprechen.',
     },
     practiceText:'Hallo Erde! Hört ihr mich? Hier ist Major Tom. Ja, mir geht es gut!',
     testText:'Hier ist die Erde! Major Tom, bist du das? Ja, ich bin es! Wir holen dich, halte durch. Danke, ich warte auf euch!',
@@ -385,7 +385,7 @@ export const LESSONS = [
   {
     id:37, stage:'Zahlen und Diktate',
     title:'Schlusstest',
-    subtitle:'Geschichte, Teil 7',
+    subtitle:'Major Tom fliegt nach Hause',
     newKeys:[],
     intro:'Du bist jetzt ein Profi! Bring Major Tom nach Hause und tippe das Ende der Geschichte so genau und schnell wie möglich!',
     practiceText:'Achtung! Major Tom startet in 3, 2, 1! Er fliegt nach Hause.',

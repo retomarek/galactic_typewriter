@@ -72,10 +72,10 @@ export const SPEED_CREDITS = 50;
 export const isSpeedOpen = s => !!s.lessonProgress[SPEED_LESSON]?.completed;
 
 // Verbucht einen Tempo-Test. Credits gibt es einmal pro Meilenstein, damit absichtlich langsame Starts nichts bringen.
-export function finishSpeed(s, {apm, accuracy}, now=Date.now()){
+export function finishSpeed(s, {apm, accuracy, lesson=0}, now=Date.now()){
   const old = s.speed.best, valid = accuracy>=SPEED_MIN_ACC && apm>0, record = valid && apm>old;
   const credits = record ? SPEED_STEPS.filter(v => v>old && v<=apm).length*SPEED_CREDITS : 0;
-  if(valid) s.speed.runs = [...s.speed.runs, [now,apm,accuracy]].slice(-SPEED_RUNS);
+  if(valid) s.speed.runs = [...s.speed.runs, [now,apm,accuracy,lesson]].slice(-SPEED_RUNS);
   if(record) s.speed.best = apm;
   s.credits += credits;
   return {valid, record, old, credits};

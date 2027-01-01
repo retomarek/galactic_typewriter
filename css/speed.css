@@ -6,6 +6,7 @@
 .speed-chart figcaption{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem;font-size:.9375rem;} .speed-chart figcaption b{font-weight:600;} .speed-chart figcaption span{color:var(--ink-2);}
 .speed-chart svg{display:block;width:100%;height:auto;}
 .c-grid{stroke:var(--line);fill:none;} .c-text{font:400 13px var(--font);fill:var(--ink-2);} .c-best{stroke:var(--line-2);stroke-dasharray:2 4;fill:none;} .c-best-text{fill:var(--ink);font-weight:500;}
+.c-letters{font-family:var(--mono);fill:var(--ink);} .c-caps{stroke:var(--ink-2);fill:none;} .c-caps-text{fill:var(--ink);}
 .c-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;} .c-point rect{fill:transparent;} .c-point circle{fill:var(--ink);stroke:var(--paper);stroke-width:2;} .c-point:hover circle{r:7px;}
 .speed-steps{margin-top:2.5rem;} .speed-steps ol{list-style:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin-top:1rem;border-top:1px solid var(--ink);}
 .speed-steps li{display:grid;gap:.125rem;padding:.75rem 0;color:var(--ink-2);font-size:.875rem;} .speed-steps li b{font:400 1.5rem/1.2 var(--mono);} .speed-steps li span{min-height:1.3em;}

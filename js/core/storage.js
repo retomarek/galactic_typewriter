@@ -48,6 +48,8 @@ export const MIGRATIONS = [
   // 3 → 4: Tempo-Test mit Rekord und Verlauf, dazu das beste Tempo pro Lektion in Anschlägen (bisher nur Wörter pro Minute)
   s => ({...s, speed:{best:0, runs:[]},
     lessonProgress:Object.fromEntries(Object.entries(obj(s.lessonProgress)).map(([id,p]) => [id, p===obj(p) ? {...p, apm:num(p.wpm,0)*5} : p]))}),
+  // 4 → 5: Jeder Tempo-Test merkt sich die weiteste Lektion, damit die Kurve die gelernten Buchstaben zeigen kann (0 = unbekannt)
+  s => ({...s, speed:{...obj(s.speed), runs:arr(obj(s.speed).runs).filter(Array.isArray).map(r => [...r.slice(0,3), 0])}}),
 ];
 export const SPEED_RUNS = 100;   // so viele Tempo-Tests bleiben im Verlauf
 export const SAVE_VERSION = MIGRATIONS.length;
@@ -80,8 +82,8 @@ export function normalize(s){
     bestTimes: numbers(s.bestTimes),
     oldBestTimes: numbers(s.oldBestTimes),   // Rekorde von Missionen, die später anders wurden
     freeTries: numbers(s.freeTries),
-    speed: {best:int(obj(s.speed).best,0,2000,0),   // runs: [[Zeitpunkt, Anschläge pro Minute, Genauigkeit]]
-      runs:arr(obj(s.speed).runs).filter(r => Array.isArray(r) && r.length===3 && r.every(v => Number.isFinite(v) && v>=0)).slice(-SPEED_RUNS)},
+    speed: {best:int(obj(s.speed).best,0,2000,0),   // runs: [[Zeitpunkt, Anschläge pro Minute, Genauigkeit, weiteste Lektion]]
+      runs:arr(obj(s.speed).runs).filter(r => Array.isArray(r) && r.length===4 && r.every(v => Number.isFinite(v) && v>=0)).slice(-SPEED_RUNS)},
     keyStats: filterMap(s.keyStats, v => Array.isArray(v) && v.length===2 && v.every(Number.isFinite)),   // {taste: [richtig, falsch]}
   };
 }

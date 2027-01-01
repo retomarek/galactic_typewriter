@@ -29,7 +29,7 @@ const topics = () => [
   ['Space Typer','Das ist der Shooter: Raumschiffe mit Wörtern kommen auf dich zu. Tippe ein Wort, und deine Rakete schiesst. Nach jedem bestandenen Test darfst du eine Runde spielen. Der Knopf steht beim Ergebnis.'],
   ['Ohne hinzuschauen','Schnell wirst du erst, wenn deine Finger die Tasten selbst finden. Darum sind im Test Tastatur und Hände auf dem Bildschirm weg. Willst du es richtig wissen? Leg beim Tippen ein Tuch über deine Hände.'],
   ['Knifflige Tasten',`Das Spiel merkt sich, wo du dich oft vertippst. Auf der Seite «Lektionen» und nach jedem Test kannst du genau diese Tasten trainieren. Sitzt eine knifflige Taste danach, gibt es ${MASTERED_CREDITS} Credits.`],
-  ['Tempo-Test',`Eine Minute tippen, so viel du schaffst. Gezählt werden richtige Anschläge, also jede Taste, die stimmt. Eine Kurve zeigt dir, wie du schneller wirst. Er öffnet sich nach Lektion ${SPEED_LESSON} auf der Seite «Lektionen». In den Lektionen selbst zählt nur, wie genau du tippst.`],
+  ['Tempo-Test',`Eine Minute tippen, so viel du schaffst. Gezählt werden richtige Anschläge, also jede Taste, die stimmt. Es kommen nur Buchstaben vor, die du schon gelernt hast. Eine Kurve zeigt dir, wie du schneller wirst und wie viele Buchstaben du schon kannst. Er öffnet sich nach Lektion ${SPEED_LESSON} auf der Seite «Lektionen». In den Lektionen selbst zählt nur, wie genau du tippst.`],
   ['Spielstand sichern','Alles bleibt nur in diesem Browser. Klicke oben rechts auf deinen Namen, dann auf die drei Punkte und auf «Spielstand sichern». So hast du eine Kopie als Datei.'],
 ];
 

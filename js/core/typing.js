@@ -67,6 +67,8 @@ export function learnedKeys(lessonId, variant='ch'){
   if(lessonId>=30) keys.add(variant==='de' ? ',' : '.');
   return keys;
 }
+// Wie viele Buchstaben man bis und mit dieser Lektion gelernt hat
+export const learnedLetters = (lessonId, variant) => [...learnedKeys(lessonId,variant)].filter(k => /^\p{L}$/u.test(k)).length;
 export function canType(text, keys){
   return [...text].every(c => keys.has(c) || (keys.has('Shift') && c!==c.toLowerCase() && keys.has(c.toLowerCase())));
 }
