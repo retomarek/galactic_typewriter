@@ -7,7 +7,8 @@ import { clock } from '../../screens/mission.js';
 import { MISSIONS } from '../../data/missions.js';
 import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
 import { TYPED } from './sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson } from './text.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText } from './text.js';
+import { renderHome } from './render-home.js';
 import { renderAsteroids, renderRadio, renderRace, rockPos, rockSize } from './render.js';
 
 const KINDS = {
@@ -21,6 +22,12 @@ const KINDS = {
     tip:s => !s.started ? [`Hinter dir zieht ein ${s.cfg.chaser||'Sandsturm'} auf`,'Tippe los, dann startet deine Rakete'] : s.lead<8 ? ['Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
     steps:['Auf dem Mars zieht ein Sandsturm auf. Flieg ihm davon!','Deine Rakete fliegt so schnell, <b>wie du tippst</b>.','Bei einem Fehler bleibst du stehen, bis die richtige Taste kommt.','Beim nächsten Mal fliegt dein eigener Rekord neben dir mit.'],
     brief:'Ein ruhiger Takt ist schneller als Hetzen.'},
+  home: {
+    render:renderHome, text:(chars,lesson,variant) => homeText(variant), label:'Schild', value:s => `${Math.round(s.shield)} %`, bad:s => s.shield<30,
+    tip:s => !s.started ? ['Major Tom wartet beim Saturn','Tippe los, dann fliegt ihr zusammen nach Hause'] : s.hot ? ['Etappe 3 von 3: Die Lufthülle ist heiss!','Im Takt weitertippen, das kühlt den Schild']
+      : s.stage===2 ? ['Der Fallschirm ist offen!','Jetzt habt ihr Zeit. Tippe in Ruhe fertig'] : s.stage===1 ? ['Etappe 2 von 3: vorbei an Mars und Mond','Jeder Fehler kostet Schild'] : ['Etappe 1 von 3: weg vom Saturn','Jede richtige Taste bringt euch näher zur Erde'],
+    steps:['Major Tom wartet beim Saturn auf dich. Bring ihn in <b>drei Etappen</b> nach Hause.','Tippe den Text ab. Jede richtige Taste bringt euch näher zur Erde.','<b>Jeder Fehler</b> kostet Schild. Nach jeder Etappe lädt er sich auf.','In der Lufthülle wird es heiss. Tippe <b>im Takt</b>, bis der Fallschirm aufgeht.'],
+    brief:'Du kannst alle Tasten. Ihr schafft das!'},
   asteroids: {
     render:renderAsteroids, label:'Schilde', value:s => `${s.shields} von ${s.cfg.shields}`, bad:s => s.shields<2,
     tip:s => !s.started ? ['Brocken treiben auf dich zu','Tippe ein Wort, um den Brocken zu treffen'] : s.target ? ['Ziel erfasst','Tippe das Wort zu Ende'] : [`Noch ${s.left} ${s.left===1?'grosser Brocken':'grosse Brocken'}`,'Nimm zuerst den, der am nächsten ist'],
@@ -58,7 +65,7 @@ export class TypedGame {
 
   // Das gesendete Bild ist eines der Missionsbilder, das Rauschen eine kleine Zufallsfläche
   preparePicture(){
-    const pics = MISSIONS.filter(m => m!==this.mission);
+    const pics = MISSIONS.filter(m => m!==this.mission && m.flight.type!=='home');   // das Finale bleibt eine Überraschung
     const svg = new DOMParser().parseFromString(poster(pics[Math.floor(Math.random()*pics.length)].id),'text/html').querySelector('svg');
     svg.setAttribute('xmlns','http://www.w3.org/2000/svg'); svg.setAttribute('width',1200); svg.setAttribute('height',660);
     this.picture = new Image();
@@ -102,7 +109,8 @@ export class TypedGame {
     const s = this.sim, line = $('#typed-line');
     if(line && this.shownPos!==s.pos){
       this.shownPos = s.pos;
-      line.innerHTML = `<span class="char-correct">${esc(s.text.slice(0,s.pos))}</span>${s.next===undefined?'':`<span class="char-cursor">${s.next===' '?'&nbsp;':esc(s.next)}</span>`}<span>${esc(s.text.slice(s.pos+1))}</span>`;
+      const [from,to] = s.line || [0,s.text.length];
+      line.innerHTML = `<span class="char-correct">${esc(s.text.slice(from,s.pos))}</span>${s.next===undefined?'':`<span class="char-cursor">${s.next===' '?'&nbsp;':esc(s.next)}</span>`}<span>${esc(s.text.slice(s.pos+1,to))}</span>`;
     }
     const set = (sel, text) => { const el = $(sel); if(el && el.textContent!==text) el.textContent = text; };
     const [goal,tip] = this.kind.tip(s), bad = this.kind.bad(s);

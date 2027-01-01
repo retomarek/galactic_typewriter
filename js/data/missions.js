@@ -9,8 +9,10 @@
 // flight.type 'land' (Landen): gravity, wind = Kraft pro Schritt, pad = Breite des Landefelds in m,
 //   down = schwache Anziehung, man schiebt mit ↓ nach
 // Tippspiele (js/games/typed/): 'radio' (Funkspruch) und 'race' (Wettflug) mit chars = Länge des Texts,
+//   'home' (Heimflug, der Abschluss) mit festem Text in drei Etappen,
 //   'asteroids' (Asteroidenfeld) mit count = grosse Brocken, shields = erlaubte Treffer
 // intro:  eigener erster Satz der Anleitung bei Tippspielen, chaser = wer beim Wettflug hinterherjagt
+// outro:  Schlusssatz nach dem ersten und jedem weiteren Erfolg
 // look: Aussehen, siehe js/games/flight/render-*.js
 export const RECORD_STEP = 3;
 
@@ -61,6 +63,10 @@ export const MISSIONS = [
   {id:'saturn', name:'Saturn-Station', desc:'Die Meisterprüfung: vier Stopps und starke Drift bei den Ringen.',
    lesson:32, need:{engine:3, tank:3, top:'dock'}, reward:800, record:150,
    flight:{type:'dock', start:600, stops:[400,220,100,25], fuel:80, drift:.0012}, look:{target:'station', planet:'saturn'}},
+  {id:'home', name:'Heimflug mit Major Tom', desc:'Das grosse Finale: Hol Major Tom beim Saturn ab und bring ihn in drei Etappen zur Erde.',
+   outro:'Major Tom ist wieder zu Hause, und seine Tochter winkt. Das hast du geschafft!',
+   lesson:37, need:{engine:3, tank:3, top:'heat'}, reward:1000, record:200,
+   flight:{type:'home'}},
 ];
 
 export const missionById = id => MISSIONS.find(m => m.id === id);

@@ -1,8 +1,8 @@
-// Ein Bot tippt die drei Tippspiele in kindlichem Tempo und mit Fehlern. So bleibt jedes schaffbar, aber Drauflostippen reicht nicht.
+// Ein Bot tippt die Tippspiele in kindlichem Tempo und mit Fehlern. So bleibt jedes schaffbar, aber Drauflostippen reicht nicht.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RadioSim, RaceSim, AsteroidSim } from '../js/games/typed/sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson } from '../js/games/typed/text.js';
+import { RadioSim, RaceSim, AsteroidSim, HomeSim } from '../js/games/typed/sim.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText } from '../js/games/typed/text.js';
 import { MISSIONS } from '../js/data/missions.js';
 import { learnedKeys, canType } from '../js/core/typing.js';
 
@@ -10,6 +10,7 @@ const random = seed => () => { seed = (seed*1664525+1013904223)>>>0; return seed
 const LENGTH = {radio:75, race:80};
 const make = (type, lesson, pace, rnd, variant='ch', cfg={count:5,shields:3}) => type==='asteroids'
   ? new AsteroidSim(cfg,{words:missionWords(lesson,variant),pace,rnd})
+  : type==='home' ? new HomeSim({},{text:homeText(variant),pace,rnd})
   : type==='race' ? new RaceSim({},{text:raceText(cfg.chars||LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(cfg.chars||LENGTH.radio,lesson,variant,rnd),pace,rnd});
 
 // wpm: Tempo des Bots, miss: Anteil Fehlgriffe, react: Sekunden bis zum nächsten Ziel
@@ -36,7 +37,7 @@ const rate = (type, lesson, pace, bot, cfg, n=150) => {
   return {wins:Math.round(wins/n*100), time:Math.round(time/wins)};
 };
 
-for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race'].includes(m.flight.type))){
+for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race','home'].includes(m.flight.type))){
   const type = flight.type;
   test(`${name}: schaffbar, aber nicht durch Drauflostippen`, t => {
     for(const pace of [8,12,25,45]) for(const l of [lesson,37]){
@@ -61,10 +62,22 @@ test('Texte: nur gelernte Tasten, immer gleich lang', () => {
 });
 
 test('nichts läuft vor dem ersten Tastendruck, Rücktaste lässt das Ziel los', () => {
-  for(const type of ['radio','asteroids','race']){ const s = make(type,20,12,random(2)); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, type); }
+  for(const type of ['radio','asteroids','race','home']){ const s = make(type,20,12,random(2)); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, type); }
   const s = make('asteroids',20,12,random(2)), r = s.rocks[0];
   s.press(r.word[0]); assert.equal(s.target,r);
   s.release(); assert.deepEqual([s.target,r.typed],[null,0]);
+});
+
+test('Heimflug: drei Etappen, Hitze nur bis zum Fallschirm', () => {
+  for(const variant of ['ch','de']) assert.ok(canType(homeText(variant).join(''),learnedKeys(37,variant)), variant);
+  const s = make('home',37,12,random(2)), go = n => { while(s.pos<n) s.press(s.next); };
+  assert.equal(s.stage,0); go(s.ends[0]-1); assert.equal(s.stage,0);
+  for(let i=0;i<3;i++) s.press('#');
+  go(s.ends[0]); assert.ok(s.stage===1 && s.shield>=80, 'neue Etappe, Schild geladen');
+  let before = s.shield; s.update(5); assert.equal(s.shield,before,'im All keine Hitze');
+  go(s.ends[1]); before = s.shield; s.update(5); assert.ok(s.stage===2 && s.shield<before);
+  go(s.chuteAt); before = s.shield; s.update(60); assert.equal(s.shield,before,'am Fallschirm hat man Zeit');
+  go(s.text.length); assert.ok(s.success && s.stage===2);
 });
 
 test('Tempo und Stand kommen aus den Lektionen', () => {

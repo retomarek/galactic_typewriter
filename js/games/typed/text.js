@@ -18,6 +18,15 @@ const MESSAGES = [
   'Auf dem Jupiter tobt ein Sturm. Er ist riesig und rot.',
 ];
 
+// Heimflug: je Etappe ein Satz. Immer gleich, damit Rekorde vergleichbar sind. Mit CHUTE geht der Fallschirm auf.
+export const CHUTE = 'Fallschirm auf!';
+const HOMEWARD = [
+  'Hallo Major Tom! Wir holen dich ab und fliegen nach Hause.',
+  'Da ist der Mars! Bald sehen wir den Mond und die blaue Erde.',
+  `Achtung, jetzt wird es warm! ${CHUTE} Willkommen daheim, Major Tom!`,
+];
+export const homeText = variant => HOMEWARD.map(t => spell(t,variant));
+
 const pick = (list, rnd) => list[Math.floor(rnd()*list.length)];
 
 // Weiteste bestandene Lektion: Ihre Tasten kennt das Kind

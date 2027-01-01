@@ -172,8 +172,9 @@ test('jede Mission ist beim Öffnen auch mit nur 1 Stern pro Lektion bezahlbar',
   }
 });
 
-test('zwischen zwei neuen Missionen liegen höchstens drei Lektionen, am Anfang zwei', () => {
-  MISSIONS.slice(1).forEach((m,i) => assert.ok(m.lesson-MISSIONS[i].lesson<=(m.lesson<=17?2:3), m.id));
+test('zwischen zwei neuen Missionen liegen höchstens drei Lektionen, am Anfang zwei. Das Finale kommt nach der letzten', () => {
+  assert.deepEqual([MISSIONS.at(-1).id, MISSIONS.at(-1).lesson], ['home',LESSONS.at(-1).id]);
+  MISSIONS.slice(1,-1).forEach((m,i) => assert.ok(m.lesson-MISSIONS[i].lesson<=(m.lesson<=17?2:3), m.id));
 });
 
 test('Lektionen verlangen nur gelernte Tasten', () => {

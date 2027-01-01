@@ -34,13 +34,15 @@ function goalBanner(s){
   return box(title, 'Deine Rakete ist startklar!', go('mission','Zur Mission','green'));
 }
 
-// Reiseband: von der Erde zum Saturn, ein Stopp pro Mission. Die Rakete steht vor dem Ziel, bis dorthin ist die Linie geflogen.
+// Reiseband: von der Erde zum Saturn, ein Stopp pro Mission. Beim Heimflug steht die Rakete am Saturn und schaut zurück, danach ist sie wieder bei der Erde.
+// Die Rakete steht vor dem Ziel, bis dorthin ist die Linie geflogen.
 function trip(s, goal){
-  const at = goal ? MISSIONS.indexOf(goal) : MISSIONS.length, done = m => s.missionsCompleted.includes(m.id);
-  return `<button class="trip" data-action="go" data-to="mission" style="--at:${(at/MISSIONS.length).toFixed(4)}" aria-label="Deine Reise: ${MISSIONS.filter(done).length} von ${MISSIONS.length} Missionen geschafft. Zu den Missionen">
+  const stops = MISSIONS.filter(m => m.flight.type!=='home'), back = !goal || !stops.includes(goal);
+  const at = !goal ? .02 : back ? .985 : stops.indexOf(goal)/stops.length, done = m => s.missionsCompleted.includes(m.id);
+  return `<button class="trip ${back?'trip-back':''}" data-action="go" data-to="mission" style="--at:${at.toFixed(4)}" aria-label="Deine Reise: ${MISSIONS.filter(done).length} von ${MISSIONS.length} Missionen geschafft. Zu den Missionen">
     ${tripEarth()}<span class="trip-track"><span class="trip-flown"></span>
-    ${MISSIONS.map(m => `<span class="trip-stop ${done(m)?'done':m===goal?'target':''}"><i></i><span>${m.name}</span></span>`).join('')}
-    <span class="trip-fly">${miniRocket(90)}</span></span>${tripSaturn()}</button>`;
+    ${stops.map(m => `<span class="trip-stop ${done(m)?'done':m===goal?'target':''}"><i></i><span>${m.name}</span></span>`).join('')}
+    <span class="trip-fly">${miniRocket(back?270:90)}</span></span>${tripSaturn()}</button>`;
 }
 
 // Die neuen Tasten einer Lektion, in der Farbe ihres Fingers wie auf der Tastatur

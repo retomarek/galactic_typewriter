@@ -1,9 +1,9 @@
-// Zeichnung der drei Tippspiele. g = TypedGame (W, H, top/floor = freier Bereich zwischen Hinweis und Leiste, sim, fx …)
+// Zeichnung der Tippspiele, der Heimflug steht in render-home.js. g = TypedGame (W, H, top/floor = freier Bereich zwischen Hinweis und Leiste, sim, fx …)
 import { drawRocket } from '../rocket.js';
 
 const NIGHT = '#0d1230', PAPER = '#f5f6f8', MUTED = '#aab1c8', SIGNAL = '#ff6a3d', GOLD = '#f5b921', INK = '#0f1424', GREEN = '#6cdc9c';
 
-function sky(c, g, color=NIGHT){
+export function sky(c, g, color=NIGHT){
   c.fillStyle = color; c.fillRect(-30,-30,g.W+60,g.H+60);
   c.fillStyle = PAPER;
   for(const s of g.stars){ c.globalAlpha = s.b; c.beginPath(); c.arc(s.x*g.W,s.y*g.H,s.r,0,7); c.fill(); }

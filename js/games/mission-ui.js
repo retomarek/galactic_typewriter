@@ -30,7 +30,7 @@ export function showOutcome(m, result){
     save();
     html = `<h2 class="good">Geschafft: ${m.name}!</h2>
       <p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>
-      ${r.lines.map(l => `<p>${l}</p>`).join('')}
+      ${m.outro?`<p>${m.outro}</p>`:''}${r.lines.map(l => `<p>${l}</p>`).join('')}
       ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
   } else html = `<h2 class="bad">${result.failReason}</h2><p class="fail-tip">${result.failTip}</p>`;
   const free = freeTries(st,m.id), lesson = nextLesson(st);

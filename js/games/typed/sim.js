@@ -1,7 +1,9 @@
-// Regeln der drei Tippspiele ohne DOM. dt in Sekunden. Läuft auch in Node (siehe tests/typed.test.js).
+// Regeln der Tippspiele ohne DOM. dt in Sekunden. Läuft auch in Node (siehe tests/typed.test.js).
 //
 // Gemeinsam: press(zeichen) → true (richtig) oder false (daneben). Weiter geht es erst mit der richtigen Taste.
 // over, success, failReason, failTip, elapsed, accuracy wie bei den Flügen.
+import { CHUTE } from './text.js';
+
 class TypedSim {
   constructor(cfg, {pace=10, rnd=Math.random}={}){
     Object.assign(this, {cfg, pace, rnd, elapsed:0, hits:0, misses:0, over:false, success:false, failReason:'', failTip:''});
@@ -54,6 +56,40 @@ export class RaceSim extends LineSim {
     this.elapsed += dt;
     this.storm += this.pace*5/60*STORM.share*dt;
     if(this.lead<=0) this.fail(`Der ${this.cfg.chaser||'Sandsturm'} hat dich eingeholt`,'Bleib im Takt und schau auf den Text, nicht auf die Tasten.');
+  }
+}
+
+// ── Heimflug: drei Etappen. Fehler kosten Schild, in der Lufthülle auch die Hitze, bis der Fallschirm offen ist ──
+export const HOME = {start:70, hit:1.5, miss:7, rest:80, heat:.9};   // rest: so voll ist der Schild nach jeder Etappe mindestens, heat: Anteil am üblichen Tempo
+export class HomeSim extends LineSim {
+  // text: je Etappe ein Text, in der letzten endet die Hitze nach `chute`
+  constructor(cfg, opts){
+    super(cfg,{...opts, text:opts.text.join('')});
+    this.ends = opts.text.reduce((list,t) => [...list,(list.at(-1)||0)+t.length],[]);
+    this.chuteAt = this.text.indexOf(CHUTE)+CHUTE.length;
+    this.shield = HOME.start;
+  }
+  get stage(){ return Math.min(this.ends.length-1, this.ends.findIndex(end => this.pos<end)+(this.pos>=this.text.length?this.ends.length:0)); }
+  get line(){ return [this.stage ? this.ends[this.stage-1] : 0, this.ends[this.stage]]; }   // nur diese Etappe wird gezeigt
+  get hot(){ return this.stage===2 && this.pos<this.chuteAt; }
+  press(key){
+    if(this.over) return null;
+    const ok = this.count(key===this.next);
+    if(ok) this.pos++;
+    this.shield = Math.max(0, Math.min(100, this.shield+(ok?HOME.hit:-HOME.miss)));
+    if(this.pos>=this.text.length) this.win();
+    else if(ok && this.ends.includes(this.pos)) this.shield = Math.max(this.shield,HOME.rest);
+    this.check();
+    return ok;
+  }
+  update(dt){
+    if(!this.started || this.over) return;
+    this.elapsed += dt;
+    if(this.hot){ this.shield = Math.max(0, this.shield-this.pace*5/60*HOME.hit*HOME.heat*dt); this.check(); }
+  }
+  check(){
+    if(this.over || this.shield>0) return;
+    this.fail('Der Schild ist weg', this.hot ? 'In der Lufthülle wird es heiss. Tippe im Takt weiter, dann kühlt der Schild.' : 'Jeder Fehler kostet Schild. Tippe langsamer, dafür genau.');
   }
 }
 
@@ -132,4 +168,4 @@ export class AsteroidSim extends TypedSim {
   }
 }
 
-export const TYPED = {radio:RadioSim, race:RaceSim, asteroids:AsteroidSim};
+export const TYPED = {radio:RadioSim, race:RaceSim, asteroids:AsteroidSim, home:HomeSim};

@@ -10,7 +10,7 @@ const STEPS = [
   ['Lektion tippen','Drücke F und J, schon geht es los. Zuerst übst du mit Hilfe, dann kommt der Test ohne.','<div class="help-keys"><kbd>F</kbd><kbd>J</kbd></div>'],
   ['Belohnung holen','Für jeden bestandenen Test gibt es Sterne, Credits und ein Ticket.',`<div class="help-stars">${starArt(true).repeat(3)}</div>`],
   ['Rakete bauen','Mit den Credits kaufst du im Shop Teile für deine Rakete.',`<div class="help-rocket">${['payload_capsule','tank_small','engine_small'].map(partArt).join('')}</div>`],
-  ['Mission fliegen','Ein Ticket, ein Flug: So kommst du Schritt für Schritt bis zum Saturn.',`<div class="help-poster">${poster('saturn')}</div>`],
+  ['Mission fliegen','Ein Ticket, ein Flug: So kommst du Schritt für Schritt bis zum Saturn und wieder nach Hause.',`<div class="help-poster">${poster('saturn')}</div>`],
 ];
 
 const KINDS = [
@@ -19,6 +19,7 @@ const KINDS = [
   ['telescope','Funkspruch','Tippe genau, dann wird ein verrauschtes Bild klar.'],
   ['asteroid','Asteroidenfeld','Tippe die Wörter auf den Brocken, bevor sie dich treffen.'],
   ['mars','Wettflug','Tippe schneller, als der Sandsturm fliegt.'],
+  ['home','Heimflug','Das Finale: Bring Major Tom vom Saturn zurück zur Erde.'],
 ];
 
 const topics = () => [

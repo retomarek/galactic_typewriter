@@ -17,7 +17,7 @@ export const LESSONS = [
     title:'D und K',
     subtitle:'Deine beiden Mittelfinger',
     newKeys:['d','k'],
-    intro:'<b>D</b> tippt dein linker Mittelfinger (neben F). <b>K</b> tippt dein rechter Mittelfinger (neben J). Denke daran: Finger kehren nach jedem Tastendruck zur Heimposition zurück!',
+    intro:'<b>D</b> tippt dein linker Mittelfinger (neben F). <b>K</b> tippt dein rechter Mittelfinger (neben J). Die Zeigefinger bleiben dabei auf F und J liegen. So hat jeder Finger seine eigene Taste.',
     practiceText:'ddd kkk ddd kkk dk kd dkd kdk dkd kdk fjf dkd kdk fjf',
     testText:'dkd kdk fjf dkd kdk fjf dkdk kdkd fjdk jkdf dk kd fj jf',
     wpmVisible:false, minAcc:75
@@ -37,7 +37,7 @@ export const LESSONS = [
     title:'G und H',
     subtitle:'Die Zeigefinger greifen zur Mitte',
     newKeys:['g','h'],
-    intro:'<b>G</b> tippt dein linker Zeigefinger (neben F). <b>H</b> tippt dein rechter Zeigefinger (neben J). G und H liegen genau in der Mitte der Tastatur!',
+    intro:'<b>G</b> tippt dein linker Zeigefinger (neben F). <b>H</b> tippt dein rechter Zeigefinger (neben J). Zum ersten Mal verlässt ein Finger seinen Platz: Strecke ihn kurz zur Mitte und kehre dann gleich zu <b>F</b> oder <b>J</b> zurück.',
     practiceText:'fgf jhj fgf jhj gh hg fg jh ghf jhg fgh hjk gfh jhg',
     testText:'ghf jhg fgh hjk gfh jhg ghs hjd gfds hjkl ghds fgh jkh',
     wpmVisible:false, minAcc:75
@@ -78,7 +78,7 @@ export const LESSONS = [
     title:'E und I',
     subtitle:'Die Mittelfinger greifen eine Reihe höher',
     newKeys:['e','i'],
-    intro:'<b>E</b> tippt dein linker Mittelfinger (über D). <b>I</b> tippt dein rechter Mittelfinger (über K). Diese Buchstaben sind die häufigsten im Deutschen!',
+    intro:'<b>E</b> tippt dein linker Mittelfinger (über D). <b>I</b> tippt dein rechter Mittelfinger (über K). Strecke den Finger nach oben und kehre danach zu <b>D</b> oder <b>K</b> zurück.',
     practiceText:'ded kik ede iki die sie sei seid dies fiel lief leise ideal fidel',
     testText:'die sie sei seid dies fiel lief leise ideal fidel öde alle jede diese',
     wpmVisible:true, minAcc:78

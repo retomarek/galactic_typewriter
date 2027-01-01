@@ -188,11 +188,13 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       if(i===12) await key('#');
       if(next) await key(next); else await q.waitForTimeout(40);
       if(i===26) await shot(q,`25-flug-${id}`);
+      if(id==='home' && [85,100,140,168].includes(i)){ await q.waitForTimeout(900); await shot(q,`26-heimflug-${i}`); }
     }
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     const s = await state(q);
     assert.ok(s.missionsCompleted.includes(id) && s.bestTimes[id]>0 && s.credits>0 && s.tickets===0);
+    if(id==='home'){ await q.click('.fly-result [data-to=mission]'); await q.click('.nav-btns >> text=Lektionen'); await q.waitForSelector('.trip-back'); assert.match(await q.textContent('.goal'), /Alle Missionen geschafft/); await shot(q,'27-nach-heimflug'); }
 });
 const backButton = () => step('Zurück-Knopf des Browsers', async () => {
     const q = await withSave({version:2, credits:10, tickets:1, lessonProgress:{1:{stars:3,completed:true}}});
@@ -476,7 +478,7 @@ const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${widt
 });
 
 const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
-  ...['meteors','telescope','sunstorm','asteroid','mars','signal'].map(typed),
+  ...['meteors','telescope','sunstorm','asteroid','mars','signal','home'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
 results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy()]));

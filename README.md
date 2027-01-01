@@ -78,6 +78,7 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test. Nu
 | Eismond Europa | 26 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
 | Saturnmond Titan | 29 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 600 | 120 |
 | Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
+| Heimflug mit Major Tom | 37 | Hitzeschild-Fähre, Grosser Tank, Booster-Triebwerk | 1000 | 200 |
 
 Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 
@@ -99,6 +100,8 @@ Den Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
 **Asteroidenfeld (Meteorschauer, Asteroid):** Tippe das Wort auf einem Brocken, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
 
 **Wettflug (Sonnensturm, Mars):** Ein Sturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
+
+**Heimflug mit Major Tom:** Das Finale in drei Etappen. Jeder Fehler kostet Schild, nach jeder Etappe lädt er sich wieder auf. In der Lufthülle wird es heiss: Tippe im Takt, bis der Fallschirm aufgeht.
 
 Bei diesen Missionen gibt es ab 92 % Genauigkeit 25 % mehr Credits, ab 97 % sogar 50 % mehr.
 

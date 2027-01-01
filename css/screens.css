@@ -88,6 +88,8 @@
 .trip-track{position:relative;flex:1;align-self:stretch;display:flex;align-items:center;}
 .trip-track::before{content:'';position:absolute;inset:50% 0 auto;border-top:1.5px dotted var(--on-night-2);margin-top:-.75px;}
 .trip-flown{position:absolute;left:0;top:50%;width:calc(var(--at)*100%);margin-top:-.75px;border-top:1.5px solid var(--on-night);background:var(--night);transform-origin:0 50%;}
+/* Rückweg: Die ganze Strecke ist geflogen */
+.trip-back .trip-flown{width:100%;}
 .trip-fly{position:absolute;left:0;top:50%;width:100%;height:0;transform:translateX(calc(var(--at)*100%));pointer-events:none;}
 .trip-fly .mini-rocket{position:absolute;left:-.875rem;top:-.875rem;width:1.75rem;}
 .trip-stop{position:relative;flex:1;display:flex;justify-content:center;}

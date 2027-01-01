@@ -28,6 +28,6 @@ Knöpfe nennen ihre Aktion mit `data-action="..."`; die passende Funktion meldet
 
 Ein Eintrag in `js/data/missions.js` genügt. `npm test` lässt dann einen Bot 200-mal fliegen, der nur der leuchtenden Taste folgt, einmal mit normaler und einmal mit langsamer Reaktion. So bleibt jede Mission schaffbar.
 
-Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
+Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. `'home'` ist der Heimflug zum Schluss, sein Text steht fest in `js/games/typed/text.js`. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
 
 Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein. Die Einführung (`js/ui/tour.js`) erkennt ihre Schritte an Klassen der Bildschirme Karte, Lektion und Ergebnis; wer dort etwas umbenennt, passt `STEPS` an.
