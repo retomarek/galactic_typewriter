@@ -303,7 +303,7 @@ const persist = () => step('Dauerhafter Speicher: nach einem Nein nochmals wähl
       navigator.storage.persisted = async () => stored;
     });
     await q.reload();
-    assert.match(await q.textContent('.home-foot'), /Auf dem Server wird nichts gespeichert/);
+    assert.match(await q.textContent('.home-foot'), /bleibt auf diesem Computer[^]*kein Konto[^]*Cache und die Websitedaten löscht/);
     await q.click('[data-action=persist]');
     await q.waitForSelector('#persist-help', {state:'visible'});
     await shot(q,'53-speicher-nein');

@@ -52,18 +52,18 @@ addScreen('home', {render(){
         <button class="player-card player-new" data-action="new-player"><span class="player-avatar"><i class="i i-plus"></i></span>Neuer Spieler</button></div>`}
     </div>
     <div class="home-foot">
-      <p><b>Auf dem Server wird nichts gespeichert.</b> Name und Spielstand bleiben nur in diesem Browser. Löschst du die Browserdaten, ist alles weg.</p>
+      <div class="save-info"><h2>Dein Spielstand bleibt auf diesem Computer</h2>
+        <p>Du brauchst kein Konto, und nichts wird ins Internet geschickt. Nur wenn jemand im Browser den <b>Cache und die Websitedaten löscht</b>, ist auch der Spielstand weg. Kein Problem mit einer Kopie: Damit spielst du weiter, auch an einem anderen Computer.</p></div>
       <div class="foot-line"><button class="btn btn-quiet" data-action="import">Spielstand laden</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
       <details class="save-help"><summary>So sicherst du deinen Spielstand</summary>
         <ol><li>Klicke oben bei deinem Namen auf <kbd aria-label="Mehr"><i class="i i-gear"></i></kbd> und dann auf «Spielstand sichern».</li>
         <li>Dein Browser lädt eine Datei herunter, meist in den Ordner «Downloads». Bewahre sie gut auf.</li>
-        <li>Willst du ihn zurückholen, klicke auf «Spielstand laden» und wähle die Datei. Das geht auch an einem anderen Computer.</li></ol></details></div>
+        <li>Willst du ihn zurückholen, klicke auf «Spielstand laden» und wähle die Datei. Das geht auch an einem anderen Computer.</li></ol></details>
       <div id="persist" hidden>
-        <p>Dein Browser darf den Spielstand löschen, wenn der Speicher knapp wird.</p>
         <button class="btn btn-quiet" data-action="persist">Spielstand dauerhaft behalten</button>
         <p id="persist-help" hidden>Der Browser hat noch nicht zugestimmt. Hast du vorher Nein gewählt? Klicke links neben der Adresse auf das Symbol, erlaube dort den dauerhaften Speicher und versuche es nochmals. Gibt es dort nichts zu erlauben, entscheidet dein Browser selbst: Spiel weiter und versuche es später wieder.</p>
-      </div>
+      </div></div>
     </div>
     </div><div class="hero-window parallax">${hero()}<p class="hero-caption">Saturn · 1,4 Milliarden Kilometer von der Sonne</p></div>`;
   showPersist();
