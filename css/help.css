@@ -24,3 +24,5 @@
 @media (min-width:2200px){.help-kinds{grid-template-columns:repeat(7,minmax(0,1fr));}.help-topics{grid-template-columns:repeat(4,minmax(0,1fr));}.help-topics>div{grid-template-columns:1fr;gap:.25rem;align-content:start;}}
 @media (max-width:1100px){.help-topics>div{grid-template-columns:1fr;gap:.25rem;}.help-steps li::after{display:none;}}
 .help-credits summary{cursor:pointer;font-weight:600;} .help-credits ul{margin-top:.75rem;padding-left:1.25rem;columns:2;column-gap:var(--gutter);font-size:.875rem;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere;}
+.help-github{display:inline-flex;align-items:center;gap:1rem;margin-top:3rem;color:var(--ink-2);text-decoration:none;font-size:.9375rem;line-height:1.45;}
+.help-github svg{flex:none;width:2.5rem;height:2.5rem;color:var(--ink);} .help-github b{display:block;font-weight:600;color:var(--ink);} .help-github:hover b{text-decoration:underline;text-underline-offset:.2em;}

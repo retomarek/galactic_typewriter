@@ -24,6 +24,8 @@ const KINDS = [
   ['home','Heimflug','Das Finale: Bring Major Tom vom Saturn zurück zur Erde.'],
 ];
 
+const GITHUB = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>';
+
 const topics = () => [
   ['Sterne','Sterne zeigen dir, wie gut du eine Lektion abgeschlossen hast: 1 Stern heisst bestanden, 2 Sterne gibt es ab 85 % Genauigkeit, 3 Sterne ab 95 %. In der Übersicht siehst du so, was du schon gut kannst und was du noch üben solltest. Du kannst jede Lektion wiederholen. Neue Credits gibt es, wenn du mehr Sterne holst als vorher. Kaufen kannst du mit Sternen nichts.'],
   ['Tickets',`Ein Ticket ist deine Flugkarte: Ein Flug kostet eins. Du bekommst eins für jeden bestandenen Test und kannst ${MAX_TICKETS} sammeln. Nur ältere Lektionen, in denen du schon 3 Sterne hast, geben keins mehr. Geht ein Flug schief, hast du ${FREE_RETRIES} weitere Versuche gratis.`],
@@ -50,5 +52,6 @@ addScreen('help', {render(){
     <section class="help-part"><h2 class="sub-title">Gut zu wissen</h2>
       <dl class="help-topics">${topics().map(([title,text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl></section>
     <details class="help-part help-credits"><summary>Woher die Bilder kommen</summary><ul>${Object.values(GALLERY).flatMap(g => g.items).filter(i => i.by).map(i => `<li><b>${i.name}:</b> <a href="${i.from}" target="_blank" rel="noopener noreferrer">${i.by}</a>, ${i.license}</li>`).join('')}<li><b>Sternkarten:</b> Hipparcos-Katalog über d3-celestial (BSD), Verbindungslinien von Stellarium (CC BY-SA)</li></ul></details>
-    <div class="help-end">${go}<button class="btn btn-secondary" data-action="go" data-to="map">Zu den Lektionen</button>${fresh?'':'<button class="btn btn-secondary" data-action="tour">Einführung nochmals zeigen</button>'}</div>`;
+    <div class="help-end">${go}<button class="btn btn-secondary" data-action="go" data-to="map">Zu den Lektionen</button>${fresh?'':'<button class="btn btn-secondary" data-action="tour">Einführung nochmals zeigen</button>'}</div>
+    <a class="help-github" href="https://github.com/retomarek/galactic_typewriter" target="_blank" rel="noopener noreferrer">${GITHUB}<span><b>Galactic Typer auf GitHub</b>Das Spiel ist offen: Hier siehst du, wie es gebaut ist.</span></a>`;
 }});
