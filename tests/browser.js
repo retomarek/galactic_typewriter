@@ -220,6 +220,14 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
     assert.ok(s.missionsCompleted.includes(id) && (course ? s.tickets===1 : (steer?s.bestHits:s.bestTimes)[id]>0 && s.tickets===0) && s.credits>0);
     if(id==='home'){ await q.click('.fly-result [data-to=mission]'); await q.click('.nav-btns >> text=Lektionen'); await q.waitForSelector('.trip-back'); assert.match(await q.textContent('.goal'), /Alle Missionen geschafft/); await shot(q,'27-nach-heimflug'); }
 });
+const columns = () => step('Missionen: Ausbildung steht neben den Flügen und wird länger', async () => {
+    const page = async (lessons, upTo) => { const q = await withSave({version:6, credits:0, tickets:0, lessonProgress:Object.fromEntries(Array.from({length:lessons},(_,i) => [i+1,{stars:2,completed:true}])), missionsCompleted:MISSIONS.slice(0,MISSIONS.findIndex(m => m.id===upTo)).map(m => m.id)}); await q.click('.nav-btns >> text=Missionen');
+      const [a,b] = await q.evaluate(() => ['.flights','.courses'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left,Math.round(r.top)]; })); assert.ok(a[1]===b[1] && b[0]>a[0]+300, 'nebeneinander');
+      return {text:await q.textContent('.courses'), names:await q.locator('.courses .mission-name').allTextContents()}; };
+    const first = await page(1,'satellite'); assert.deepEqual(first.names, ['Planeten']); assert.match(first.text, /Noch ist nichts offen[^]*Öffnet sich nach Lektion 16[^]*noch 9 weitere/);
+    assert.deepEqual((await page(17,'stars')).names, ['Planeten','Sternbilder'], 'die nächste ist da, auch wenn sie das Ziel ist');
+    const ready = await page(19,'stars'); assert.deepEqual(ready.names, ['Planeten','Rover und Helikopter']); assert.match(ready.text, /«Sternbilder». Du startest sie oben/);
+});
 const backButton = () => step('Zurück-Knopf des Browsers', async () => {
     const q = await withSave({version:2, credits:10, tickets:1, lessonProgress:{1:{stars:3,completed:true}}});
     const at = name => q.waitForSelector(`#screen-${name}.active`);
@@ -544,7 +552,7 @@ const tour = (width, height) => step(`Einführung zeigt das Spiel als Demo (${wi
   await again(); await enter(); await title('«Üben»'); await enter(); await q.waitForSelector('.finger-check'); await fj(); await title('Drücke F'); await q.keyboard.press('f'); await stop();
 });
 
-const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
+const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), columns(), backButton(), guide(), trainer(), speed(), sharpS(),
   ...['meteors','telescope','sunstorm','asteroid','mars','signal','dart','deepfield','home','stars','rockets','hubble','pioneers','planets','suit','animals','quiz','probes','rovers'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit

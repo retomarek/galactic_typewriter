@@ -34,13 +34,26 @@ function card(m, s, goal){
     ${main?btn:''}</div>${main?'':btn}</article>`;
 }
 
+// Rechte Spalte: offene Kurse, dann ein Ausblick auf den nächsten. So wird die Liste mit der Zeit länger.
+function courses(s, goal){
+  const all = MISSIONS.filter(m => m.training), open = all.filter(m => m!==goal && E.isMissionUnlocked(s,m.id)), later = all.filter(m => !E.isMissionUnlocked(s,m.id));
+  const [next] = later, more = later.length-1;
+  return `${goal?.training && E.isMissionUnlocked(s,goal.id)?`<p class="course-note">Deine nächste Ausbildung ist «${goal.name}». Du startest sie oben.</p>`
+      : open.length?'':'<p class="course-note">Hier lernst du Planeten, Sternbilder, Raketen und Tiere im All kennen. Noch ist nichts offen, aber bald:</p>'}
+    ${open.map(m => card(m,s,goal)).join('')}${next?card(next,s):''}
+    ${more>0?`<p class="course-note">Danach ${more===1?'kommt noch eine weitere Ausbildung':`kommen noch ${more} weitere Ausbildungen`} dazu.</p>`:''}`;
+}
+
 addScreen('mission', {render(){
-  const s = game.state, goal = E.nextMission(s), rest = MISSIONS.filter(m => m!==goal);
-  const open = FLIGHTS.filter(m => rest.includes(m) && E.isMissionUnlocked(s,m.id)), courses = rest.filter(m => m.training && E.isMissionUnlocked(s,m.id)), locked = rest.filter(m => !E.isMissionUnlocked(s,m.id));
-  const wall = (list, title) => list.length ? `${title?`<h2 class="sub-title wall-title">${title}</h2>`:''}<div class="mission-grid">${list.map(m => card(m,s,goal)).join('')}</div>` : '';
+  const s = game.state, goal = E.nextMission(s), flights = FLIGHTS.filter(m => m!==goal);
+  const open = flights.filter(m => E.isMissionUnlocked(s,m.id)), locked = flights.filter(m => !open.includes(m));
+  const done = list => list.filter(m => s.missionsCompleted.includes(m.id)).length, trainings = MISSIONS.filter(m => m.training);
+  const head = (title, price, list) => `<h2 class="sub-title wall-title"><span>${title} <small>${price}</small></span><small>${done(list)} von ${list.length} geschafft</small></h2>`;
   $('#screen-mission').innerHTML = `<h1 class="screen-title">Missionen</h1>
     <p class="hint">Ein Flug kostet 1 Ticket. Du hast ${s.tickets}. Ein Ticket bekommst du für einen bestandenen Test.</p>
-    ${goal?card(goal,s,goal):''}${wall(open,goal?'Nochmal fliegen':'')}${wall(courses,'Ausbildung, ohne Ticket')}${wall(locked,'Später')}`;
+    ${goal?card(goal,s,goal):''}
+    <div class="mission-cols"><section>${head('Flüge','1 Ticket',FLIGHTS)}<div class="mission-grid flights">${[...open,...locked].map(m => card(m,s,goal)).join('')}</div></section>
+    <section>${head('Ausbildung','gratis',trainings)}<div class="mission-grid courses">${courses(s,goal)}</div></section></div>`;
 }});
 
 onAction('fly', ({id}) => {

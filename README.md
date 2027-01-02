@@ -83,7 +83,7 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test. Nu
 | Das Tiefe Feld | 34 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 | Heimflug mit Major Tom | 37 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 1000 | 200 |
 
-Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, braucht keine Rakete, und du kannst nicht durchfallen. Erst danach geht die nächste Mission auf.
+Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, braucht keine Rakete, und du kannst nicht durchfallen. Erst danach geht die nächste Mission auf. Auf der Seite «Missionen» stehen links die Flüge und rechts die Ausbildung.
 
 | Ausbildung | Öffnet nach Lektion | Das lernst du kennen | Credits |
 |---|---|---|---|

@@ -391,13 +391,15 @@
 .mission-reward{font:400 .875rem/1.45 var(--mono);color:var(--ink-2);}
 .mission-main .mission-reward{font-size:1rem;color:var(--ink);}
 .mission-main .btn{margin-top:.75rem;}
-.wall-title{margin-top:3rem;padding-bottom:.5rem;border-bottom:1px solid var(--ink);}
-.mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);}
+.mission-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(var(--gutter)*1.5);align-items:start;}
+.wall-title{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:3rem;padding-bottom:.5rem;border-bottom:1px solid var(--ink);} .wall-title small{font-size:.9375rem;font-weight:400;letter-spacing:0;color:var(--ink-2);} .wall-title span small{margin-left:.5rem;}
+.course-note{padding:1rem 0;font-size:.9375rem;line-height:1.45;color:var(--ink-2);}
+.mission-grid{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--gutter);}
 .mission-grid .mission-card{display:grid;grid-template-columns:9rem minmax(0,1fr) auto;column-gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line);}
 .mission-grid .mission-art{align-self:start;border-radius:.5rem;} .mission-grid .poster{width:100%;aspect-ratio:16/9;}
 .mission-grid .btn{height:2rem;padding:0 .75rem;}
 .mission-locked{color:var(--ink-2);} .mission-locked .poster{filter:grayscale(1);opacity:.5;} .mission-locked .mission-art{background:var(--line-2);}
-@media (min-width:2200px){.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr));} .mission-main .mission-art{grid-column:1/7;aspect-ratio:5/2;} .mission-main .mission-body{grid-column:7/-1;}}
+@media (min-width:2200px){.mission-cols{grid-template-columns:2fr 1fr;} .flights{grid-template-columns:repeat(2,minmax(0,1fr));} .mission-main .mission-art{grid-column:1/7;aspect-ratio:5/2;} .mission-main .mission-body{grid-column:7/-1;}}
 @media (max-width:1100px){
   .rocket-preview{grid-column:1/7;padding-left:0;}.workshop-parts{grid-column:7/-1;}.workshop-missions{grid-column:1/-1;margin-top:2rem;columns:2;column-gap:var(--gutter);}.workshop-missions h2{column-span:all;}.mission-check{break-inside:avoid;}
   .callout{width:9rem;padding-left:2rem;}.callout::before{right:calc(100% - 1.5rem);}
