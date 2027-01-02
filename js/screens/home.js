@@ -53,10 +53,11 @@ addScreen('home', {render(){
     </div>
     <div class="home-foot">
       <div class="save-info"><h2>Dein Spielstand bleibt auf diesem Computer</h2>
-        <p>Du brauchst kein Konto, und nichts wird ins Internet geschickt. Nur wenn jemand im Browser den <b>Cache und die Websitedaten löscht</b>, ist auch der Spielstand weg. Kein Problem mit einer Kopie: Damit spielst du weiter, auch an einem anderen Computer.</p></div>
+        <p>Du brauchst kein Konto, und nichts wird ins Internet geschickt. Nur wenn jemand im Browser den <b>Cache und die Websitedaten löscht</b>, ist auch der Spielstand weg.</p>
+        <p><b>Tipp:</b> Speichere ihn ab und zu als Datei. Mit dieser Datei holst du ihn zurück, auch an einem anderen Computer.</p></div>
       <div class="foot-line"><button class="btn btn-quiet" data-action="import">Spielstand laden</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <details class="save-help"><summary>So sicherst du deinen Spielstand</summary>
+      <details class="save-help"><summary>So speicherst du ihn als Datei</summary>
         <ol><li>Klicke oben bei deinem Namen auf <kbd aria-label="Mehr"><i class="i i-gear"></i></kbd> und dann auf «Spielstand sichern».</li>
         <li>Dein Browser lädt eine Datei herunter, meist in den Ordner «Downloads». Bewahre sie gut auf.</li>
         <li>Willst du ihn zurückholen, klicke auf «Spielstand laden» und wähle die Datei. Das geht auch an einem anderen Computer.</li></ol></details>

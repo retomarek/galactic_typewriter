@@ -147,7 +147,7 @@ const saves = () => step('Stand übersteht Neuladen, Sichern und Laden', async (
       parts:{owned:['engine_small','tank_small'], mounted:{engine:'engine_small'}}, missionsCompleted:['satellite'], bestTimes:{satellite:19}});
     const s = await state(p);
     await p.reload(); await p.click('#nav-player');
-    assert.match(await p.textContent('.save-help'), /So sicherst du/);
+    assert.match(await p.textContent('.save-help'), /So speicherst du ihn als Datei/);
     await shot(p,'55-sichern');
     await p.click('.player-menu summary');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-action=export]')]);
