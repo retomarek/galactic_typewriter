@@ -3,6 +3,7 @@
 // Gemeinsam: press(zeichen) → true (richtig) oder false (daneben). Weiter geht es erst mit der richtigen Taste.
 // over, success, failReason, failTip, elapsed, accuracy wie bei den Flügen.
 import { CHUTE } from './text.js';
+import { ImpactSim } from '../dart/sim.js';
 
 class TypedSim {
   constructor(cfg, {pace=10, rnd=Math.random}={}){
@@ -33,6 +34,26 @@ export class RadioSim extends LineSim {
     if(ok) this.pos++; else this.noisy.add(this.pos);
     if(this.pos>=this.text.length) this.win();
     else if(this.signal<=0) this.fail('Der Funk ist abgerissen','Jeder Fehler schwächt das Signal. Tippe langsamer, dafür genau.');
+    return ok;
+  }
+  update(dt){ if(this.started && !this.over) this.elapsed += dt; }
+}
+
+// ── Belichtung: Jede richtige Taste sammelt Licht, Fehler wackeln am Teleskop. Keine Zeitnot ──
+export const STEADY = {start:70, hit:1.5, miss:7};
+export class ExposeSim extends LineSim {
+  constructor(cfg, opts){
+    super(cfg,{...opts, text:opts.text.join('')});
+    this.ends = opts.text.reduce((list,t) => [...list,(list.at(-1)||0)+t.length],[]);
+    this.steady = STEADY.start;
+  }
+  get line(){ const i = this.ends.findIndex(end => this.pos<end), n = i<0 ? this.ends.length-1 : i; return [this.ends[n-1]||0, this.ends[n]]; }
+  press(key){
+    if(this.over) return null;
+    const ok = this.count(key===this.next);
+    this.steady = Math.max(0, Math.min(100, this.steady+(ok?STEADY.hit:-STEADY.miss)));
+    if(ok && ++this.pos>=this.text.length) this.win();
+    else if(this.steady<=0) this.fail('Das Bild ist verwackelt','Jeder Fehler stösst ans Teleskop. Tippe langsamer, dafür genau.');
     return ok;
   }
   update(dt){ if(this.started && !this.over) this.elapsed += dt; }
@@ -197,4 +218,4 @@ export class GallerySim extends LineSim {
   update(dt){ if(this.started && !this.over && !this.showing) this.elapsed += dt; }
 }
 
-export const TYPED = {gallery:GallerySim, radio:RadioSim, race:RaceSim, asteroids:AsteroidSim, home:HomeSim};
+export const TYPED = {gallery:GallerySim, radio:RadioSim, race:RaceSim, expose:ExposeSim, impact:ImpactSim, asteroids:AsteroidSim, home:HomeSim};

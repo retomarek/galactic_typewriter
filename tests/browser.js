@@ -181,16 +181,22 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       parts:{owned:['engine_large','tank_large','payload_capsule','lander_module','heat_lander'], mounted:{}}});
     assert.deepEqual((await state(q)).bestTimes, {}, 'alter Rekord zählt nicht mehr');
     await q.click('.nav-btns >> text=Missionen'); await q.click(`[data-action=fly][data-id=${id}]`);
-    const course = missionById(id).training;
+    const course = missionById(id).training, steer = id==='dart';
     if(!course){ await q.waitForTimeout(300); await q.keyboard.press('Enter'); }
     await q.waitForSelector('#fly-brief'); await shot(q,`25-flug-${id}-anleitung`);
     await q.keyboard.press('Enter');
     assert.equal(await q.locator('#fly-brief').count(), 0);
     const key = k => q.evaluate(key => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true})), k);
-    if(!course){
+    if(!course && !steer){
       await key('x'); await key('f'); assert.match(await q.textContent('#finger-start h2'), /noch J/); await shot(q,`25-flug-${id}-finger`); await key('j');
       await q.waitForSelector('#finger-start',{state:'detached'});
       assert.ok(await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight().sim; return !s.started && s.elapsed===0; }), 'F und J zählen nicht als Tippen');
+    }
+    // DART wird mit echten Pfeiltasten gesteuert, immer der leuchtenden nach
+    if(steer) for(let i=0; i<2000 && !await q.locator('.fly-result').count(); i++){
+      const k = await q.evaluate(() => document.querySelector('.fly-btn.hint')?.dataset.k);
+      if(k) await q.keyboard.press({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[k],{delay:90}); else await q.waitForTimeout(40);
+      if(i===12) await shot(q,`25-flug-${id}`);
     }
     for(let i=0; i<900 && !await q.locator('.fly-result').count(); i++){
       const next = await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight()?.sim; if(!s) return null; if(!s.rocks) return s.next; const r = s.target || [...s.rocks].sort((a,b) => a.d-b.d)[0]; return r?.word[s.target?r.typed:0]; });
@@ -204,7 +210,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       if(id==='home' && [85,100,140,168].includes(i)){ await q.waitForTimeout(900); await shot(q,`26-heimflug-${i}`); }
     }
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
-    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : course ? /Jetzt kennst|echt|jedes Teil/ : /Stark geflogen, Major/);
+    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : id==='dart' ? /neuen Bahn/ : id==='deepfield' ? /Was man lernte/ : course ? /Jetzt kennst|echt|jedes Teil/ : /Stark geflogen, Major/);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     assert.equal(await q.textContent('.fly-result [data-to=mission]'), 'Zurück');
     const s = await state(q);
@@ -504,7 +510,7 @@ const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${widt
 });
 
 const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),
-  ...['meteors','telescope','sunstorm','asteroid','mars','signal','home','stars','rockets','hubble','pioneers','planets','suit','animals','quiz'].map(typed),
+  ...['meteors','telescope','sunstorm','asteroid','mars','signal','dart','deepfield','home','stars','rockets','hubble','pioneers','planets','suit','animals','quiz','probes','rovers'].map(typed),
   ...['orbit','comet','moon','asteroid','mars','europa','saturn','titan'].map((id,i) => flight(i,id))]);
 // Erst danach, sonst bremsen sich die Seiten gegenseitig und der Flug in Echtzeit läuft ins Zeitlimit
 results.push(...await Promise.allSettled([sizes(), tour(1366,768), tour(911,512), oneLine(), tooEasy(), secondLine()]));

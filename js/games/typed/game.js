@@ -10,8 +10,10 @@ import { GALLERY, quizItems } from '../../data/gallery.js';
 import { closeBriefing, showBriefing, showOutcome } from '../mission-ui.js';
 import { FingerCheck } from '../finger-check.js';
 import { TYPED } from './sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, galleryNames } from './text.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, deepText, galleryNames } from './text.js';
 import { renderHome } from './render-home.js';
+import { renderExpose, loadExposure } from './render-deep.js';
+import { renderImpact } from '../dart/render.js';
 import { sky, renderAsteroids, renderRadio, renderRace, rockPos, rockSize } from './render.js';
 
 const KINDS = {
@@ -23,8 +25,21 @@ const KINDS = {
   race: {
     render:renderRace, text:(chars,lesson,variant) => raceText(chars,lesson,variant), label:'Vorsprung', value:s => `${Math.max(0,Math.round(s.lead))}`, bad:s => s.started && s.lead<8,
     tip:s => !s.started ? [`Hinter dir zieht ein ${s.cfg.chaser||'Sandsturm'} auf`,'Tippe los, dann startet deine Rakete'] : s.lead<8 ? [s.cfg.burn?'Heiss! Der Sturm ist gleich da':'Der Sturm ist dicht hinter dir!','Ruhig im Takt weitertippen'] : ['Der Sturm jagt dich bis zum Ziel','Bleib im Takt'],
+    linger:s => s.cfg.burn && !s.success ? 1.3 : 0,
     steps:['Auf dem Mars zieht ein Sandsturm auf. Flieg ihm davon!','Deine Rakete fliegt so schnell, <b>wie du tippst</b>.','Bei einem Fehler bleibst du stehen, bis die richtige Taste kommt.','Beim nächsten Mal fliegt dein eigener Rekord neben dir mit.'],
     brief:'Ein ruhiger Takt ist schneller als Hetzen.'},
+  expose: {
+    render:renderExpose, text:(chars,lesson,variant) => deepText(variant), label:'Ruhe', value:s => `${Math.round(s.steady)} %`, bad:s => s.steady<30, jolt:9,
+    linger:s => s.success ? 1.2 : 0,
+    tip:s => !s.started ? ['Hubble zeigt auf eine leere Stelle','Tippe den Text, dann sammelt es Licht'] : s.steady<30 ? ['Das Teleskop wackelt!','Langsamer, dafür genau'] : ['Jede richtige Taste sammelt Licht',s.progress<.45 ? 'Zuerst siehst du nur die hellsten Punkte' : 'Jetzt kommen auch die schwachen Galaxien zum Vorschein'],
+    steps:['Hubble zeigt auf ein dunkles Stück Himmel. Zuerst siehst du <b>nichts</b>.','Tippe den Text ab. <b>Jede richtige Taste</b> sammelt Licht, und das Bild wird heller.','<b>Jeder Fehler</b> stösst ans Teleskop. Bei 0 % ist das Bild verwackelt.','Am Schluss erfährst du, was auf dem Bild zu sehen ist.'],
+    brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
+  impact: {
+    render:renderImpact, label:'Abstand', value:s => `${Math.round(s.d*180)} km`, bad:s => s.started && s.off>.6,
+    linger:s => s.success ? 3.8 : 1.3,
+    tip:s => !s.started ? ['Der kleine Asteroid ist dein Ziel','Drücke die leuchtende Pfeiltaste, dann geht es los'] : s.off>.3 ? ['Der Asteroid ist nicht im Fadenkreuz',`Drücke ${{left:'←',right:'→',up:'↑',down:'↓'}[s.hint]}`] : ['Gut so, halte ihn in der Mitte!','Mit der Leertaste fliegst du schneller'],
+    steps:['Du steuerst die Sonde DART und siehst durch ihre Kamera. Sie fliegt von allein vorwärts.','Dein Ziel ist der <b>kleine</b> Asteroid. Halte ihn mit <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> im Fadenkreuz.','Er driftet immer wieder weg. <b>Tippe die Tasten kurz an.</b>','Mit der <b>Leertaste</b> fliegst du schneller. Je genauer du triffst, desto mehr Credits gibt es.'],
+    brief:'Der Asteroid ist für die Erde nicht gefährlich. Ihr übt nur für den Notfall.'},
   home: {
     render:renderHome, text:(chars,lesson,variant) => homeText(variant,game.player.name), label:'Schild', value:s => `${Math.round(s.shield)} %`, bad:s => s.shield<30,
     tip:s => !s.started ? [`Major Tom ruft ${major(game.player.name)}`,'Tippe los, dann fliegt ihr zusammen nach Hause'] : s.hot ? ['Etappe 3 von 3: Die Lufthülle ist heiss!','Im Takt weitertippen, das kühlt den Schild']
@@ -59,6 +74,7 @@ export class TypedGame {
     Object.assign(this, {fx:[], time:0, angle:0, x:0, shake:0, noiseStep:0, aside:0, top:0});
     this.stars = Array.from({length:130}, () => ({x:Math.random(), y:Math.random(), r:Math.random()*1.3+.3, b:.25+Math.random()*.5}));
     if(f.type==='radio') this.preparePicture();
+    if(f.type==='expose') loadExposure(this);
     this.resize = () => { Object.assign(this, fitCanvas(this.canvas)); this.measure(); };
     this.keydown = e => this.onKey(e);
     addEventListener('resize',this.resize); addEventListener('keydown',this.keydown);
@@ -101,7 +117,7 @@ export class TypedGame {
     if(e.key.length!==1) return;
     e.preventDefault();
     const ok = this.sim.press(e.key);
-    if(ok===false) this.flash();
+    if(ok===false){ this.flash(); if(this.kind.jolt && !this.calm) this.shake = this.kind.jolt; }
     this.updateUI();
   }
   flash(){
@@ -154,6 +170,7 @@ export class TypedGame {
     this.noiseStep = this.calm ? 0 : Math.floor(now/90);
     const s = this.sim;
     if(!this.briefing && !s.over) s.update(dt);
+    if(s.over) this.after = this.calm ? 9 : (this.after||0)+dt;   // seit dem Ende, für Brand und Einschlag
     if(this.done) this.aside += (1-this.aside)*(this.calm?1:.08);   // das Bild macht der Ergebnistafel Platz
     this.collectFx();
     this.fx = this.fx.filter(f => (f.t += dt)<f.life);
@@ -163,8 +180,8 @@ export class TypedGame {
     this.kind.render(c,this);
     c.restore();
     this.updateUI();
-    // Die brennende Rakete soll man noch sehen, bevor die Tafel kommt
-    if(s.over && !this.done && (s.success || !s.cfg.burn || this.calm || (this.burnt = (this.burnt||0)+dt)>1.3)) this.finish();
+    // Brand und Einschlag soll man noch sehen, bevor die Tafel kommt
+    if(s.over && !this.done && this.after>(this.kind.linger?.(s)||0)) this.finish();
   }
   finish(){
     const s = this.sim;

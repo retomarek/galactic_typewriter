@@ -8,7 +8,9 @@
 //   drift = seitlicher Schub, der die Kapsel von der Bahn drückt
 // flight.type 'land' (Landen): gravity, wind = Kraft pro Schritt, pad = Breite des Landefelds in m,
 //   down = schwache Anziehung, man schiebt mit ↓ nach
+// flight.type 'impact' (js/games/dart/): mit den Pfeiltasten auf den Asteroiden zielen
 // Tippspiele (js/games/typed/): 'radio' (Funkspruch) und 'race' (Wettflug) mit chars = Länge des Texts,
+//   'expose' (Bild belichten) mit festem Text in drei Zeilen,
 //   'home' (Heimflug, der Abschluss) mit festem Text in drei Etappen,
 //   'asteroids' (Asteroidenfeld) mit count = grosse Brocken, shields = erlaubte Treffer
 // intro:  eigener erster Satz der Anleitung bei Tippspielen, chaser = wer beim Wettflug hinterherjagt
@@ -16,6 +18,7 @@
 //   share = Tempo des Sturms als Anteil am üblichen Tempo des Kindes, burn = ganze Strecke im Bild, wer eingeholt wird, verbrennt
 // Ausbildung (training:true, flight.type 'gallery'): Namen abtippen, Bilder anschauen (set aus gallery.js, quiz = Bild ist da, der Name fehlt). Ohne Ticket und ohne Rakete,
 //   aber sie muss bestanden sein, bevor die nächste Mission aufgeht. Credits gibt es einmal.
+// story: Absätze unter dem Schlusssatz, für alle, die es genau wissen wollen
 // look: Aussehen, siehe js/games/flight/render-*.js
 export const RECORD_STEP = 3;
 
@@ -59,6 +62,9 @@ export const MISSIONS = [
   {id:'mars', name:'Mars', desc:'Ein Sandsturm jagt dich über den Mars. Tippe, so fliegst du ihm davon!',
    lesson:20, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'race', chars:80}},
+  {id:'rovers', name:'Rover und Helikopter', desc:'Auf Mond und Mars sind Roboter unterwegs. Lerne sie kennen, vom ersten Rover bis zum Helikopter!', training:true,
+   outro:'Jetzt kennst du acht Fahrzeuge für fremde Welten.',
+   lesson:21, need:{}, reward:200, record:0, flight:{type:'gallery', set:'rovers'}},
   {id:'suit', name:'Raumanzug', desc:'Ohne Anzug überlebst du draussen keine zwei Minuten. Zieh ihn Teil für Teil an!', training:true,
    outro:'Der Anzug sitzt. Jetzt kennst du jedes Teil!',
    lesson:22, need:{}, reward:200, record:0, flight:{type:'gallery', set:'suit'}},
@@ -73,12 +79,19 @@ export const MISSIONS = [
   {id:'europa', name:'Eismond Europa', desc:'Unter dem Eis liegt ein Ozean. Das Feld ist klein, der Tank auch.',
    lesson:26, need:{engine:3, tank:3, top:'land'}, reward:500, record:100,
    flight:{type:'land', gravity:.005, wind:0, pad:84, fuel:80}, look:{ground:['#dff1f7','#b9dde8','#7accd8'], far:'jupiter'}},
+  {id:'probes', name:'Raumsonden', desc:'Sonden fliegen dorthin, wo noch nie ein Mensch war. Was ist ihr Ziel?', training:true,
+   outro:'Jetzt kennst du neun berühmte Sonden und ihre Ziele.',
+   lesson:27, need:{}, reward:250, record:0, flight:{type:'gallery', set:'probes'}},
   {id:'hubble', name:'Bilder von Hubble', desc:'Das Hubble-Teleskop hat Galaxien und Nebel fotografiert. Tippe ihren Namen, dann siehst du sie.', training:true,
    outro:'Diese Bilder sind echt. Alles davon gibt es da draussen wirklich!',
    lesson:28, need:{}, reward:250, record:0, flight:{type:'gallery', set:'hubble'}},
   {id:'titan', name:'Saturnmond Titan', desc:'Dicke Wolken und Wind: Der Hitzeschutzschild schützt dich, landen musst du selber.',
    lesson:29, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'land', gravity:.006, wind:.0008, pad:120, fuel:95}, look:{ground:['#e8b35c','#c07f33','#7d4a1c'], far:'none'}},
+  {id:'dart', name:'Mission DART', desc:'Ein Asteroid soll auf eine neue Bahn. Steuere die Sonde DART mit den Pfeiltasten genau hinein!',
+   outro:'Volltreffer! Der Asteroid fliegt auf einer neuen Bahn. Das hat DART im September 2022 wirklich geschafft.',
+   lesson:30, need:{engine:3, tank:3, top:'dock'}, reward:600, record:120,
+   flight:{type:'impact'}},
   {id:'pioneers', name:'Weltraum-Pioniere', desc:'Wer war zuerst im All? Lerne neun Menschen kennen, die vor dir geflogen sind.', training:true,
    outro:'Jetzt kennst du neun Menschen, die wirklich im All waren.',
    lesson:31, need:{}, reward:250, record:0, flight:{type:'gallery', set:'pioneers'}},
@@ -88,6 +101,13 @@ export const MISSIONS = [
   {id:'animals', name:'Tiere im All', desc:'Vor den Menschen flogen Hunde, Affen und eine Katze. Lerne sie kennen!', training:true,
    outro:'Jetzt kennst du sieben tierische Astronauten.',
    lesson:33, need:{}, reward:250, record:0, flight:{type:'gallery', set:'animals'}},
+  {id:'deepfield', name:'Das Tiefe Feld', desc:'Richte Hubble auf eine leere Stelle am Himmel und sammle Licht. Ist da wirklich nichts?',
+   outro:'Das Bild ist fertig! Fast jeder Fleck ist eine ganze Galaxie.',
+   story:['<b>Wie es dazu kam:</b> 1995 richtete Robert Williams, der Chef des Hubble-Instituts, das Teleskop zehn Tage lang auf eine leere Stelle. Manche rieten ihm ab, denn vielleicht wäre gar nichts zu sehen. Es waren rund 3000 Galaxien!',
+     '<b>Dieses Bild:</b> 2003 und 2004 schaute Hubble noch genauer hin und sammelte über elf Tage lang Licht. Das Stück Himmel ist winzig, wie ein Sandkorn am ausgestreckten Arm. Darin stecken rund 10000 Galaxien.',
+     '<b>Was man lernte:</b> Auch wo es dunkel aussieht, ist das All voller Galaxien. Das Licht der fernsten war rund 13 Milliarden Jahre unterwegs. Wir sehen sie so, wie sie damals waren: jung, klein und oft noch ohne schöne Form.'],
+   lesson:34, need:{engine:3, tank:3, top:'dock'}, reward:800, record:150,
+   flight:{type:'expose'}},
   {id:'quiz', name:'Abschlussprüfung', desc:'Du siehst ein Bild, aber der Name fehlt. Weisst du noch, wie es heisst?', training:true,
    outro:'Prüfung bestanden! Jetzt kennst du dich im All richtig gut aus.',
    lesson:35, need:{}, reward:400, record:0, flight:{type:'gallery', set:'quiz', quiz:true}},

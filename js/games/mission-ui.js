@@ -31,7 +31,7 @@ export function showOutcome(m, result){
     save();
     html = `<h2 class="good">Geschafft: ${m.name}!</h2>
       ${m.training?'':`<p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>`}
-      <p>${m.outro ? m.outro.replace('{name}',() => name==='Major' ? 'seine Crew' : esc(name)) : `Stark geflogen, ${esc(name)}!`}</p>${r.lines.map(l => `<p>${l}</p>`).join('')}
+      <p>${m.outro ? m.outro.replace('{name}',() => name==='Major' ? 'seine Crew' : esc(name)) : `Stark geflogen, ${esc(name)}!`}</p>${m.story?`<div class="story">${m.story.map(t => `<p>${t}</p>`).join('')}</div>`:''}${r.lines.map(l => `<p>${l}</p>`).join('')}
       ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:m.training?'':`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
   } else html = `<h2 class="bad">${result.failReason}</h2><p class="fail-tip">${result.failTip}</p>`;
   const free = freeTries(st,m.id), lesson = nextLesson(st);
@@ -42,7 +42,7 @@ export function showOutcome(m, result){
   // Wartet schon die nächste Mission, ist «Zurück» zur Missionsliste der Hauptknopf, sonst die nächste Lektion
   const ready = result.success && open, back = `<button class="btn ${ready?'btn-green':'btn-secondary'}" data-action="go" data-to="mission">Zurück</button>`;
   const el = document.createElement('div');
-  el.className = 'fly-result';
+  el.className = `fly-result ${result.success && m.story?'has-story':''}`;
   el.innerHTML = `${html}<div class="btn-line">${ready ? back+again : (result.success ? learn+again : again||learn)+back}</div>`;
   $('#play-ui').append(el);
 }

@@ -4,6 +4,7 @@ import { LaunchAnimator } from '../games/launch.js';
 import { FlightGame } from '../games/flight/game.js';
 import { TypedGame } from '../games/typed/game.js';
 import { GalleryGame } from '../games/typed/gallery.js';
+import { DartGame } from '../games/dart/game.js';
 import { SpaceTyper } from '../games/space-typer.js';
 
 let flight = null, skip = null;
@@ -18,7 +19,7 @@ function fly(mission, briefing){
   LaunchAnimator.stop();
   skip = null;
   flight?.stop();
-  flight = new (['dock','land'].includes(mission.flight.type) ? FlightGame : mission.training ? GalleryGame : TypedGame)(mission, briefing);
+  flight = new (['dock','land'].includes(mission.flight.type) ? FlightGame : mission.flight.type==='impact' ? DartGame : mission.training ? GalleryGame : TypedGame)(mission, briefing);
 }
 
 export const currentFlight = () => flight;   // für die Tests

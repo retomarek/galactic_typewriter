@@ -78,7 +78,9 @@ Ein Flug kostet ein **Ticket**. Du bekommst eins für jeden bestandenen Test. Nu
 | Major Tom meldet sich | 23 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 400 | 90 |
 | Eismond Europa | 26 | Landefähre, Grosser Tank, Booster-Triebwerk | 500 | 100 |
 | Saturnmond Titan | 29 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 600 | 120 |
+| Mission DART | 30 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 600 | 120 |
 | Saturn-Station | 32 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
+| Das Tiefe Feld | 34 | Raumkapsel, Grosser Tank, Booster-Triebwerk | 800 | 150 |
 | Heimflug mit Major Tom | 37 | Kapsel mit Hitzeschutzschild, Grosser Tank, Booster-Triebwerk | 1000 | 200 |
 
 Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, braucht keine Rakete, und du kannst nicht durchfallen. Erst danach geht die nächste Mission auf.
@@ -87,8 +89,10 @@ Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, brauch
 |---|---|---|---|
 | Planeten | 16 | Alle acht, von Merkur bis Neptun | 200 |
 | Sternbilder | 19 | Grosser Wagen, Grosser Bär, Cassiopeia, Orion und vier weitere | 200 |
+| Rover und Helikopter | 21 | Mondauto, Curiosity, Perseverance, Ingenuity und vier weitere | 200 |
 | Raumanzug | 22 | Zehn Teile, vom Kühlanzug bis zum Sauerstoff | 200 |
 | Raketenkunde | 25 | Saturn V, Space Shuttle, Sojus, Buran, Starship und fünf weitere | 200 |
+| Raumsonden | 27 | Voyager, Cassini, Rosetta, DART und fünf weitere, mit dem Ziel ihrer Mission | 250 |
 | Bilder von Hubble | 28 | Andromedagalaxie, Säulen der Schöpfung, Tiefes Feld und neun weitere echte Fotos | 250 |
 | Weltraum-Pioniere | 31 | Juri Gagarin, Walentina Tereschkowa, Neil Armstrong, Matthias Maurer und fünf weitere | 250 |
 | Tiere im All | 33 | Laika, Ham, Félicette und vier weitere | 250 |

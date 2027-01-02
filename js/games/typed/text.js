@@ -27,6 +27,13 @@ const HOMEWARD = [
   `Achtung, jetzt wird es warm! ${CHUTE} Willkommen daheim, Major Tom!`,
 ];
 export const homeText = (variant, name) => HOMEWARD.map(t => spell(t,variant).replace('{name}',majorTyped(name,variant)));
+// Das Tiefe Feld: Der Text erzählt, was auf dem Bild gerade passiert. Immer gleich, damit Rekorde vergleichbar sind.
+const DEEP = [
+  'Hubble schaut auf ein Stück Himmel, wo nichts zu sein scheint.',
+  'Tag um Tag sammelt es Licht. Da, die ersten Galaxien!',
+  'Am Ende sind es rund zehntausend, jede voller Sterne.',
+];
+export const deepText = variant => DEEP.map(t => spell(t,variant));
 // Major Toms erster Funkspruch, noch ohne Satzzeichen (die kommen erst in Lektion 31)
 export const helloText = (variant, name) => `Hallo ${majorTyped(name,variant)} hier ist Major Tom ich sehe den Saturn`;
 

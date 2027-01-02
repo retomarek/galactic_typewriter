@@ -144,7 +144,7 @@ export function renderBurn(c, g){
     drawRocket(c,x,lane+Math.sin(g.time/500)*3,.95,{angle:Math.PI/2,flame:s.started && !s.over});
   }
   // Feuerwand in vier Lagen, die hellste zuvorderst. Hat sie die Rakete erwischt, rollt sie noch ein Stück weiter
-  const front = at(s.storm)-32+(burnt?Math.min(1,g.burnt||1)*130:0);
+  const front = at(s.storm)-32+(burnt?Math.min(1,g.after||1)*130:0);
   FIRE.forEach((color,n) => {
     const edge = front+48-n*42, k = FIRE.length-1-n;
     c.fillStyle = FIRE[k]; c.beginPath(); c.moveTo(-40,-40);
@@ -153,7 +153,7 @@ export function renderBurn(c, g){
   });
   // Verbrannt: dunkle Rakete in Flammen, sie kippt weg
   if(burnt){
-    const t = Math.min(1,g.burnt||1), y = lane+t*26;
+    const t = Math.min(1,g.after||1), y = lane+t*26;
     for(let i=0; i<9; i++){ const a = i*.7+g.time/300, h = 34+14*Math.sin(a*2); c.fillStyle = i%2?FIRE[2]:FIRE[3]; c.beginPath(); c.moveTo(x-46+i*11-9,y+16); c.quadraticCurveTo(x-46+i*11,y-h-10,x-46+i*11+Math.sin(a)*6,y-h-22); c.quadraticCurveTo(x-46+i*11+12,y-h/2,x-46+i*11+11,y+16); c.fill(); }
     c.save(); c.filter = 'brightness(.18)'; drawRocket(c,x,y,.95,{angle:Math.PI/2+t*.35}); c.restore();
   }

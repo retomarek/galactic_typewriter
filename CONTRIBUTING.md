@@ -32,7 +32,7 @@ Vor jedem Spiel unter Zeitdruck drückt das Kind zuerst F und J: `new FingerChec
 
 Ein Eintrag in `js/data/missions.js` genügt. `npm test` lässt dann einen Bot 200-mal fliegen, der nur der leuchtenden Taste folgt, einmal mit normaler und einmal mit langsamer Reaktion. So bleibt jede Mission schaffbar.
 
-Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. `'home'` ist der Heimflug zum Schluss, sein Text steht fest in `js/games/typed/text.js`. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
+Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. `'expose'` belichtet das Tiefe Feld von Hubble, `'home'` ist der Heimflug zum Schluss, ihre Texte stehen fest in `js/games/typed/text.js`. Die Texte verwenden nur gelernte Tasten, Sturm und Brocken richten sich nach dem Tempo des Kindes. Ein Bot prüft die Spiele in `tests/typed.test.js`; wer `chars`, `count` oder `shields` ändert, passt die Werte dort auch an.
 
 Mit `training:true` und `type:'gallery'` wird daraus eine Ausbildung: Namen abtippen, Bild anschauen. Die Inhalte stehen in `js/data/gallery.js`, die Bilder in `assets/bilder/` (WebP, höchstens 1400 px breit). Nur frei nutzbare Bilder verwenden und Urheber, Herkunft und Lizenz dort eintragen, die Hilfe zeigt sie an. Die Sternpositionen in `js/data/constellations.js` stammen aus dem Hipparcos-Katalog.
 

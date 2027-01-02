@@ -50,6 +50,7 @@
 #fly-brief ol{padding-left:1.25rem;display:grid;gap:.5rem;line-height:1.5;}
 .brief-tip{font-weight:600;margin:1rem 0;}
 .fly-result,.typer-result{position:absolute;top:50%;left:var(--margin);transform:translateY(-50%);width:min(28rem,calc(100vw - 4rem));padding:2rem;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;}
+.fly-result.has-story{width:min(36rem,calc(100vw - 4rem));max-height:calc(100vh - 2rem);overflow:auto;} .has-story .btn-line{position:sticky;bottom:-2rem;margin-bottom:-2rem;padding:.75rem 0 2rem;width:100%;background:var(--paper);} .story{display:grid;gap:.75rem;line-height:1.5;margin:.25rem 0 .5rem;}
 .fly-result .btn-line,.typer-result .btn-line{margin-top:1rem;}
 .fail-tip{font-size:1.125rem;}
 .fly-time{color:var(--ink-2);} .fly-time b,.fly-result .chip,.typer-points b{font-family:var(--mono);font-weight:500;color:var(--ink);}

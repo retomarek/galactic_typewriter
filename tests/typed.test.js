@@ -1,8 +1,9 @@
 // Ein Bot tippt die Tippspiele in kindlichem Tempo und mit Fehlern. So bleibt jedes schaffbar, aber Drauflostippen reicht nicht.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RadioSim, RaceSim, AsteroidSim, HomeSim, GallerySim, NAME_ERRORS } from '../js/games/typed/sim.js';
-import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, galleryNames } from '../js/games/typed/text.js';
+import { RadioSim, RaceSim, ExposeSim, AsteroidSim, HomeSim, GallerySim, NAME_ERRORS } from '../js/games/typed/sim.js';
+import { ImpactSim, DART } from '../js/games/dart/sim.js';
+import { radioText, raceText, missionWords, typicalPace, reachedLesson, homeText, helloText, deepText, galleryNames } from '../js/games/typed/text.js';
 import { MISSIONS } from '../js/data/missions.js';
 import { GALLERY, quizItems } from '../js/data/gallery.js';
 import { CONSTELLATIONS } from '../js/data/constellations.js';
@@ -17,6 +18,7 @@ const make = (type, lesson, pace, rnd, variant='ch', cfg={count:5,shields:3}) =>
   ? new AsteroidSim(cfg,{words:missionWords(lesson,variant),pace,rnd})
   : type==='gallery' ? new GallerySim(cfg,{text:galleryNames(cfg.quiz?quizItems(rnd):GALLERY[cfg.set].items,lesson,variant),pace,rnd})
   : type==='home' ? new HomeSim({},{text:homeText(variant),pace,rnd})
+  : type==='expose' ? new ExposeSim(cfg,{text:deepText(variant),pace,rnd})
   : type==='race' ? new RaceSim(cfg,{text:raceText(cfg.chars||LENGTH.race,lesson,variant,rnd),pace,rnd}) : new RadioSim({},{text:radioText(cfg.chars||LENGTH.radio,lesson,variant,rnd),pace,rnd});
 
 // wpm: Tempo des Bots, miss: Anteil Fehlgriffe, react: Sekunden bis zum nächsten Ziel
@@ -43,7 +45,7 @@ const rate = (type, lesson, pace, bot, cfg, n=150) => {
   return {wins:Math.round(wins/n*100), time:Math.round(time/wins)};
 };
 
-for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race','home','gallery'].includes(m.flight.type))){
+for(const {name,lesson,flight} of MISSIONS.filter(m => ['radio','asteroids','race','expose','home','gallery'].includes(m.flight.type))){
   const type = flight.type;
   test(`${name}: schaffbar, aber nicht durch Drauflostippen`, t => {
     for(const pace of [8,12,25,45]) for(const l of [lesson,37]){
@@ -106,10 +108,37 @@ test('Space Typer: startet schneller, wenn das Kind schneller tippt, und wird je
 });
 
 test('nichts läuft vor dem ersten Tastendruck, Rücktaste lässt das Ziel los', () => {
-  for(const type of ['radio','asteroids','race','home']){ const s = make(type,20,12,random(2)); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, type); }
+  for(const type of ['radio','asteroids','race','expose','home']){ const s = make(type,20,12,random(2)); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, type); }
   const s = make('asteroids',20,12,random(2)), r = s.rocks[0];
   s.press(r.word[0]); assert.equal(s.target,r);
   s.release(); assert.deepEqual([s.target,r.typed],[null,0]);
+});
+
+test('DART: mit den Pfeiltasten schaffbar, ohne Steuern geht sie vorbei', t => {
+  // Der Bot schaut alle `react` Sekunden hin und hält dann kurz die Taste, auf deren Seite der Asteroid ist
+  const fly = (rnd, react, boost=false, steer=true) => {
+    const s = new ImpactSim({},{rnd}); let wait = react, held = 0;
+    for(let i=0; i<4000 && !s.over; i++){
+      if((wait -= .02)<=0){ wait = react*(.7+rnd()*.6); s.keys = steer && s.hint ? {[s.hint]:true} : {}; held = Math.min(.6,Math.max(Math.abs(s.x),Math.abs(s.y))/DART.steer*(.7+rnd()*.5)); }
+      if((held -= .02)<=0) s.keys = {};
+      if(boost || !steer) s.keys = {...s.keys, boost:boost||!s.started};
+      s.update(.02);
+    }
+    return s;
+  };
+  const rate = (...bot) => { const rnd = random(7), list = Array.from({length:200}, () => fly(rnd,...bot)), wins = list.filter(s => s.success); return [wins.length/2, Math.round(wins.reduce((n,s) => n+s.accuracy,0)/wins.length), Math.round(wins.reduce((n,s) => n+s.elapsed,0)/wins.length)]; };
+  const normal = rate(.5), slow = rate(1.1), fast = rate(.5,true), idle = rate(.5,false,false);
+  t.diagnostic(`normal ${normal}, langsam ${slow}, mit Leertaste ${fast}, ohne Steuern ${idle[0]} (Treffer %, Genauigkeit %, Sekunden)`);
+  assert.ok(normal[0]>=95 && slow[0]>=80 && fast[0]>=90 && idle[0]<=5);
+  assert.ok(fast[2]<normal[2]-6, 'mit der Leertaste deutlich schneller');
+  const s = new ImpactSim({}); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, 'startet mit der ersten Taste');
+});
+
+test('Das Tiefe Feld: tippbar, immer nur eine Zeile, ohne Zeitnot', () => {
+  for(const variant of ['ch','de']) assert.ok(canType(deepText(variant).join(''),learnedKeys(34,variant)), variant);
+  const s = make('expose',34,12,random(3)); assert.deepEqual(s.line,[0,s.ends[0]]);
+  while(s.pos<s.ends[0]) s.press(s.next); assert.deepEqual(s.line,[s.ends[0],s.ends[1]]);
+  s.update(900); assert.ok(!s.over); while(!s.over) s.press(s.next); assert.ok(s.success && s.line[1]===s.text.length);
 });
 
 test('Heimflug: drei Etappen, Hitze nur bis zum Fallschirm', () => {
