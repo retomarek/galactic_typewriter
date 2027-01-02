@@ -121,7 +121,7 @@ Bei allen Missionen mit Tippen drückst du zuerst **F und J**. Die Zeit läuft e
 
 **Funkspruch (Weltraum-Teleskop, Major Tom meldet sich):** Ein Bild kommt verrauscht an. Jede richtige Taste klärt ein Stück, jeder Fehler schwächt das Signal. Genau ist hier wichtiger als schnell.
 
-**Asteroidenfeld (Meteorschauer, Asteroid):** Tippe das Wort auf einem Brocken, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
+**Asteroidenfeld (Meteorschauer, Asteroid):** Tippe das Wort, das auf einem Brocken steht, und die Rakete schiesst. Grosse Brocken zerbrechen in zwei kleine. Mit der Rücktaste lässt du ein Ziel wieder los. Du hast drei Schilde.
 
 **Wettflug (Sonnensturm, Mars):** Ein Sturm jagt dich. Deine Rakete fliegt so schnell, wie du tippst. Der Sonnensturm schiebt sich über das ganze Bild und ist fast so schnell, wie du sonst tippst. Holt er dich ein, verbrennt deine Rakete. Ab dem zweiten Mal fliegt dein eigener Rekord mit.
 

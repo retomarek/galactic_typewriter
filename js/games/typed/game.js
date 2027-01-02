@@ -54,8 +54,8 @@ const KINDS = {
     brief:'Die Ausbildung kostet kein Ticket, und du kannst nicht durchfallen.'},
   asteroids: {
     render:renderAsteroids, label:'Schilde', value:s => `${s.shields} von ${s.cfg.shields}`, bad:s => s.shields<2,
-    tip:s => !s.started ? ['Brocken treiben auf dich zu','Tippe ein Wort, um den Brocken zu treffen'] : s.target ? ['Ziel erfasst','Tippe das Wort zu Ende'] : [`Noch ${s.left} ${s.left===1?'grosser Brocken':'grosse Brocken'}`,'Nimm zuerst den, der am nächsten ist'],
-    steps:['Deine Rakete steckt mitten in einem Asteroidenfeld.','Jeder Brocken trägt ein Wort. <b>Tippe es</b>, und die Rakete schiesst.','Grosse Brocken zerbrechen in <b>zwei kleine</b>.','Du hast drei Schilde. Jeder Treffer kostet einen.'],
+    tip:s => !s.started ? ['Ein Brocken treibt auf dich zu',`Tippe das Wort, das darauf steht: «${s.rocks[0].word}»`] : s.target ? ['Ziel erfasst',`Tippe «${s.target.word}» zu Ende`] : [`Noch ${s.left} ${s.left===1?'grosser Brocken':'grosse Brocken'}`,'Tippe das Wort auf dem Brocken, der dir am nächsten ist'],
+    steps:['Deine Rakete steckt mitten in einem Asteroidenfeld.','Auf jedem Brocken steht ein Wort. <b>Tippe genau dieses Wort</b>, und die Rakete schiesst.','Grosse Brocken zerbrechen in <b>zwei kleine</b>.','Du hast drei Schilde. Jeder Treffer kostet einen.'],
     brief:'Falsches Ziel? Mit der Rücktaste lässt du es los.'},
 };
 

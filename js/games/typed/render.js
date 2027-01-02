@@ -42,7 +42,10 @@ export function renderAsteroids(c, g){
     const w = c.measureText(r.word).width, done = r.word.slice(0,r.typed);
     c.fillStyle = PAPER; c.beginPath(); c.roundRect(x-w/2-7,y-15,w+14,30,4); c.fill();
     c.fillStyle = '#8b92a5'; c.fillText(done,x-w/2,y+1);
-    c.fillStyle = INK; c.fillText(r.word.slice(r.typed),x-w/2+c.measureText(done).width,y+1);
+    const at = x-w/2+c.measureText(done).width;
+    c.fillStyle = INK; c.fillText(r.word.slice(r.typed),at,y+1);
+    // Das nächste Zeichen steht im Blockcursor wie in der Lektion, am Anfang schon vor dem ersten Schuss
+    if(on || !s.started){ const ch = r.word[r.typed], cw = c.measureText(ch).width; c.fillRect(at-1,y-13,cw+2,26); c.fillStyle = PAPER; c.fillText(ch,at,y+1); }
   }
   for(const f of g.fx){
     const p = f.t/f.life;

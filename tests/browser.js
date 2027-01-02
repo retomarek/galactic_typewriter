@@ -194,6 +194,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       await q.waitForSelector('#finger-start',{state:'detached'});
       assert.ok(await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight().sim; return !s.started && s.elapsed===0; }), 'F und J zählen nicht als Tippen');
     }
+    if(id==='meteors'){ const word = await q.evaluate(async () => (await import('./js/screens/play.js')).currentFlight().sim.rocks[0].word); assert.match(await q.textContent('#fly-coach'), new RegExp(`darauf steht: «${word}»`)); await shot(q,'25-flug-meteors-los'); }
     // DART wird mit echten Pfeiltasten gesteuert, immer der leuchtenden nach
     if(steer) for(let i=0; i<2000 && !await q.locator('.fly-result').count(); i++){
       const k = await q.evaluate(() => document.querySelector('.fly-btn.hint')?.dataset.k);
@@ -213,7 +214,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       if(id==='home' && [85,100,140,168].includes(i)){ await q.waitForTimeout(900); await shot(q,`26-heimflug-${i}`); }
     }
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
-    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : id==='dart' ? /neuen Bahn/ : id==='deepfield' ? /Was man lernte/ : course ? /Jetzt kennst|echt|jedes Teil/ : /Stark geflogen, Major/);
+    assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : id==='dart' ? /neuen Bahn/ : id==='meteors' ? /Sternschnuppe[^]*Meteorit/ : id==='deepfield' ? /Was man lernte/ : course ? /Jetzt kennst|echt|jedes Teil/ : /Stark geflogen, Major/);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     assert.equal(await q.textContent('.fly-result [data-to=mission]'), 'Zurück');
     const s = await state(q);
