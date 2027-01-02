@@ -10,7 +10,7 @@ Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und ei
 
 *English: A free typing game for German-speaking kids. Practise touch typing, earn credits, build a rocket and fly seventeen missions. Plain HTML/CSS/JS, no build step, no tracking.*
 
-![Die Karte mit dem nächsten Ziel und den Lektionen](docs/karte.png)
+![Rundgang durch das Spiel: Lektionen, Üben mit Tastatur und Händen, Ergebnis mit Sternen, Space Typer, Werkstatt, Andocken, Mondlandung, Asteroidenfeld, Sternbilder, Hubble-Bilder, Abschlussprüfung, Mission DART, Das Tiefe Feld und Tempo-Test](docs/slideshow.webp)
 
 ## So spielst du
 

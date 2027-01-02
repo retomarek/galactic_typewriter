@@ -31,7 +31,7 @@ const KINDS = {
   expose: {
     render:renderExpose, text:(chars,lesson,variant) => deepText(variant), label:'Ruhe', value:s => `${Math.round(s.steady)} %`, bad:s => s.steady<30, jolt:9,
     linger:s => s.success ? 1.2 : 0,
-    tip:s => !s.started ? ['Hubble zeigt auf eine leere Stelle','Tippe den Text, dann sammelt es Licht'] : s.steady<30 ? ['Das Teleskop wackelt!','Langsamer, dafür genau'] : ['Jede richtige Taste sammelt Licht',s.progress<.45 ? 'Zuerst siehst du nur die hellsten Punkte' : 'Jetzt kommen auch die schwachen Galaxien zum Vorschein'],
+    tip:s => !s.started ? ['Hubble zeigt auf eine leere Stelle','Tippe den Text, dann sammelt es Licht'] : s.steady<30 ? ['Das Teleskop wackelt!','Langsamer, dafür genau'] : ['Jede richtige Taste sammelt Licht',s.progress<.45 ? 'Zuerst siehst du nur die hellsten Punkte' : 'Jetzt siehst du auch schwache Galaxien'],
     steps:['Hubble zeigt auf ein dunkles Stück Himmel. Zuerst siehst du <b>nichts</b>.','Tippe den Text ab. <b>Jede richtige Taste</b> sammelt Licht, und das Bild wird heller.','<b>Jeder Fehler</b> stösst ans Teleskop. Bei 0 % ist das Bild verwackelt.','Am Schluss erfährst du, was auf dem Bild zu sehen ist.'],
     brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
   impact: {
