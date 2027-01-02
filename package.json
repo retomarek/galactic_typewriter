@@ -1,7 +1,7 @@
 {
   "name": "galactic-typer",
   "version": "2.0.0",
-  "description": "Zehnfingersystem lernen, Raketen bauen, durchs All fliegen. Lernspiel für Kinder von 9 bis 14 Jahren.",
+  "description": "Zehnfingersystem lernen, Raketen bauen, durchs All fliegen. Lernspiel für Kinder.",
   "private": true,
   "type": "module",
   "license": "MIT",

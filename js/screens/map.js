@@ -88,7 +88,7 @@ addScreen('map', {render(){
     <header class="map-head"><h1 class="screen-title">Hallo ${esc(major(game.player.name))}!</h1><p class="map-stars"><b>${E.totalStars(s)}</b> von <b>${LESSONS.length*3}</b> Sternen</p></header>
     ${storageBroken()?'<div class="note warn-note"><p><b>Dein Browser kann gerade nicht speichern.</b> Sichere deinen Spielstand als Datei, bevor du das Fenster schliesst.</p><button class="btn btn-orange btn-sm" data-action="remind-save">Jetzt sichern</button></div>':''}
     ${note}${goalBanner(s)}
-    ${Object.keys(s.lessonProgress).length?'':'<div class="note tour-note"><p><b>Neu hier?</b> Die Einführung zeigt dir Schritt für Schritt, wie es geht.</p><button class="btn btn-secondary btn-sm" data-action="tour">Einführung starten</button></div>'}
+    ${game.demo || game.toured===game.player.id || Object.keys(s.lessonProgress).length?'':'<div class="note tour-note"><p><b>Neu hier?</b> Die Einführung zeigt dir Schritt für Schritt, wie es geht.</p><button class="btn btn-secondary btn-sm" data-action="tour">Einführung starten</button></div>'}
     ${weak.length?`<div class="note trainer"><p><b>Tasten-Training:</b> Hier vertippst du dich oft: ${weak.map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' ')} Für jede Taste, die danach sitzt, gibt es ${E.MASTERED_CREDITS} Credits.</p>
       <button class="btn btn-secondary btn-sm" data-action="training">Diese Tasten trainieren</button></div>`
       : Object.keys(s.keyStats).length?'<div class="note trainer"><p><b>Tasten-Training:</b> Im Moment hast du keine kniffligen Tasten. Vertippst du dich bei einer Taste öfter, kannst du sie hier üben.</p></div>':''}

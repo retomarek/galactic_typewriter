@@ -77,10 +77,11 @@ addScreen('result', {render(info){
   const ok = training || passed, acc = round.accuracy;
   const stat = (v,l) => `<div class="result-stat"><div class="result-stat-val">${v}</div><div class="result-stat-lbl">${l}</div></div>`;
   const next = LESSONS.find(l => l.id===lesson.id+1);
-  const title = training ? 'Training fertig!' : !passed ? 'Noch nicht geschafft' : `Lektion ${lesson.id} geschafft!`;
+  const title = training ? 'Training fertig!' : !passed ? 'Noch nicht geschafft' : game.demo ? 'Demo geschafft!' : `Lektion ${lesson.id} geschafft!`;
   // Reicht es jetzt für die nächste Mission?
   const goal = nextMission(s), cost = goal && missingCost(s,goal);
-  const tip = !goal || !ok ? null : cost && s.credits>=cost ? ['shop','Zum Shop',`Du kannst dir jetzt alles für «${goal.name}» kaufen!`]
+  // In der Einführung sagt die Karte, wie es weitergeht, da braucht es keinen zweiten Knopf
+  const tip = game.demo || !goal || !ok ? null : cost && s.credits>=cost ? ['shop','Zum Shop',`Du kannst dir jetzt alles für «${goal.name}» kaufen!`]
     : !cost && (s.tickets || goal.training) && isMissionUnlocked(s,goal.id) ? ['mission','Zur Mission',`«${goal.name}» ist bereit für dich!`] : null;
   const onward = passed && next && isLessonUnlocked(s,next.id) && !s.lessonProgress[next.id]?.completed;
   // Nach jedem bestandenen Test eine Runde Space Typer. Solange sie wartet, ist sie der Hauptknopf und füllt das Fenster.
@@ -104,7 +105,7 @@ addScreen('result', {render(info){
     <div class="result-feedback">${feedback(last).map(l => `<p>${l}</p>`).join('')}</div>
     ${tip?`<div class="note result-goal"><p><b>${tip[2]}</b></p><button class="btn btn-secondary btn-sm" data-action="go" data-to="${tip[0]}">${tip[1]}</button></div>`:''}
     <div class="btn-line result-actions">
-      ${bonus?`<button class="btn btn-primary btn-typer" data-action="space-typer" data-id="${lesson.id}">Space Typer spielen</button>`:''}
+      ${bonus && !game.demo?`<button class="btn btn-primary btn-typer" data-action="space-typer" data-id="${lesson.id}">Space Typer spielen</button>`:''}
       ${onward?`<button class="btn ${bonus?'btn-secondary':'btn-green'}" data-action="lesson" data-id="${next.id}">Weiter zu Lektion ${next.id}</button>`:''}
       <button class="btn ${ok?'btn-secondary':'btn-green'}" data-action="again">Nochmal</button>
       ${trainable.length?`<button class="btn btn-secondary" data-action="train-round">${trainable.map(k => esc(keyLabel(k))).join(', ')} trainieren</button>`:''}
@@ -113,7 +114,7 @@ addScreen('result', {render(info){
     ${round.errors?`<div class="heatmap-wrap">${heatmapHtml(lesson,game.player.spelling,round.errorMap)}</div>`:''}
     </div>
     <aside class="result-window parallax ${ok?'won':'lost'} ${bonus?'with-bonus':''}"><div class="window-art">${resultSky(training?3:lesson.id, ok)}</div>
-      <p class="window-caption">${training?'Tasten-Training':`Lektion ${lesson.id} · ${lesson.title}`}</p>
+      <p class="window-caption">${training?'Tasten-Training':game.demo?'Demo':`Lektion ${lesson.id} · ${lesson.title}`}</p>
       ${bonus?`<div class="bonus"><div class="bonus-ships">${['tippe','das','wort'].map(wordShip).join('')}</div><h2>Space Typer</h2><p>Deine Belohnung für den Test! Tippe die Wörter auf den Schiffen, bevor sie unten sind.</p>
         <button class="btn btn-bonus" data-action="space-typer" data-id="${lesson.id}">Jetzt spielen</button>
         ${p?.gameHighscore?`<p class="bonus-record">Dein Rekord: ${p.gameHighscore} Punkte</p>`:''}</div>`

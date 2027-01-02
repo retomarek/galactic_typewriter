@@ -38,7 +38,7 @@ const topics = () => [
 ];
 
 addScreen('help', {render(){
-  const next = nextLesson(game.state), fresh = !Object.values(game.state.lessonProgress).some(p => p.completed);
+  const next = nextLesson(game.state), fresh = game.toured!==game.player?.id && !Object.values(game.state.lessonProgress).some(p => p.completed);
   // Neue Spieler werden durch die erste Lektion geführt
   const go = fresh ? `<button class="btn btn-primary" data-action="tour">Zeig mir, wie es geht</button>` : `<button class="btn btn-primary" data-action="lesson" data-id="${next.id}">Weiter mit Lektion ${next.id}</button>`;
   $('#screen-help').innerHTML = `

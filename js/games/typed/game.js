@@ -35,10 +35,10 @@ const KINDS = {
     steps:['Hubble zeigt auf ein dunkles Stück Himmel. Zuerst siehst du <b>nichts</b>.','Tippe den Text ab. <b>Jede richtige Taste</b> sammelt Licht, und das Bild wird heller.','<b>Jeder Fehler</b> stösst ans Teleskop. Bei 0 % ist das Bild verwackelt.','Am Schluss erfährst du, was auf dem Bild zu sehen ist.'],
     brief:'Hier zählt Genauigkeit. Lass dir Zeit!'},
   impact: {
-    render:renderImpact, label:'Abstand', value:s => `${Math.round(s.d*180)} km`, bad:s => s.started && s.off>.6,
+    render:renderImpact, fixed:true, label:'Abstand', value:s => `${Math.round(s.d*180)} km`, bad:s => s.started && s.accuracy<50,
     linger:s => s.success ? 3.8 : 1.3,
-    tip:s => !s.started ? ['Der kleine Asteroid ist dein Ziel','Drücke die leuchtende Pfeiltaste, dann geht es los'] : s.off>.3 ? ['Der Asteroid ist nicht im Fadenkreuz',`Drücke ${{left:'←',right:'→',up:'↑',down:'↓'}[s.hint]}`] : ['Gut so, halte ihn in der Mitte!','Mit der Leertaste fliegst du schneller'],
-    steps:['Du steuerst die Sonde DART und siehst durch ihre Kamera. Sie fliegt von allein vorwärts.','Dein Ziel ist der <b>kleine</b> Asteroid. Halte ihn mit <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> im Fadenkreuz.','Er driftet immer wieder weg. <b>Tippe die Tasten kurz an.</b>','Mit der <b>Leertaste</b> fliegst du schneller. Je genauer du triffst, desto mehr Credits gibt es.'],
+    tip:s => !s.started ? ['Der kleine Asteroid ist dein Ziel','Drücke die leuchtende Pfeiltaste, dann geht es los'] : s.off>.3 ? ['Der Asteroid ist nicht im Fadenkreuz',`Drücke ${{left:'←',right:'→',up:'↑',down:'↓'}[s.hint]}`] : ['Gut so, halte ihn in der Mitte!','Je näher das Ziel in der Mitte ist, desto besser der Treffer'],
+    steps:['Du steuerst die Sonde DART und siehst durch ihre Kamera. Sie fliegt von allein vorwärts.','Dein Ziel ist der <b>kleine</b> Asteroid. Halte ihn mit <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> im Fadenkreuz.','Er driftet immer wieder weg. <b>Tippe die Tasten kurz an.</b>','Es zählt der Moment des Einschlags: <b>Je genauer du die Mitte triffst</b>, desto stärker wird er abgelenkt und desto mehr Credits gibt es.'],
     brief:'Der Asteroid ist für die Erde nicht gefährlich. Ihr übt nur für den Notfall.'},
   home: {
     render:renderHome, text:(chars,lesson,variant) => homeText(variant,game.player.name), label:'Schild', value:s => `${Math.round(s.shield)} %`, bad:s => s.shield<30,
@@ -130,7 +130,7 @@ export class TypedGame {
       <div id="fly-coach" role="status"><div class="fc-goal"></div><div class="fc-tip"></div></div>
       ${this.sim.text?'<div id="typed-line" aria-label="Zu tippender Text"></div>':''}
       <div id="fly-deck"><button id="fly-exit" class="btn btn-secondary btn-sm" data-action="go" data-to="mission">Abbrechen</button>
-      <div id="fly-hud" class="hud-typed"><div><small>${this.kind.label}</small><b id="hud-main"></b></div><div><small>Genau</small><b id="hud-acc"></b></div><div><small>Zeit</small><b id="hud-time"></b></div></div></div>`;
+      <div id="fly-hud" class="hud-typed"><div><small>${this.kind.label}</small><b id="hud-main"></b></div><div><small>Genau</small><b id="hud-acc"></b></div>${this.kind.fixed?'':'<div><small>Zeit</small><b id="hud-time"></b></div>'}</div></div>`;
     this.updateUI();
   }
   // Gezeichnet wird zwischen dem Hinweis oben und der Textzeile oder Leiste unten. Beide wachsen mit der Schrift.

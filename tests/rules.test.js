@@ -151,6 +151,15 @@ test('Tickets: ein Flug kostet eins, danach zwei Gratis-Versuche, nach Erfolg ke
   assert.equal(E.finishFlight(s,m,{time:20}).credits, m.record);
 });
 
+test('DART: Die Genauigkeit zählt für Credits und Rekord, nicht die Zeit', () => {
+  const s = S.newSave(), m = missionById('dart'), fly = accuracy => E.finishFlight(s,m,{time:26,accuracy});
+  assert.equal(fly(60).credits, m.reward, 'gestreift: kein Bonus');
+  assert.equal(fly(63).credits, 0, 'zu kleine Verbesserung');
+  assert.equal(fly(80).credits, Math.round(m.record*1.25));
+  const r = fly(95); assert.deepEqual([r.credits,r.isRecord,r.best], [Math.round(m.record*1.5),true,80]);
+  assert.ok(!fly(90).isRecord && s.bestHits.dart===95 && !('dart' in s.bestTimes));
+});
+
 test('Ausbildung: gratis, ohne Rakete, Credits einmal, und sie öffnet die nächste Mission', () => {
   const s = S.newSave(), i = MISSIONS.findIndex(m => m.training), m = MISSIONS[i];
   for(let l=1; l<=MISSIONS[i+1].lesson; l++) s.lessonProgress[l] = {stars:1, completed:true};

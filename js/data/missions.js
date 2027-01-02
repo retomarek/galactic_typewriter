@@ -21,6 +21,7 @@
 // story: Absätze unter dem Schlusssatz, für alle, die es genau wissen wollen
 // look: Aussehen, siehe js/games/flight/render-*.js
 export const RECORD_STEP = 3;
+export const HIT_STEP = 5;   // Mission DART dauert immer gleich lang: Der Rekord ist die Genauigkeit, verbessern muss man sie um so viele %
 
 export const MISSIONS = [
   {id:'satellite', name:'Satellit einfangen', desc:'Ein Satellit ist defekt. Docke an und bring ihn in Ordnung!',
@@ -88,8 +89,8 @@ export const MISSIONS = [
   {id:'titan', name:'Saturnmond Titan', desc:'Dicke Wolken und Wind: Der Hitzeschutzschild schützt dich, landen musst du selber.',
    lesson:29, need:{engine:3, tank:3, top:'heat'}, reward:600, record:120,
    flight:{type:'land', gravity:.006, wind:.0008, pad:120, fuel:95}, look:{ground:['#e8b35c','#c07f33','#7d4a1c'], far:'none'}},
-  {id:'dart', name:'Mission DART', desc:'Ein Asteroid soll auf eine neue Bahn. Steuere die Sonde DART mit den Pfeiltasten genau hinein!',
-   outro:'Volltreffer! Der Asteroid fliegt auf einer neuen Bahn. Das hat DART im September 2022 wirklich geschafft.',
+  {id:'dart', name:'Mission DART', desc:'Ein Asteroid soll auf eine neue Bahn. Steuere die Sonde DART mit den Pfeiltasten möglichst genau in die Mitte!',
+   outro:'Der Asteroid fliegt auf einer neuen Bahn. Das hat DART im September 2022 wirklich geschafft.',
    lesson:30, need:{engine:3, tank:3, top:'dock'}, reward:600, record:120,
    flight:{type:'impact'}},
   {id:'pioneers', name:'Weltraum-Pioniere', desc:'Wer war zuerst im All? Lerne neun Menschen kennen, die vor dir geflogen sind.', training:true,

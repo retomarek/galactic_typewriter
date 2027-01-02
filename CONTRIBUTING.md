@@ -36,4 +36,4 @@ Mit `type:'radio'`, `'race'` oder `'asteroids'` wird daraus ein Tippspiel. `'exp
 
 Mit `training:true` und `type:'gallery'` wird daraus eine Ausbildung: Namen abtippen, Bild anschauen. Die Inhalte stehen in `js/data/gallery.js`, die Bilder in `assets/bilder/` (WebP, höchstens 1400 px breit). Nur frei nutzbare Bilder verwenden und Urheber, Herkunft und Lizenz dort eintragen, die Hilfe zeigt sie an. Die Sternpositionen in `js/data/constellations.js` stammen aus dem Hipparcos-Katalog.
 
-Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein. Die Einführung (`js/ui/tour.js`) erkennt ihre Schritte an Klassen der Bildschirme Karte, Lektion und Ergebnis; wer dort etwas umbenennt, passt `STEPS` an.
+Die Hilfe im Spiel steht in `js/screens/help.js`. Ändern sich Regeln, gehört das auch dort hinein. Die Einführung (`js/ui/tour.js`) läuft mit einem Probestand (`startDemo` in `js/core/game.js`), gespeichert wird dabei nichts. Sie erkennt ihre Schritte an Klassen der Bildschirme Karte, Lektion, Ergebnis, Space Typer, Shop und Missionen; wer dort etwas umbenennt, passt `STEPS` an.

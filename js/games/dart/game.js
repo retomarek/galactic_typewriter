@@ -3,7 +3,7 @@ import { $, show } from '../../ui/dom.js';
 import { closeBriefing } from '../mission-ui.js';
 import { TypedGame } from '../typed/game.js';
 
-const KEYS = {ArrowUp:'up', w:'up', ArrowDown:'down', s:'down', ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right', ' ':'boost'};
+const KEYS = {ArrowUp:'up', w:'up', ArrowDown:'down', s:'down', ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right'};
 const LABELS = [['left','←','links'],['up','↑','hoch'],['down','↓','runter'],['right','→','rechts']];
 
 export class DartGame extends TypedGame {
@@ -20,6 +20,7 @@ export class DartGame extends TypedGame {
     if(e.key==='Escape') return show('mission');
     if(this.briefing){ if(e.key==='Enter'){ e.preventDefault(); if(!e.repeat) closeBriefing(); } return; }
     const k = KEYS[e.key.length===1 ? e.key.toLowerCase() : e.key];
+    if(e.key===' ') e.preventDefault();   // drückt sonst den Knopf «Abbrechen», wenn er markiert ist
     if(!k || this.sim.over) return;
     e.preventDefault();
     this.hold(k,true);

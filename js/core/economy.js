@@ -1,6 +1,6 @@
 // Spielregeln: Credits, Tickets, Teile und Missionen. Ohne DOM, arbeitet nur auf dem Spielstand `s`.
 import { PARTS, partById } from '../data/parts.js';
-import { MISSIONS, RECORD_STEP } from '../data/missions.js';
+import { MISSIONS, RECORD_STEP, HIT_STEP } from '../data/missions.js';
 import { LESSONS } from '../data/lessons.js';
 import { isWeak, updateKeyStats } from './typing.js';
 import { SPEED_RUNS } from './storage.js';
@@ -162,6 +162,13 @@ function typingBonus(accuracy){
   return {factor:1, lines:[`${accuracy} % genau. Ab 92 % gibt es einen Bonus.`]};
 }
 
+// Mission DART: Es kommt darauf an, wie genau man die Mitte trifft
+function hitBonus(accuracy){
+  if(accuracy>=90) return {factor:1.5, lines:['Volltreffer, mitten ins Ziel: 50 % Bonus!']};
+  if(accuracy>=75) return {factor:1.25, lines:['Guter Treffer: 25 % Bonus!']};
+  return {factor:1, lines:['Am Rand getroffen, darum hat sich die Bahn nur wenig geändert. Ab 75 % gibt es einen Bonus.']};
+}
+
 // Ausbildung: kein Rekord, Credits nur beim ersten Mal
 function finishTrainingCourse(s, mission, accuracy){
   const first = !s.missionsCompleted.includes(mission.id), bonus = typingBonus(accuracy), credits = first ? Math.round(mission.reward*bonus.factor) : 0;
@@ -173,16 +180,17 @@ function finishTrainingCourse(s, mission, accuracy){
 
 export function finishFlight(s, mission, {time, speed, fuelPct, accuracy}){
   if(mission.training) return finishTrainingCourse(s, mission, accuracy);
-  const best = s.bestTimes[mission.id] || 0;
+  const hit = mission.flight.type==='impact', records = hit ? s.bestHits : s.bestTimes, value = hit ? accuracy : time;
+  const best = records[mission.id] || 0;
   const first = !s.missionsCompleted.includes(mission.id);
-  const isRecord = !best || time<best;
+  const isRecord = !best || (hit ? value>best : value<best);
   const bonus = mission.flight.type==='land' ? landingBonus(speed,fuelPct)
-    : mission.flight.type==='dock' ? {factor:1, lines:[]} : typingBonus(accuracy);
+    : mission.flight.type==='dock' ? {factor:1, lines:[]}  : hit ? hitBonus(accuracy) : typingBonus(accuracy);
   let credits = 0;
   if(first) credits = Math.round(mission.reward*bonus.factor);
-  else if(!best || time<=best-RECORD_STEP) credits = Math.round(mission.record*bonus.factor);
+  else if(!best || (hit ? value>=best+HIT_STEP : value<=best-RECORD_STEP)) credits = Math.round(mission.record*bonus.factor);
   if(first) s.missionsCompleted.push(mission.id);
-  if(isRecord) s.bestTimes[mission.id] = time;
+  if(isRecord) records[mission.id] = value;
   s.gamePlays[mission.id] = (s.gamePlays[mission.id]||0)+1;
   s.freeTries[mission.id] = 0;
   s.credits += credits;

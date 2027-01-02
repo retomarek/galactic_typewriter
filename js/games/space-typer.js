@@ -36,11 +36,12 @@ export const SpaceTyper = {
     this.ctx = this.canvas.getContext('2d');
     Object.assign(this, fitCanvas(this.canvas));
     this.score = 0; this.lives = 3; this.round = 1; this.gameOver = false;
-    this.wordsLeft = 8;
+    this.wordsLeft = game.demo ? 3 : 8;   // in der Einführung nur ein paar Schiffe, eines nach dem anderen, dann ist Schluss
     this.ships = []; this.lasers = []; this.explosions = [];
     this.currentTarget = null; this.typedWord = '';
     this.usedFirstLetters = new Set();
-    this.spawnTimer = 0; this.pace = typicalPace(game.state); this.level = typerLevel(this.pace,1);
+    this.spawnTimer = 0; this.pace = game.demo ? 8 : typicalPace(game.state); this.level = typerLevel(this.pace,1);
+    if(game.demo) Object.assign(this.level,{ships:1, interval:900});
     this.rocketAngle = 0; this.targetAngle = 0; this.hit = 0;
     this.stars = Array.from({length:100}, () => ({x:Math.random()*this.W, y:Math.random()*this.H, s:Math.random()*1.2+.4, sp:Math.random()*.3+.1}));
 
@@ -114,9 +115,9 @@ export const SpaceTyper = {
     const best = game.state.lessonProgress[this.lessonId]?.gameHighscore||0;
     const el = document.createElement('div');
     el.className = 'typer-result';
-    el.innerHTML = `<h2>Geschafft für heute!</h2><p class="typer-points"><b>${this.score}</b> Punkte</p>
-      ${this.score>=best && this.score>0?'<p class="typer-record">Neuer Rekord!</p>':best?`<p>Dein Rekord: ${best} Punkte</p>`:''}
-      <div class="btn-line"><button class="btn btn-green" data-action="quit-typer">Zurück (Enter)</button></div>`;
+    el.innerHTML = `<h2>${game.demo?'So geht Space Typer!':'Geschafft für heute!'}</h2><p class="typer-points"><b>${this.score}</b> Punkte</p>
+      ${game.demo?'':this.score>=best && this.score>0?'<p class="typer-record">Neuer Rekord!</p>':best?`<p>Dein Rekord: ${best} Punkte</p>`:''}
+      <div class="btn-line"><button class="btn btn-green" data-action="quit-typer">${game.demo?'Weiter':'Zurück'} (Enter)</button></div>`;
     document.getElementById('play-ui').append(el);
   },
 
@@ -148,7 +149,7 @@ export const SpaceTyper = {
     // Das Schiff erscheint gleich unter der Kopfzeile. Es fliegt die kürzere Strecke entsprechend langsamer:
     // Bis unten bleibt genau so viel Zeit, wie wenn es oben ausserhalb des Bildes gestartet wäre.
     const y = HUD+24+h/2, end = this.H-60;
-    this.ships.push({word, x:Math.random()*(this.W-w-100)+w/2+50, y, w, h, pace:(end-y)/(end-START), age:0});
+    this.ships.push({word, x:game.demo ? this.W/2+(Math.random()-.5)*200 : Math.random()*(this.W-w-100)+w/2+50, y, w, h, pace:(end-y)/(end-START), age:0});
     this.wordsLeft--;
   },
 
@@ -200,6 +201,7 @@ export const SpaceTyper = {
   },
 
   nextRound(){
+    if(game.demo){ this.gameOver = true; this.saveHighscore(); this.showEnd(); return; }
     this.round++;
     this.wordsLeft = 8;
     this.level = typerLevel(this.pace,this.round);
@@ -218,6 +220,7 @@ export const SpaceTyper = {
     for(let i=this.ships.length-1;i>=0;i--){
       const s = this.ships[i];
       s.y += speed*s.pace;
+      if(game.demo && !this.score) s.y = Math.min(s.y,this.H*.4);   // das erste Schiff der Einführung wartet
       s.age += dt;
       if(s.y>this.H-60){
         this.explosions.push({x:s.x, y:s.y, r:25+s.word.length*3, t:0, d:40});
@@ -266,9 +269,10 @@ export const SpaceTyper = {
     c.font = FONT; c.textAlign = 'left'; c.textBaseline = 'middle';
     const cw = c.measureText('m').width, done = target ? this.typedWord.length : 0;
     let x = ship.x-cw*ship.word.length/2;
+    const marked = target || game.demo;   // in der Einführung ist das erste Zeichen schon vorher markiert
     [...ship.word].forEach((ch,i) => {
-      if(target && i===done){ c.fillStyle = INK; c.fillRect(x-1,ship.y-14,cw+2,28); }
-      c.fillStyle = i<done ? DONE : target && i===done ? PAPER : INK;
+      if(marked && i===done){ c.fillStyle = INK; c.fillRect(x-1,ship.y-14,cw+2,28); }
+      c.fillStyle = i<done ? DONE : marked && i===done ? PAPER : INK;
       c.fillText(ch,x,ship.y+1);
       x += cw;
     });

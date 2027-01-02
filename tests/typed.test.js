@@ -116,21 +116,21 @@ test('nichts läuft vor dem ersten Tastendruck, Rücktaste lässt das Ziel los',
 
 test('DART: mit den Pfeiltasten schaffbar, ohne Steuern geht sie vorbei', t => {
   // Der Bot schaut alle `react` Sekunden hin und hält dann kurz die Taste, auf deren Seite der Asteroid ist
-  const fly = (rnd, react, boost=false, steer=true) => {
+  const fly = (rnd, react, steer=true) => {
     const s = new ImpactSim({},{rnd}); let wait = react, held = 0;
     for(let i=0; i<4000 && !s.over; i++){
       if((wait -= .02)<=0){ wait = react*(.7+rnd()*.6); s.keys = steer && s.hint ? {[s.hint]:true} : {}; held = Math.min(.6,Math.max(Math.abs(s.x),Math.abs(s.y))/DART.steer*(.7+rnd()*.5)); }
       if((held -= .02)<=0) s.keys = {};
-      if(boost || !steer) s.keys = {...s.keys, boost:boost||!s.started};
+      if(!steer) s.keys = {left:!s.started};
       s.update(.02);
     }
     return s;
   };
   const rate = (...bot) => { const rnd = random(7), list = Array.from({length:200}, () => fly(rnd,...bot)), wins = list.filter(s => s.success); return [wins.length/2, Math.round(wins.reduce((n,s) => n+s.accuracy,0)/wins.length), Math.round(wins.reduce((n,s) => n+s.elapsed,0)/wins.length)]; };
-  const normal = rate(.5), slow = rate(1.1), fast = rate(.5,true), idle = rate(.5,false,false);
-  t.diagnostic(`normal ${normal}, langsam ${slow}, mit Leertaste ${fast}, ohne Steuern ${idle[0]} (Treffer %, Genauigkeit %, Sekunden)`);
-  assert.ok(normal[0]>=95 && slow[0]>=80 && fast[0]>=90 && idle[0]<=5);
-  assert.ok(fast[2]<normal[2]-6, 'mit der Leertaste deutlich schneller');
+  const normal = rate(.5), slow = rate(1.1), idle = rate(.5,false);
+  t.diagnostic(`normal ${normal}, langsam ${slow}, ohne Steuern ${idle[0]} (Treffer %, Genauigkeit %, Sekunden)`);
+  assert.ok(normal[0]>=95 && slow[0]>=80 && idle[0]<=5);
+  assert.ok(normal[1]>slow[1] && normal[1]<97, 'wer besser steuert, trifft genauer');
   const s = new ImpactSim({}); for(let i=0;i<600;i++) s.update(.1); assert.ok(!s.over && s.elapsed===0, 'startet mit der ersten Taste');
 });
 

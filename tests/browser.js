@@ -24,7 +24,9 @@ async function open(size={width:1366,height:768}, path=''){
   await page.goto(url+path);
   return page;
 }
+const ONLY = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',');   // z. B. --only=Einführung,dart
 const step = async (name, fn) => {
+  if(ONLY && !ONLY.some(o => name.includes(o))) return;
   try { await fn(); console.log('✔', name); }
   catch(e){ e.message = `${name}: ${e.message}`; throw e; }
 };
@@ -78,7 +80,7 @@ async function journey(){
     await p.keyboard.press('Enter');
     await shot(p,'04-fingercheck');
     const title = () => p.textContent('.finger-check h2');
-    assert.equal(await title(), 'Drücke F und J, dann geht es los');
+    assert.equal(await title(), 'Drücke F und J auf deiner Tastatur');
     await p.keyboard.press('x'); assert.equal(await title(), 'Drücke zuerst F und J');
     await p.keyboard.press('f'); assert.equal(await title(), 'Gut! Drücke jetzt noch J');
     await shot(p,'04-fingercheck-f'); await p.keyboard.press('j');
@@ -181,7 +183,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       parts:{owned:['engine_large','tank_large','payload_capsule','lander_module','heat_lander'], mounted:{}}});
     assert.deepEqual((await state(q)).bestTimes, {}, 'alter Rekord zählt nicht mehr');
     await q.click('.nav-btns >> text=Missionen'); await q.click(`[data-action=fly][data-id=${id}]`);
-    const course = missionById(id).training, steer = id==='dart';
+    const course = missionById(id).training, steer = id==='dart'; let near = false;
     if(!course){ await q.waitForTimeout(300); await q.keyboard.press('Enter'); }
     await q.waitForSelector('#fly-brief'); await shot(q,`25-flug-${id}-anleitung`);
     await q.keyboard.press('Enter');
@@ -197,6 +199,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
       const k = await q.evaluate(() => document.querySelector('.fly-btn.hint')?.dataset.k);
       if(k) await q.keyboard.press({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[k],{delay:90}); else await q.waitForTimeout(40);
       if(i===12) await shot(q,`25-flug-${id}`);
+      if(!near && await q.evaluate(async () => (await import('./js/screens/play.js')).currentFlight().sim.d<.05)){ near = true; await shot(q,`25-flug-${id}-nah`); }
     }
     for(let i=0; i<900 && !await q.locator('.fly-result').count(); i++){
       const next = await q.evaluate(async () => { const s = (await import('./js/screens/play.js')).currentFlight()?.sim; if(!s) return null; if(!s.rocks) return s.next; const r = s.target || [...s.rocks].sort((a,b) => a.d-b.d)[0]; return r?.word[s.target?r.typed:0]; });
@@ -214,7 +217,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
     assert.equal(await q.textContent('.fly-result [data-to=mission]'), 'Zurück');
     const s = await state(q);
-    assert.ok(s.missionsCompleted.includes(id) && (course ? s.tickets===1 : s.bestTimes[id]>0 && s.tickets===0) && s.credits>0);
+    assert.ok(s.missionsCompleted.includes(id) && (course ? s.tickets===1 : (steer?s.bestHits:s.bestTimes)[id]>0 && s.tickets===0) && s.credits>0);
     if(id==='home'){ await q.click('.fly-result [data-to=mission]'); await q.click('.nav-btns >> text=Lektionen'); await q.waitForSelector('.trip-back'); assert.match(await q.textContent('.goal'), /Alle Missionen geschafft/); await shot(q,'27-nach-heimflug'); }
 });
 const backButton = () => step('Zurück-Knopf des Browsers', async () => {
@@ -476,43 +479,69 @@ const sizes = () => step('Bilder in acht Fenstergrössen', async () => {
   }));
 });
 
-const tour = (width, height) => step(`Einführung führt durch Lektion 1 (${width}x${height})`, async () => {
+const tour = (width, height) => step(`Einführung zeigt das Spiel als Demo (${width}x${height})`, async () => {
   const q = await open({width,height});
-  const at = async (title, n) => {
-    await q.waitForFunction(t => document.querySelector('.tour-card h2')?.textContent.includes(t), title);
-    await q.waitForTimeout(350);
+  let n = 0;
+  const title = t => q.waitForFunction(t => document.querySelector('.tour-card h2')?.textContent.includes(t), t);
+  const at = async t => {
+    await title(t); await q.waitForTimeout(350);
     const bad = await q.evaluate(() => {
-      const r = e => e.getBoundingClientRect(), c = r(document.querySelector('.tour-card')), a = r(document.querySelector('.tour-ring'));
-      const over = Math.max(0,Math.min(c.right,a.right)-Math.max(c.left,a.left))*Math.max(0,Math.min(c.bottom,a.bottom)-Math.max(c.top,a.top));
-      return a.width<20 ? 'nichts ist hell' : c.left<0 || c.top<0 || c.right>innerWidth || c.bottom>innerHeight ? 'Karte ragt hinaus' : over>0 ? 'Karte verdeckt das Ziel' : '';
+      const c = document.querySelector('.tour-card').getBoundingClientRect(), lit = JSON.parse(document.querySelector('#tour').dataset.lit);
+      const hit = r => Math.min(c.right,r.x+r.w)-Math.max(c.left,r.x)>1 && Math.min(c.bottom,r.y+r.h)-Math.max(c.top,r.y)>1;
+      const ring = document.querySelector('.tour-ring');
+      return ring && ring.getBoundingClientRect().width<20 ? 'kein Rahmen' : c.left<0 || c.top<0 || c.right>innerWidth || c.bottom>innerHeight ? 'Karte ragt hinaus' : lit[0] && hit(lit[0]) ? 'Karte verdeckt das Ziel' : '';
     });
-    if(bad) problems.push(`Einführung ${width}, «${title}»: ${bad}`);
-    if(SHOTS) await q.screenshot({path:`tests/shots/t${width}-${String(n).padStart(2,'0')}.png`});
+    if(bad) problems.push(`Einführung ${width}, «${t}»: ${bad}`);
+    await pic();
   };
-  const enter = () => q.keyboard.press('Enter');
+  const pic = async () => { if(SHOTS) await q.screenshot({path:`tests/shots/t${width}-${String(++n).padStart(2,'0')}.png`}); };
+  const enter = () => q.keyboard.press('Enter'), fj = async () => { await q.keyboard.press('f'); await q.keyboard.press('j'); };
+  const said = async t => { await q.waitForFunction(t => document.querySelector('.tour-do')?.textContent.includes(t), t); };
   await q.fill('input[name=name]','Lia'); await q.click('text=Los geht'); await q.click('.help-head [data-action=tour]');
-  await at('Hier sind deine Lektionen',1);
+  await at('Klicke auf die erste Lektion');
   await q.mouse.click(...await q.locator('.nav-btns >> text=Shop').evaluate(e => { const r = e.getBoundingClientRect(); return [r.x+5,r.y+5]; }));
-  assert.ok(await q.isVisible('#screen-map'), 'daneben klicken löst nichts aus');
-  await q.click('.lesson-planet[data-id="1"]');
-  await at('Zuerst kommt die Erklärung',2); await q.keyboard.press('x'); await enter();
-  await at('drei Teile',3); await q.click('[data-action=tour-next]');
-  await at('Jetzt wird geübt',4); await enter();
-  await at('Finger auf F und J',5); await q.keyboard.press('f'); await q.keyboard.press('j');
-  await at('Jetzt tippen',6); await q.keyboard.press('Escape'); await at('Finger auf F und J',5);
-  await type(q); await at('Übung ist geschafft',7);
-  assert.equal(await q.locator('#tour .tour-shade').count(), 1);
-  await enter(); await at('ohne Hilfe',8); await type(q,40);
-  await at('Versuch es nochmals',9); await q.click('[data-action=again]'); await at('ohne Hilfe',8);
-  await q.keyboard.press('f'); await q.keyboard.press('j'); await q.waitForSelector('.char-cursor');
-  await q.waitForSelector('.tour-shade',{state:'detached',timeout:3000});   // beim Tippen im Test ist nichts abgedunkelt
+  assert.ok(await q.isVisible('#screen-map'), 'daneben klicken löst nichts aus'); await said('orangen Rahmen');
+  await q.keyboard.press('x'); await said('brauchst du die Maus'); await pic();
+  await enter();   // Enter geht auch, wo geklickt werden soll
+  await at('klicke auf «Üben»'); assert.match(await q.textContent('.lesson-title'), /Demo/); await q.click('.intro [data-mode=practice]');
+  await q.waitForSelector('.finger-check'); await q.waitForTimeout(350); assert.ok(!await q.isVisible('.tour-card')); await pic();
+  await q.click('#below'); await said('echte Tastatur'); await pic(); await fj();
+  await at('Drücke F auf'); await q.keyboard.press('x'); await at('Lösche mit ⌫'); await q.keyboard.press('Backspace');
+  for(const c of 'fff') await q.keyboard.press(c);
+  await at('Drücke die Leertaste'); await q.keyboard.press('Escape'); await q.waitForSelector('.finger-check');
+  await type(q); await at('Klicke auf «Test starten»'); await enter();
+  await q.waitForSelector('.deck-off',{state:'attached'}); await q.waitForTimeout(350); await pic(); await type(q,40);
+  await at('Klicke auf «Nochmal»'); await q.click('[data-action=again]'); await q.waitForSelector('.finger-check'); await fj();
+  await at('Tippe jetzt die ganze Zeile'); assert.equal(await q.locator('.tour-shade').count(), 0, 'beim Tippen im Test ist nichts abgedunkelt');
+  await q.click('.nav-btns >> text=Shop'); await said('Menü ist in der Demo gesperrt'); assert.ok(await q.isVisible('#screen-lesson'));
   await q.keyboard.press('Escape'); await type(q);
   await q.waitForSelector('#cheer'); await enter();
-  await at('dein Ergebnis',10); await enter(); await at('Deine Belohnung',11); await enter(); await at('überallhin',12); await enter();
-  await at('Jetzt weisst du',13); await q.click('text=Weiter zu Lektion 2');
-  assert.equal(await q.locator('#tour').count(), 0); assert.match(await q.textContent('.lesson-title'), /Lektion 2/);
-  await q.click('.nav-btns >> text=Hilfe'); await q.click('text=Einführung nochmals zeigen'); await at('Hier sind deine Lektionen',1);
-  await q.click('[data-action=tour-stop]'); assert.equal(await q.locator('#tour').count(), 0);
+  await at('Das hast du verdient'); await enter(); await at('Klicke auf «Jetzt spielen»'); await q.click('.btn-bonus');
+  await q.waitForSelector('#finger-start'); await q.waitForTimeout(350); await pic(); await fj();
+  await at('Drücke');
+  const typer = fn => q.evaluate(`import('./js/games/space-typer.js').then(({SpaceTyper:g}) => (${fn})(g))`);
+  await typer(g => { for(let i=0;i<2000;i++) g.update(50); }); assert.deepEqual(await typer(g => [g.lives,g.ships.length]), [3,1], 'das erste Schiff wartet');
+  await typer(g => { const bot = setInterval(() => {
+    if(g.gameOver || !g.active) return clearInterval(bot);
+    const ship = g.currentTarget || g.ships[0];
+    if(ship) dispatchEvent(new KeyboardEvent('keydown',{key:ship.word[g.currentTarget?g.typedWord.length:0]}));
+  }, 60); });
+  await at('Klicke auf «Weiter»'); await enter();
+  await at('Klicke oben auf «Shop»'); await q.click('.nav-btns [data-to=shop]');
+  await at('Klicke auf «Kaufen»'); await q.click('.shop-item.wanted .shop-icon'); await said('orangen Rahmen'); await q.click('.shop-item.wanted [data-action=buy]');
+  await at('Klicke oben auf «Missionen»'); await q.click('.nav-btns [data-to=mission]');
+  await at('Hier starten später'); assert.match(await q.textContent('.mission-main'), /Starten \(1 Ticket\)/); await enter();
+  await at('Jetzt bist du dran');
+  // Nichts aus der Demo bleibt, weder auf dem Bildschirm noch im Speicher
+  const clean = async () => { const s = await state(q); assert.deepEqual([s.credits,s.tickets,s.parts.owned,Object.keys(s.lessonProgress),Object.keys(s.keyStats)], [150,0,[],[],[]]); };
+  await clean(); assert.equal(await q.textContent('#nav-credits'), '150');
+  await enter(); assert.equal(await q.locator('#tour').count(), 0); assert.ok(await q.isVisible('#screen-map'));
+  await q.click('.lesson-planet[data-id="1"]'); assert.match(await q.textContent('.lesson-title'), /Lektion 1 /);
+  // Abbrechen, auch mitten im Tippen: wieder der echte Stand
+  const again = async () => { await q.click('.nav-btns >> text=Hilfe'); await q.click('text=Einführung nochmals zeigen'); await title('erste Lektion'); };
+  const stop = async () => { await q.click('[data-action=tour-stop]'); assert.equal(await q.locator('#tour').count(), 0); assert.ok(await q.isVisible('#screen-map')); assert.equal(await q.textContent('#nav-credits'), '150'); await clean(); };
+  await again(); await stop();
+  await again(); await enter(); await title('«Üben»'); await enter(); await q.waitForSelector('.finger-check'); await fj(); await title('Drücke F'); await q.keyboard.press('f'); await stop();
 });
 
 const results = await Promise.allSettled([journey(), realFlight(), saves(), oldSave(), tabs(), rename(), persist(), hints(), typer(), menu(), menus(), backButton(), guide(), trainer(), speed(), sharpS(),

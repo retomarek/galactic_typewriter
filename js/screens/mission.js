@@ -1,5 +1,5 @@
 import { game, save } from '../core/game.js';
-import { MISSIONS, FLIGHTS, missionById, RECORD_STEP } from '../data/missions.js';
+import { MISSIONS, FLIGHTS, missionById, RECORD_STEP, HIT_STEP } from '../data/missions.js';
 import * as E from '../core/economy.js';
 import { poster, livePoster } from '../ui/art.js';
 import { $, addScreen, onAction, show, toast } from '../ui/dom.js';
@@ -18,7 +18,8 @@ function card(m, s, goal){
     <p class="mission-desc">${lockReason(s,m)}</p></div></article>`;
   const needs = E.missionNeeds(s,m), ready = needs.every(n => n.ok), canMount = needs.every(n => n.state!=='buy');
   const free = E.freeTries(s,m.id), lesson = E.nextLesson(s);
-  const record = s.bestTimes[m.id] ? `Rekord ${clock(s.bestTimes[m.id])} · ` : '';
+  const hit = m.flight.type==='impact', best = (hit?s.bestHits:s.bestTimes)[m.id], record = best ? `Rekord ${hit?`${best} % genau`:clock(best)}` : '';
+  const better = hit && best>100-HIT_STEP ? '' : `+${m.record} Credits, ${hit && !best ? 'wenn du nochmals triffst' : hit ? `wenn du ${HIT_STEP} % genauer triffst` : `wenn du ${RECORD_STEP} s schneller bist`}`;
   const btn = m.training ? `<button class="btn ${main?'btn-orange':'btn-secondary'}" data-action="fly" data-id="${m.id}">${done?'Nochmal anschauen':'Ausbildung starten'}</button>` : !canMount ? `<button class="btn ${main?'btn-orange':'btn-secondary'}" data-action="go" data-to="shop">Zum Shop</button>`
     : free>0 ? `<button class="btn ${main?'btn-green':'btn-secondary'}" data-action="fly" data-id="${m.id}">Gratis nochmal (${free}x)</button>`
     : s.tickets>0 ? `<button class="btn ${main?'btn-orange':'btn-secondary'}" data-action="fly" data-id="${m.id}">Starten (1 Ticket)</button>`
@@ -29,7 +30,7 @@ function card(m, s, goal){
     <h2 class="mission-name">${m.name}</h2>
     ${done && !main?`<p class="mission-done-tag"><i class="i i-check"></i> Geschafft</p>`:`<p class="mission-desc">${m.desc}</p>`}
     ${m.training || done && canMount && !main?'':`<ul class="mission-list">${needs.map(n => `<li class="${n.state==='buy'?'buy':'ok'}">${n.state==='buy'?'':'<i class="i i-check"></i> '}${n.part.name}${n.state==='buy'?` fehlt (${n.part.price} Credits)`:''}</li>`).join('')}</ul>`}
-    <p class="mission-reward">${done && m.training?'':done?`${record}+${m.record} Credits, wenn du ${RECORD_STEP} s schneller bist`:`+${m.reward} Credits`}</p>
+    <p class="mission-reward">${done && m.training?'':done?[record,better].filter(Boolean).join(' · '):`+${m.reward} Credits`}</p>
     ${main?btn:''}</div>${main?'':btn}</article>`;
 }
 

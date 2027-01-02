@@ -9,7 +9,27 @@ export const game = {
   player: null,
   state: storage.newSave(),
   test: false,       // ?test=1: alles offen, nichts wird gespeichert
+  demo: false,       // Einführung: Es läuft ein Probestand, der echte wartet
+  toured: null,      // wer die Einführung seit dem Laden fertig gemacht hat
 };
+
+// Für die Einführung: Lektion, Space Typer und Shop laufen mit einem Probestand. Nichts davon wird gespeichert.
+// Die 100 Credits reichen zusammen mit Tank und Triebwerk auch bei nur einem Stern für die Raumkapsel.
+let real = null;
+export function startDemo(){
+  if(!game.demo) real = game.state;
+  game.demo = true;
+  game.state = storage.newSave();
+  Object.assign(game.state, {credits:100, tickets:0});
+  game.state.parts.owned = ['engine_small','tank_small'];
+  Object.assign(game.state.parts.mounted, {engine:'engine_small', tank:'tank_small'});
+}
+export function endDemo(){
+  if(!game.demo) return;
+  game.demo = false;
+  game.state = real;
+  real = null;
+}
 
 export function initGame(){
   game.test = new URLSearchParams(location.search).has('test');
@@ -28,6 +48,7 @@ export function initGame(){
 }
 
 export function selectPlayer(id){
+  endDemo();
   storage.setCurrent(game.players, id);
   game.player = game.players.list.find(p => p.id===id) || null;   // null: in einem anderen Tab gelöscht
   if(!game.player) return;
@@ -36,7 +57,7 @@ export function selectPlayer(id){
 }
 
 export function save(){
-  if(!game.test && game.player) storage.writeSave(game.player.id, game.state);
+  if(!game.test && !game.demo && game.player) storage.writeSave(game.player.id, game.state);
 }
 
 // Ein anderer Tab hat gespeichert: übernehmen, sonst überschreibt dieser Tab den neueren Stand
@@ -49,6 +70,8 @@ export function syncFromOtherTab(key){
     return true;
   }
   if(!game.player || !storage.isSaveKey(key, game.player.id)) return false;
-  game.state = storage.loadSave(game.player.id);
+  const s = storage.loadSave(game.player.id);
+  if(game.demo){ real = s; return false; }
+  game.state = s;
   return true;
 }

@@ -2,13 +2,13 @@
 
 Lerne mit zehn Fingern tippen, baue deine Rakete und flieg zu Mond, Mars und Saturn!
 
-Für Kinder von 9 bis 14 Jahren. Gratis, ohne Werbung, ohne Anmeldung, ohne Tracking.
+Gratis, ohne Werbung, ohne Anmeldung, ohne Tracking.
 
 **Spielen: <https://retomarek.github.io/galactic_typewriter/>**
 
 Du brauchst einen Computer mit Tastatur (deutsches oder Schweizer Layout) und einen aktuellen Browser.
 
-*English: A free typing game for German-speaking kids aged 9-14. Practise touch typing, earn credits, build a rocket and fly fifteen missions. Plain HTML/CSS/JS, no build step, no tracking.*
+*English: A free typing game for German-speaking kids. Practise touch typing, earn credits, build a rocket and fly seventeen missions. Plain HTML/CSS/JS, no build step, no tracking.*
 
 ![Die Karte mit dem nächsten Ziel und den Lektionen](docs/karte.png)
 
@@ -26,7 +26,7 @@ Oben auf der Karte steht immer **«Dein Ziel»**: Dort siehst du, was du als Nä
 
 ### 1. Lektionen tippen
 
-Beim ersten Mal führt dich eine **Einführung** Schritt für Schritt durch Lektion 1: Alles ist abgedunkelt, nur das, was du gerade brauchst, bleibt hell. Du kannst sie in der Hilfe jederzeit wieder starten.
+Beim ersten Mal zeigt dir eine **Demo** Schritt für Schritt das ganze Spiel: Du tippst eine kurze Lektion, spielst Space Typer, kaufst ein Raketenteil und siehst, wofür Sterne, Credits und Tickets da sind. Alles ist abgedunkelt, nur das, was du gerade brauchst, bleibt hell. Aus der Demo wird nichts gespeichert, danach beginnst du richtig mit Lektion 1. Du kannst sie in der Hilfe jederzeit wieder starten.
 
 Jede der 37 Lektionen hat drei Teile: Erklärung, Übung und Test. In der Übung zeigen Tastatur und Hände, welche Taste als Nächstes kommt und welcher Finger sie drückt. Im Test sind Tastatur und Hände ausgeblendet. Nur der Test zählt. Bestehst du ihn, öffnet sich die nächste Lektion. Mit **Esc** startest du eine Übung oder einen Test neu.
 
@@ -100,9 +100,11 @@ Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, brauch
 
 Du siehst zuerst nur funkelnde Sterne oder ein dunkles Bild. Tippe den Namen ab, dann erscheint das Bild, und du erfährst mehr darüber. In der Abschlussprüfung siehst du das Bild und tippst den Namen aus dem Kopf. Nach einem Fehler zeigt dir das Spiel den richtigen Buchstaben. Danach kannst du alles nochmals anschauen, so oft du willst.
 
-Den Rekord-Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord.
+Den Rekord-Bonus gibt es, wenn du mindestens 3 Sekunden schneller bist als dein Rekord. Bei der Mission DART zählt nicht die Zeit, sondern wie genau du triffst: Da musst du 5 % genauer sein.
 
 Bei allen Missionen mit Tippen drückst du zuerst **F und J**. Die Zeit läuft erst mit dem ersten Buchstaben.
+
+**Mission DART:** Halte den kleinen Asteroiden mit den Pfeiltasten im Fadenkreuz. Das Ziel ist bis zum Einschlag markiert. Je genauer du die Mitte triffst, desto stärker ändert sich seine Bahn und desto mehr Credits gibt es: ab 75 % 25 % Bonus, ab 90 % 50 % Bonus.
 
 **Steuerung beim Andocken und Landen:** Pfeiltasten oder W A S D. Die orange leuchtende Taste zeigt dir, was du drücken sollst.
 

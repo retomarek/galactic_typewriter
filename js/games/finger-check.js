@@ -9,7 +9,7 @@ export class FingerCheck {
   }
   show(){
     const left = ['f','j'].filter(k => !this.pressed.has(k)).map(k => k.toUpperCase());
-    this.el.innerHTML = `<h2>${!left.length ? "Los geht's!" : left.length===1 ? `Gut! Drücke jetzt noch ${left[0]}` : 'Drücke F und J, dann geht es los'}</h2>
+    this.el.innerHTML = `<h2>${!left.length ? "Los geht's!" : left.length===1 ? `Gut! Drücke jetzt noch ${left[0]}` : 'Drücke F und J auf deiner Tastatur'}</h2>
       <div>${['f','j'].map(k => `<kbd class="${this.pressed.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
       <p>Lass die Maus los und lege die Zeigefinger auf F und J. Dort spürst du kleine Noppen. ${this.note}</p>`;
   }

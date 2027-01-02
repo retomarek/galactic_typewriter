@@ -18,6 +18,9 @@ let review = false;    // letzte Zeile der Übung wiederholt alle Buchstaben
 let checked = null;    // Fingercheck: schon gedrückte Heimtasten
 let clock = null, markTimer = null, endTimer = null;
 
+// In der Einführung: eine kurze Probelektion mit F, J und Leertaste
+const demoLesson = l => ({...l, title:'So läuft eine Lektion', subtitle:'Nur zum Ausprobieren', practiceText:'fff jjj fj fj', testText:'fj jf fff jjj'});
+
 const MODES = {
   practice:{label:'Übung', again:'Übung neu starten'},
   test:    {label:'Test', again:'Test neu starten'},
@@ -40,6 +43,7 @@ addScreen('lesson', {
       start('training');
     } else {
       if(arg?.id) lesson = localizeLesson(LESSONS.find(l => l.id===arg.id),game.player.spelling);
+      if(arg?.id && game.demo) lesson = demoLesson(lesson);
       arg?.mode ? start(arg.mode) : intro();
     }
   },
@@ -49,7 +53,7 @@ addScreen('lesson', {
 function head(){
   const steps = ['intro','practice','test'], at = steps.indexOf(mode);
   return `<header class="lesson-header">
-    <h1 class="lesson-title">${lesson.training?'':`<span>Lektion ${lesson.id}</span> `}${lesson.title}</h1>
+    <h1 class="lesson-title">${lesson.training?'':`<span>${game.demo?'Demo':`Lektion ${lesson.id}`}</span> `}${lesson.title}</h1>
     <p class="lesson-subtitle">${esc(lesson.subtitle)}</p>
     ${at>=0?`<ol class="phase-indicator" aria-label="Schritt ${at+1} von 3">${steps.map((m,i) => `<li class="phase-dot ${i===at?`active ${at?'phase-label':''}`:i<at?'done':''}">${['Erklärung','Übung','Test'][i]}</li>`).join('')}</ol>`
       : `<p class="phase-label">${MODES[mode].label}</p>`}
@@ -104,8 +108,8 @@ function intro(){
 // ── Runde ─────────────────────────────────────
 function start(m){
   stopTimers(); mode = m; phase = 'check'; checked = new Set();
-  const practice = m==='practice' ? practiceLines(lesson,game.player.spelling) : null;
-  const text = practice ? practice.lines.join(' ') : m==='training' ? trainingText(lesson.training,lesson.id,game.player.spelling) : lesson.testText;
+  const practice = m==='practice' && !game.demo ? practiceLines(lesson,game.player.spelling) : null;
+  const text = practice ? practice.lines.join(' ') : m==='practice' ? lesson.practiceText : m==='training' ? trainingText(lesson.training,lesson.id,game.player.spelling) : lesson.testText;
   round = new TypingRound(text);
   // Das Leerzeichen zwischen zwei Zeilen gehört zur oberen
   lines = practice?.lines.length===2 ? [[0,practice.lines[0].length+1],[practice.lines[0].length+1,text.length]] : [[0,text.length]];
@@ -133,12 +137,12 @@ function start(m){
 function drawCheck(wrong){
   const keys = homeKeys(), marks = Object.fromEntries(keys.map(k => [k,checked.has(k)?'ok':'new']));
   const left = keys.filter(k => !checked.has(k)).map(k => k.toUpperCase());
-  const title = !left.length ? 'Los geht\'s!' : checked.size ? `Gut! Drücke jetzt noch ${left[0]}` : wrong ? `Drücke zuerst ${left.join(' und ')}` : `Drücke ${left.join(' und ')}, dann geht es los`;
+  const title = !left.length ? 'Los geht\'s!' : checked.size ? `Gut! Drücke jetzt noch ${left[0]}` : wrong ? `Drücke zuerst ${left.join(' und ')}` : `Drücke ${left.join(' und ')} auf deiner Tastatur`;
   $('#display').innerHTML = `<div class="finger-check" role="status">
     <h2>${title}</h2>
     <div>${keys.map(k => `<kbd class="${checked.has(k)?'ok':''}">${k.toUpperCase()}</kbd>`).join('')}</div>
     <p>${lesson.useNumpad?'Nimm den Mittelfinger. Auf der 5 spürst du eine kleine Noppe, so findest du sie ohne hinzuschauen.':'Nimm die beiden Zeigefinger. Auf F und J spürst du kleine Noppen, so findest du sie ohne hinzuschauen.'}</p>
-    ${mode==='test' && !lesson.useNumpad?'<p class="small">Für Profis: Leg ein Tuch über deine Hände.</p>':''}
+    ${mode==='test' && game.demo?'<p>Jetzt kommt der Test, ohne Hilfe auf dem Bildschirm.</p>':mode==='test' && !lesson.useNumpad?'<p class="small">Für Profis: Leg ein Tuch über deine Hände.</p>':''}
     ${lesson.useNumpad?'<p class="small">Passiert nichts? Drücke einmal die Taste <b>Num</b>. Kein Nummernblock? Nimm die Zahlen oben auf der Tastatur.</p>':''}</div>`;
   if(mode==='test') return;   // im Test sind Tastatur und Hände unsichtbar, ihr Platz bleibt frei: so steht der Text gleich hoch wie in der Übung
   $('#below').innerHTML = keyboardHtml(lesson,game.player.spelling,marks);

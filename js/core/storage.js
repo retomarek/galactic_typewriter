@@ -50,6 +50,11 @@ export const MIGRATIONS = [
     lessonProgress:Object.fromEntries(Object.entries(obj(s.lessonProgress)).map(([id,p]) => [id, p===obj(p) ? {...p, apm:num(p.wpm,0)*5} : p]))}),
   // 4 → 5: Jeder Tempo-Test merkt sich die weiteste Lektion, damit die Kurve die gelernten Buchstaben zeigen kann (0 = unbekannt)
   s => ({...s, speed:{...obj(s.speed), runs:arr(obj(s.speed).runs).filter(Array.isArray).map(r => [...r.slice(0,3), 0])}}),
+  // 5 → 6: Bei der Mission DART zählt die Genauigkeit statt der Zeit. Der alte Zeitrekord bleibt aufgehoben.
+  s => {
+    const {dart, ...bestTimes} = obj(s.bestTimes);
+    return {...s, bestTimes, oldBestTimes:{...obj(s.oldBestTimes), ...(dart===undefined ? {} : {dart})}, bestHits:{}};
+  },
 ];
 export const SPEED_RUNS = 100;   // so viele Tempo-Tests bleiben im Verlauf
 export const SAVE_VERSION = MIGRATIONS.length;
@@ -80,6 +85,7 @@ export function normalize(s){
     missionsCompleted: [...new Set(arr(s.missionsCompleted))].filter(id => typeof id==='string'),
     gamePlays: numbers(s.gamePlays),
     bestTimes: numbers(s.bestTimes),
+    bestHits: Object.fromEntries(Object.entries(numbers(s.bestHits)).map(([id,v]) => [id,int(v,0,100,0)])),   // Rekorde in % genau getroffen
     oldBestTimes: numbers(s.oldBestTimes),   // Rekorde von Missionen, die später anders wurden
     freeTries: numbers(s.freeTries),
     speed: {best:int(obj(s.speed).best,0,2000,0),   // runs: [[Zeitpunkt, Anschläge pro Minute, Genauigkeit, weiteste Lektion]]

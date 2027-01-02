@@ -2,7 +2,7 @@
 import { game, save } from '../core/game.js';
 import { finishFlight, freeTries, startFlight, nextLesson, nextMission, isMissionUnlocked } from '../core/economy.js';
 import { major } from '../core/rank.js';
-import { RECORD_STEP } from '../data/missions.js';
+import { RECORD_STEP, HIT_STEP } from '../data/missions.js';
 import { poster } from '../ui/art.js';
 import { $, esc, onAction, show } from '../ui/dom.js';
 import { clock } from '../screens/mission.js';
@@ -26,13 +26,14 @@ export function showOutcome(m, result){
   const st = game.state, name = major(game.player.name);
   mission = m;
   let html;
+  const hit = m.flight.type==='impact', shown = v => hit ? `${v} %` : clock(v);   // DART: getroffen in %, sonst Flugzeit
   if(result.success){
     const r = finishFlight(st,m,result);
     save();
     html = `<h2 class="good">Geschafft: ${m.name}!</h2>
-      ${m.training?'':`<p class="fly-time"><b>${clock(result.time)}</b>${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${clock(r.best)}`:r.best?` · Dein Rekord: ${clock(r.best)}`:''}</p>`}
+      ${m.training?'':`<p class="fly-time"><b>${shown(hit?result.accuracy:result.time)}</b>${hit?'&nbsp;genau getroffen':''}${r.first?'':r.isRecord && r.best?` · Neuer Rekord! Vorher ${shown(r.best)}`:r.best?` · Dein Rekord: ${shown(r.best)}`:''}</p>`}
       <p>${m.outro ? m.outro.replace('{name}',() => name==='Major' ? 'seine Crew' : esc(name)) : `Stark geflogen, ${esc(name)}!`}</p>${m.story?`<div class="story">${m.story.map(t => `<p>${t}</p>`).join('')}</div>`:''}${r.lines.map(l => `<p>${l}</p>`).join('')}
-      ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:m.training?'':`<p>Werde ${RECORD_STEP} Sekunden schneller und hol dir Credits!</p>`}`;
+      ${r.credits?`<p class="chip chip-credits">+${r.credits} Credits</p>`:m.training?'':hit && r.best>100-HIT_STEP ? '<p>Noch genauer geht es kaum!</p>' : `<p>${hit?`Triff ${HIT_STEP} % genauer`:`Werde ${RECORD_STEP} Sekunden schneller`} und hol dir Credits!</p>`}`;
   } else html = `<h2 class="bad">${result.failReason}</h2><p class="fail-tip">${result.failTip}</p>`;
   const free = freeTries(st,m.id), lesson = nextLesson(st);
   const again = m.training ? `<button class="btn btn-secondary" data-action="fly-again">Nochmal anschauen</button>` : free>0 ? `<button class="btn btn-orange" data-action="fly-again">Gratis nochmal (${free}x)</button>`
