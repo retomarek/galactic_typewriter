@@ -206,6 +206,7 @@ const typed = id => step(`Tippspiel ${id}: spielen und gewinnen`, async () => {
     await q.waitForSelector('.fly-result'); await shot(q,`25-flug-${id}-ergebnis`);
     assert.match(await q.textContent('.fly-result'), id==='home' ? /Tochter von Major Tom winkt/ : course ? /Jetzt kennst|echt|jedes Teil/ : /Stark geflogen, Major/);
     assert.match(await q.textContent('.fly-result'), /Geschafft[^]*Bonus/);
+    assert.equal(await q.textContent('.fly-result [data-to=mission]'), 'Zurück');
     const s = await state(q);
     assert.ok(s.missionsCompleted.includes(id) && (course ? s.tickets===1 : s.bestTimes[id]>0 && s.tickets===0) && s.credits>0);
     if(id==='home'){ await q.click('.fly-result [data-to=mission]'); await q.click('.nav-btns >> text=Lektionen'); await q.waitForSelector('.trip-back'); assert.match(await q.textContent('.goal'), /Alle Missionen geschafft/); await shot(q,'27-nach-heimflug'); }

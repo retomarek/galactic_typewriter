@@ -90,7 +90,7 @@ Zwischen den Missionen wartet die **Ausbildung**. Sie kostet kein Ticket, brauch
 | Raumanzug | 22 | Zehn Teile, vom Kühlanzug bis zum Sauerstoff | 200 |
 | Raketenkunde | 25 | Saturn V, Space Shuttle, Sojus, Buran, Starship und fünf weitere | 200 |
 | Bilder von Hubble | 28 | Andromedagalaxie, Säulen der Schöpfung, Tiefes Feld und neun weitere echte Fotos | 250 |
-| Weltraum-Pioniere | 31 | Juri Gagarin, Walentina Tereschkowa, Neil Armstrong und fünf weitere | 250 |
+| Weltraum-Pioniere | 31 | Juri Gagarin, Walentina Tereschkowa, Neil Armstrong, Matthias Maurer und fünf weitere | 250 |
 | Tiere im All | 33 | Laika, Ham, Félicette und vier weitere | 250 |
 | Abschlussprüfung | 35 | Bilder aus allen Kursen, aber ohne Namen | 400 |
 

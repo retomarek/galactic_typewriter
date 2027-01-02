@@ -85,7 +85,7 @@ test('Ausbildung: Namen sind tippbar, Bilder sind da, viele Fehler beginnen den 
     if(i.sky!=='wagen') assert.ok(existsSync(new URL(`../assets/bilder/${i.img||i.sky}.webp`,import.meta.url)) && i.by && i.from && i.license, i.name);
   }
   // Quiz: jede Aufgabe gibt es, ein Fehler zeigt den Buchstaben, der Name beginnt nie von vorn
-  for(let i=0;i<50;i++) assert.ok(quizItems().every(x => x.name && x.fact));
+  for(let i=0;i<50;i++) assert.ok(quizItems().every(x => x.name && x.fact && x.hint));
   const q = make('gallery',35,12,random(2),'ch',{quiz:true}); assert.ok(q.peek); q.press(q.next); assert.ok(!q.peek && q.pos===1);
   for(let i=0;i<9;i++) q.press('#'); assert.ok(q.peek && q.pos===1);
   const s = make('gallery',19,12,random(2),'ch',{set:'stars'});

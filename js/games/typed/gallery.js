@@ -29,6 +29,7 @@ function skyHtml(key){
 export class GalleryGame extends TypedGame {
   buildUI(){
     this.quiz = this.mission.flight.quiz;
+    this.ask = GALLERY[this.mission.flight.set]?.ask;
     this.one = this.quiz ? 'Frage' : GALLERY[this.mission.flight.set].one;
     // Alle Bilder gleich am Anfang holen, damit keines erst nach dem Tippen lädt
     this.preload = this.items.filter(i => i.img||i.sky && i.sky!=='wagen').map(i => Object.assign(new Image(),{src:file(i.img||i.sky)}));
@@ -61,7 +62,7 @@ export class GalleryGame extends TypedGame {
     const img = pic.querySelector('img'); if(img) img.alt = s.showing ? item.shown||item.name : '';
     $('.g-text').innerHTML = `<small>${this.one} ${s.index+1} von ${n}</small>` + (s.showing || s.over
       ? `<h2>${t(item.shown||item.name)}</h2><p>${t(item.fact)}</p><button class="btn btn-primary" data-action="gallery-next">Weiter (Leertaste)</button>${item.by?`<p class="g-by">${item.img?'Bild: ':''}${esc(item.by)}, ${item.license}</p>`:''}`
-      : `<h2>${t(item.hint)}</h2><p>${s.restarted ? 'Das waren viele Fehler. Der Name beginnt nochmals von vorn, tippe ihn ganz in Ruhe.' : this.quiz ? 'Wie heisst das? Tippe den Namen aus dem Kopf.' : this.mission.flight.set==='suit' ? 'Tippe das Wort ab. Dann ziehst du es an.' : item.sky ? 'Tippe den Namen ab. Dann siehst du, was die Sterne zeigen.' : 'Tippe den Namen ab. Dann wird das Bild scharf.'}</p>`);
+      : `<h2>${t(this.quiz ? item.hint : this.ask)}</h2><p>${s.restarted ? 'Das waren viele Fehler. Der Name beginnt nochmals von vorn, tippe ihn ganz in Ruhe.' : this.quiz ? 'Tippe den Namen aus dem Kopf.' : this.mission.flight.set==='suit' ? 'Tippe das Wort ab.' : 'Tippe den Namen ab.'}</p>`);
     current = this;
   }
   finish(){ super.finish(); $('#gallery')?.classList.add('done'); }

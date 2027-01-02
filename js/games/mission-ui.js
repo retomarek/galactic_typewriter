@@ -39,11 +39,11 @@ export function showOutcome(m, result){
     : st.tickets>0 ? `<button class="btn ${result.success?'btn-secondary':'btn-orange'}" data-action="fly-again">${result.success?'Rekord verbessern':'Nochmal'} (1 Ticket)</button>` : '';
   const learn = `<button class="btn btn-green" data-action="lesson" data-id="${lesson.id}">Lektion ${lesson.id} tippen für ein Ticket</button>`;
   const goal = nextMission(st), open = goal && isMissionUnlocked(st,goal.id);
-  const next = open ? `<button class="btn btn-green" data-action="go" data-to="mission">Weiter: ${goal.name}</button>` : learn;
-  const all = `<button class="btn btn-secondary" data-action="go" data-to="mission">Zu den Missionen</button>`;
+  // Wartet schon die nächste Mission, ist «Zurück» zur Missionsliste der Hauptknopf, sonst die nächste Lektion
+  const ready = result.success && open, back = `<button class="btn ${ready?'btn-green':'btn-secondary'}" data-action="go" data-to="mission">Zurück</button>`;
   const el = document.createElement('div');
   el.className = 'fly-result';
-  el.innerHTML = `${html}<div class="btn-line">${result.success ? next+again : again||learn}${result.success && open?'':all}</div>`;
+  el.innerHTML = `${html}<div class="btn-line">${ready ? back+again : (result.success ? learn+again : again||learn)+back}</div>`;
   $('#play-ui').append(el);
 }
 onAction('fly-again', () => {
