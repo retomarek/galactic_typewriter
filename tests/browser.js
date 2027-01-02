@@ -144,7 +144,7 @@ const saves = () => step('Stand übersteht Neuladen, Sichern und Laden', async (
     const p = await withSave({version:2, credits:321, tickets:3, lessonProgress:{1:{stars:3,completed:true},2:{stars:1,completed:true}},
       parts:{owned:['engine_small','tank_small'], mounted:{engine:'engine_small'}}, missionsCompleted:['satellite'], bestTimes:{satellite:19}});
     const s = await state(p);
-    await p.reload();
+    await p.reload(); await p.click('#nav-player');
     assert.match(await p.textContent('.save-help'), /So sicherst du/);
     await shot(p,'55-sichern');
     await p.click('.player-menu summary');
@@ -230,6 +230,12 @@ const backButton = () => step('Zurück-Knopf des Browsers', async () => {
     await q.click('[data-action=lesson][data-id="1"]'); await at('lesson'); await nav('Lektionen','map');
     await back('home');
     await q.click('.player-main'); await at('map'); await nav('Shop','shop'); await back('map'); await back('home');
+    // Neu laden: gleicher Bereich, und der Zurück-Knopf geht weiter. Aus der Lektion geht es zu den Lektionen
+    await q.reload(); await at('home'); await q.click('.player-main'); await at('map');
+    for(const [text,name] of [['Shop','shop'],['Werkstatt','workshop'],['Missionen','mission'],['Hilfe','help']]){ await nav(text,name); await q.reload(); await at(name); }
+    await back('mission'); await q.reload(); await at('mission'); await back('workshop');
+    await nav('Lektionen','map'); await q.click('[data-action=lesson][data-id="1"]'); await at('lesson'); await q.reload(); await at('map');
+    await nav('Missionen','mission'); await q.evaluate(() => history.replaceState({...history.state,player:'jemand anders'},'')); await q.reload(); await at('home');
 });
 const typer = () => step('Space Typer läuft', async () => {
     const q = await open(undefined,'?test=1');

@@ -29,7 +29,7 @@ function remember(name){
   if(restoring || name===current && !PASSING[name]) return;
   const push = current && !PASSING[current];
   if(push) place++;
-  history[push?'pushState':'replaceState']({screen:PASSING[name]||name, place}, '');
+  history[push?'pushState':'replaceState']({screen:PASSING[name]||name, place, player:game.player?.id}, '');
 }
 addEventListener('popstate', e => {
   if(!e.state?.screen) return;
@@ -39,6 +39,13 @@ addEventListener('popstate', e => {
   restoring = true;
   try { show(name); } finally { restoring = false; }
 });
+
+// Nach dem Neuladen geht es dort weiter, wo man war. Aus Lektion oder Flug führt es in ihren Bereich.
+// Nur beim selben Spieler: In einem anderen Tab kann inzwischen jemand anders spielen.
+export function screenAfterReload(){
+  const s = history.state, reloaded = performance.getEntriesByType('navigation')[0]?.type==='reload';
+  return reloaded && s && screens[s.screen] && game.player && s.player===game.player.id ? s.screen : null;
+}
 
 export function show(name, arg){
   remember(name);
