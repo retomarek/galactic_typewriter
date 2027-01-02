@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
 import * as E from '../js/core/economy.js';
 import * as S from '../js/core/storage.js';
 import { TypingRound, learnedKeys, learnedLetters, canType, updateKeyStats, weakKeys, trainingText, gameWords, practiceLines, reviewText, REVIEW_LESSONS } from '../js/core/typing.js';
@@ -260,4 +261,9 @@ test('Tipp-Runde und Problemtasten', () => {
   assert.ok(text.includes('sss') && canType(text.replaceAll(' ',''),learnedKeys(3)));
   for(let i=0;i<9;i++){ const q = new TypingRound('ssss'); [...'ssss'].forEach(k => q.press(k)); updateKeyStats(stats,q); }
   assert.deepEqual(weakKeys(stats), [], 'gelernte Tasten verschwinden');
+});
+
+test('Vorschaubild für geteilte Links: vollständige Adresse, vorhanden und klein genug für WhatsApp', () => {
+  const image = readFileSync('index.html','utf8').match(/og:image" content="https:\/\/retomarek\.github\.io\/galactic_typewriter\/([^"]+)"/)?.[1];
+  assert.ok(image && statSync(image).size<300000);
 });
